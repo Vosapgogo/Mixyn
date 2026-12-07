@@ -29,22 +29,19 @@
                 android:layout_width="@dimen/avatar_size"
                 android:layout_height="@dimen/avatar_size">
 
-                <ImageView
+                <com.mixyn.app.ui.components.MixynAvatar
                     android:id="@+id/edit_avatar"
                     android:layout_width="match_parent"
                     android:layout_height="match_parent"
-                    android:background="@drawable/bg_avatar"
                     android:contentDescription="@string/profile_photo"
-                    android:padding="@dimen/space_l"
-                    android:src="@drawable/ic_profile"
-                    app:tint="@color/on_dark" />
+                    android:padding="@dimen/space_l" />
 
                 <ProgressBar
                     android:id="@+id/edit_avatar_progress"
                     android:layout_width="@dimen/icon_size"
                     android:layout_height="@dimen/icon_size"
                     android:layout_gravity="center"
-                    android:indeterminateTint="@color/on_dark"
+                    android:indeterminateTint="@color/olive"
                     android:visibility="gone" />
             </FrameLayout>
 

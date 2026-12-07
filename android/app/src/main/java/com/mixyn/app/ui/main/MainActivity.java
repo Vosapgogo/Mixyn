@@ -13,7 +13,7 @@ import com.mixyn.app.ui.base.BaseActivity;
 import com.mixyn.app.ui.components.MixynBottomBar;
 import com.mixyn.app.ui.stylist.StylistChatActivity;
 
-/** Hosts the tabs: Home (wardrobe), Calendar and Profile. Stylist opens the stylist chat over them. */
+/** Hosts the tabs: Home (wardrobe), Calendar and Friends. Stylist opens the stylist chat over them. */
 public class MainActivity extends BaseActivity implements MixynBottomBar.Listener {
 
     private static final String EXTRA_TAB = "tab";
@@ -69,7 +69,7 @@ public class MainActivity extends BaseActivity implements MixynBottomBar.Listene
         switch (tab) {
             case HOME -> show(new WardrobeFragment(), tab);
             case CALENDAR -> show(new CalendarFragment(), tab);
-            case PROFILE -> show(new ProfileFragment(), tab);
+            case FRIENDS -> show(new FriendsFragment(), tab);
             case STYLIST -> StylistChatActivity.start(this);
         }
     }

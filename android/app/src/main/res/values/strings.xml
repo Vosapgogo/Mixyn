@@ -65,8 +65,10 @@
     <string name="nav_home">Home</string>
     <string name="nav_calendar">Calendar</string>
     <string name="nav_add">Add</string>
+    <string name="nav_friends">Friends</string>
+    <string name="friends_empty_title">Friends are on the way</string>
+    <string name="friends_empty_body">Soon you will add your people here and share outfits.</string>
     <string name="nav_stylist">Stylist</string>
-    <string name="nav_profile">Profile</string>
 
     <!-- Wardrobe -->
     <string name="tab_clothes">Clothes</string>

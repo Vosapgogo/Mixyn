@@ -17,6 +17,7 @@ public class SessionStore {
     private static final String KEY_EMAIL = "user_email";
     private static final String KEY_CITY = "user_city";
     private static final String KEY_TOKEN = "token";
+    private static final String KEY_AVATAR = "avatar_url";
 
     private final SharedPreferences prefs;
 
@@ -30,6 +31,7 @@ public class SessionStore {
                 .putString(KEY_NAME, auth.user.name)
                 .putString(KEY_EMAIL, auth.user.email)
                 .putString(KEY_CITY, auth.user.city)
+                .putString(KEY_AVATAR, auth.user.avatarUrl)
                 .putString(KEY_TOKEN, auth.token)
                 .apply();
     }
@@ -39,6 +41,7 @@ public class SessionStore {
         prefs.edit()
                 .putString(KEY_NAME, user.name)
                 .putString(KEY_CITY, user.city)
+                .putString(KEY_AVATAR, user.avatarUrl)
                 .apply();
     }
 
@@ -65,6 +68,11 @@ public class SessionStore {
 
     public String getCity() {
         return prefs.getString(KEY_CITY, "");
+    }
+
+    @Nullable
+    public String getAvatarUrl() {
+        return prefs.getString(KEY_AVATAR, null);
     }
 
     public void clear() {

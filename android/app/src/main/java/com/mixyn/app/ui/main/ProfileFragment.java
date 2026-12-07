@@ -6,7 +6,6 @@ import android.graphics.drawable.GradientDrawable;
 import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
-import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 import android.widget.Toast;
@@ -16,7 +15,6 @@ import androidx.annotation.Nullable;
 import androidx.annotation.StringRes;
 import androidx.fragment.app.Fragment;
 
-import com.bumptech.glide.Glide;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.mixyn.app.R;
 import com.mixyn.app.api.ApiCallback;
@@ -28,7 +26,7 @@ import com.mixyn.app.api.dto.OutfitDto;
 import com.mixyn.app.api.dto.UserDto;
 import com.mixyn.app.session.SessionStore;
 import com.mixyn.app.ui.components.ColorDots;
-import com.mixyn.app.ui.components.MixynLogoHeader;
+import com.mixyn.app.ui.components.MixynAvatar;
 import com.mixyn.app.ui.profile.CityWeatherActivity;
 import com.mixyn.app.ui.profile.EditProfileActivity;
 import com.mixyn.app.ui.profile.GoodbyeActivity;
@@ -44,10 +42,10 @@ import retrofit2.Callback;
 import retrofit2.Response;
 
 /**
- * Profile tab (design page 19): the photo, the name and @username · city; three tiles (pieces, outfits
+ * The profile (design page 19): the photo, the name and @username · city; three tiles (pieces, outfits
  * saved, days worn); the closet's palette, each color as wide as its share of the pieces, and the tags
  * worn most; then City for weather, Log out and Delete account, the last two asked about first. The
- * pencil opens Edit profile. It is all loaded again whenever the tab shows, so changes appear at once.
+ * pencil opens Edit profile. It is all loaded again whenever the screen shows, so changes appear at once.
  */
 public class ProfileFragment extends Fragment {
 
@@ -65,8 +63,8 @@ public class ProfileFragment extends Fragment {
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         session = new SessionStore(requireContext());
         api = ApiClient.get(requireContext());
-        ((MixynLogoHeader) view.findViewById(R.id.profile_header))
-                .setOnActionClickListener(v -> EditProfileActivity.start(requireContext()));
+        view.findViewById(R.id.profile_back).setOnClickListener(v -> requireActivity().finish());
+        view.findViewById(R.id.profile_edit).setOnClickListener(v -> EditProfileActivity.start(requireContext()));
         view.findViewById(R.id.profile_city).setOnClickListener(v -> CityWeatherActivity.start(requireContext()));
         view.findViewById(R.id.profile_logout).setOnClickListener(v -> confirm(R.string.profile_log_out_title,
                 R.string.profile_log_out_body, R.string.profile_log_out, this::logOut));
@@ -132,13 +130,9 @@ public class ProfileFragment extends Fragment {
         ((TextView) view.findViewById(R.id.profile_city_value)).setText(city);
     }
 
-    /** The photo, round; without one, the person icon on olive. */
+    /** The photo, round; without one, the person icon. */
     private void showAvatar(@Nullable String url) {
-        ImageView avatar = requireView().findViewById(R.id.profile_avatar);
-        if (url == null) return;
-        avatar.setPadding(0, 0, 0, 0);
-        avatar.setImageTintList(null);
-        Glide.with(this).load(ApiClient.imageUrl(url)).circleCrop().into(avatar);
+        if (url != null) ((MixynAvatar) requireView().findViewById(R.id.profile_avatar)).setPhoto(url);
     }
 
     /** The pieces tile, the palette and the tags, all from the clothes. */

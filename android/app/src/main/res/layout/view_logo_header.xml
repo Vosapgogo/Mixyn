@@ -49,4 +49,13 @@
             android:background="@drawable/bg_badge_dot"
             android:visibility="gone" />
     </FrameLayout>
+
+    <com.mixyn.app.ui.components.MixynAvatar
+        android:id="@+id/header_avatar"
+        android:layout_width="@dimen/avatar_small_size"
+        android:layout_height="@dimen/avatar_small_size"
+        android:layout_marginStart="@dimen/space_xs"
+        android:contentDescription="@string/profile_title"
+        android:padding="@dimen/space_xs"
+        android:visibility="gone" />
 </merge>

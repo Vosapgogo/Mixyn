@@ -33,6 +33,8 @@
     <dimen name="bottom_bar_height">72dp</dimen>
     <dimen name="bottom_bar_plus_size">56dp</dimen>
     <dimen name="avatar_size">88dp</dimen>
+    <!-- The profile button in the header of Home and Friends -->
+    <dimen name="avatar_small_size">40dp</dimen>
     <dimen name="feature_icon_size">56dp</dimen>
     <dimen name="progress_height">4dp</dimen>
     <dimen name="chip_height">44dp</dimen>

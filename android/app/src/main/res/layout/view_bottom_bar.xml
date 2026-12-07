@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- MixynBottomBar: Home, Calendar, big black +, Friends, Profile. -->
+<!-- MixynBottomBar: Home, Calendar, big olive +, Friends, Stylist. -->
 <merge xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
@@ -30,9 +30,9 @@
             app:tint="@color/on_dark" />
     </FrameLayout>
 
+    <TextView android:id="@+id/nav_friends" style="@style/Widget.Mixyn.BottomBarItem"
+        android:drawableTop="@drawable/ic_friends" android:text="@string/nav_friends" />
+
     <TextView android:id="@+id/nav_stylist" style="@style/Widget.Mixyn.BottomBarItem"
         android:drawableTop="@drawable/ic_sparkle" android:text="@string/nav_stylist" />
-
-    <TextView android:id="@+id/nav_profile" style="@style/Widget.Mixyn.BottomBarItem"
-        android:drawableTop="@drawable/ic_profile" android:text="@string/nav_profile" />
 </merge>

@@ -32,5 +32,7 @@
         <attr name="actionDescription" format="string" />
         <attr name="secondActionIcon" format="reference" />
         <attr name="secondActionDescription" format="string" />
+        <!-- The profile button at the very end -->
+        <attr name="showAvatar" format="boolean" />
     </declare-styleable>
 </resources>

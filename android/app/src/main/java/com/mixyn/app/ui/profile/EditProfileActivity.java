@@ -5,7 +5,6 @@ import android.content.Intent;
 import android.net.Uri;
 import android.os.Bundle;
 import android.view.View;
-import android.widget.ImageView;
 import android.widget.TextView;
 import android.widget.Toast;
 
@@ -15,7 +14,6 @@ import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
-import com.bumptech.glide.Glide;
 import com.google.android.material.button.MaterialButton;
 import com.mixyn.app.R;
 import com.mixyn.app.api.ApiCallback;
@@ -25,6 +23,7 @@ import com.mixyn.app.api.dto.CityDto;
 import com.mixyn.app.api.dto.UserDto;
 import com.mixyn.app.session.SessionStore;
 import com.mixyn.app.ui.base.BaseActivity;
+import com.mixyn.app.ui.components.MixynAvatar;
 import com.mixyn.app.ui.components.CityPicker;
 import com.mixyn.app.ui.components.MixynTextField;
 import com.mixyn.app.ui.components.PhotoFiles;
@@ -162,10 +161,7 @@ public class EditProfileActivity extends BaseActivity {
 
     private void showAvatar(@Nullable String url) {
         if (url == null) return;
-        ImageView avatar = findViewById(R.id.edit_avatar);
-        avatar.setPadding(0, 0, 0, 0);
-        avatar.setImageTintList(null);
-        Glide.with(this).load(ApiClient.imageUrl(url)).circleCrop().into(avatar);
+        ((MixynAvatar) findViewById(R.id.edit_avatar)).setPhoto(url);
     }
 
     private void setPhotoLoading(boolean loading) {

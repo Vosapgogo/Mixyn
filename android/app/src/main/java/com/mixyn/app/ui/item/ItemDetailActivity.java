@@ -267,7 +267,7 @@ public class ItemDetailActivity extends BaseActivity
     public void onTabClick(MixynBottomBar.Tab tab) {
         switch (tab) {
             case HOME -> finish(); // the wardrobe is right behind this card
-            case CALENDAR, PROFILE -> startActivity(MainActivity.tabIntent(this, tab));
+            case CALENDAR, FRIENDS -> startActivity(MainActivity.tabIntent(this, tab));
             case STYLIST -> StylistChatActivity.start(this);
         }
     }

@@ -21,7 +21,7 @@ import java.util.Map;
 /** The app's bottom navigation. The hosting screen decides what each tap does. */
 public class MixynBottomBar extends LinearLayout {
 
-    public enum Tab { HOME, CALENDAR, STYLIST, PROFILE }
+    public enum Tab { HOME, CALENDAR, FRIENDS, STYLIST }
 
     public interface Listener {
         void onTabClick(Tab tab);
@@ -42,8 +42,8 @@ public class MixynBottomBar extends LinearLayout {
 
         items.put(Tab.HOME, findViewById(R.id.nav_home));
         items.put(Tab.CALENDAR, findViewById(R.id.nav_calendar));
+        items.put(Tab.FRIENDS, findViewById(R.id.nav_friends));
         items.put(Tab.STYLIST, findViewById(R.id.nav_stylist));
-        items.put(Tab.PROFILE, findViewById(R.id.nav_profile));
         items.forEach((tab, view) -> view.setOnClickListener(v -> {
             if (listener != null) listener.onTabClick(tab);
         }));
@@ -67,9 +67,9 @@ public class MixynBottomBar extends LinearLayout {
         this.listener = listener;
     }
 
-    /** Highlights one tab (ink); the others use the muted color. */
+    /** Highlights one tab (olive); the others use the muted color. */
     public void setSelectedTab(Tab selected) {
-        int on = ContextCompat.getColor(getContext(), R.color.ink);
+        int on = ContextCompat.getColor(getContext(), R.color.olive);
         int off = ContextCompat.getColor(getContext(), R.color.ink_muted);
         items.forEach((tab, view) -> {
             int color = tab == selected ? on : off;
