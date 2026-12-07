@@ -45,9 +45,9 @@
                     android:visibility="gone" />
             </FrameLayout>
 
-            <TextView
+            <com.google.android.material.button.MaterialButton
                 android:id="@+id/edit_change_photo"
-                style="@style/Widget.Mixyn.TextLink"
+                style="@style/Widget.Mixyn.Button.Outline"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginStart="@dimen/space_m"
