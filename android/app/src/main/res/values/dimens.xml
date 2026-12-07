@@ -26,6 +26,7 @@
     <dimen name="field_height_multiline">112dp</dimen>
     <dimen name="icon_button_size">48dp</dimen>
     <dimen name="icon_size">24dp</dimen>
+    <dimen name="button_icon_size">20dp</dimen>
     <!-- The plain back arrow sits in a 48dp button: pulled back by its padding, its glyph starts where
          the item card's does, close to the screen edge -->
     <dimen name="back_arrow_inset">-12dp</dimen>
