@@ -17,7 +17,7 @@
         android:layout_width="@dimen/icon_size"
         android:layout_height="@dimen/icon_size"
         android:importantForAccessibility="no"
-        app:tint="@color/mocha" />
+        app:tint="@color/olive" />
 
     <TextView
         android:id="@+id/tip_text"

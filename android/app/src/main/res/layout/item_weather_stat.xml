@@ -14,7 +14,7 @@
         android:layout_width="@dimen/weather_stat_icon_size"
         android:layout_height="@dimen/weather_stat_icon_size"
         android:importantForAccessibility="no"
-        app:tint="@color/mocha_light" />
+        app:tint="@color/soft" />
 
     <TextView
         android:id="@+id/stat_value"

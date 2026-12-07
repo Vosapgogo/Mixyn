@@ -1,22 +1,23 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Mixyn palette (from the design). Use these names everywhere; never hard-code a color in a layout. -->
+<!-- Mixyn palette: white and black with an olive accent. Use these names everywhere; never hard-code a color in a layout. -->
 <resources>
     <!-- Brand -->
-    <color name="mocha">#7B6453</color>            <!-- primary buttons, splash, avatar -->
-    <color name="mocha_light">#EFE8E1</color>      <!-- soft fills, selected chips -->
-    <color name="ink">#1F1B17</color>              <!-- text, central +, dark buttons -->
-    <color name="ink_muted">#8A837B</color>        <!-- secondary text, disabled tabs -->
+    <color name="olive">#5B5A2C</color> <!-- every filled button, the current tab, splash -->
+    <color name="soft">#F5F5F2</color> <!-- fields, quiet buttons, selected chips -->
+    <color name="ink">#1C1A17</color> <!-- text and icons -->
+    <color name="ink_muted">#77746E</color>        <!-- secondary text, disabled tabs -->
     <color name="ink_soft">#4E4842</color>         <!-- labels that must read clearly but stay under ink: Profile stats -->
 
     <!-- Surfaces -->
-    <color name="sand_bg">#F4F1ED</color>          <!-- window background -->
-    <color name="surface">#FBFAF7</color>          <!-- fields, cards, bottom bar, sheets -->
-    <color name="surface_translucent">#80FBFAF7</color> <!-- the same surface, half see-through: outfit cards in the grid -->
-    <color name="line">#E3DDD5</color>             <!-- field and card outlines, dividers -->
-    <color name="on_dark">#FFFFFF</color>          <!-- text on mocha / ink -->
-    <color name="calendar_outside">#EBE4DC</color> <!-- calendar days that belong to the month before / after -->
-    <color name="splash_text">#F4EEE6</color>
-    <color name="charcoal_bg">#403D38</color>       <!-- dark "processing photo" screen -->
+    <color name="background">#FFFFFF</color>          <!-- window background -->
+    <color name="surface">#FFFFFF</color> <!-- cards, bottom bar, sheets -->
+    <color name="surface_translucent">#80FFFFFF</color> <!-- the same surface, half see-through: outfit cards in the grid -->
+    <color name="line">#E8E7E3</color>             <!-- field and card outlines, dividers -->
+    <color name="avatar_empty">#141C1A17</color>     <!-- behind the person icon when there is no photo -->
+    <color name="on_dark">#FFFFFF</color>          <!-- text on olive / ink -->
+    <color name="calendar_outside">#F1F1EE</color> <!-- calendar days that belong to the month before / after -->
+    <color name="splash_text">#FFFFFF</color>
+    <color name="charcoal_bg">#1C1A17</color>       <!-- dark "processing photo" screen -->
     <color name="on_dark_muted">#C9C4BC</color>     <!-- secondary text on charcoal -->
 
     <!-- Illustration cards on Welcome -->
@@ -31,14 +32,15 @@
     <color name="card_blush">#EADFDB</color>
 
     <!-- City for weather: the weather pictures (sun and moon, cloud and its shadow, rain, snow, lightning)
-         and the card with today's weather, mocha fading into a deeper mocha -->
+         and the card with today's weather, olive fading into a deeper olive -->
     <color name="weather_sun">#E8C9A0</color>
     <color name="weather_cloud">@color/card_blue</color>
     <color name="weather_cloud_shade">#A9B6C4</color>
     <color name="weather_rain">#6F8BAA</color>      <!-- also the "60%" chance of rain under an hour or a day -->
     <color name="weather_snow">@color/stripe_blue</color>
     <color name="weather_bolt">#D9A85F</color>
-    <color name="weather_card_end">#5C4A3D</color>
+    <color name="weather_card_start">#6E6C3E</color>
+    <color name="weather_card_end">#504F27</color>
 
     <!-- Tag dots (item card → tags) -->
     <color name="tag_casual">#8FA3BF</color>

@@ -335,7 +335,7 @@
             android:layout_width="@dimen/space_xl"
             android:layout_height="@dimen/space_xl"
             android:layout_gravity="center"
-            android:indeterminateTint="@color/mocha" />
+            android:indeterminateTint="@color/olive" />
 
         <LinearLayout
             android:id="@+id/canvas_empty"

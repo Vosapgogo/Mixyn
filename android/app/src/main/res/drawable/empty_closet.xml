@@ -10,7 +10,7 @@
     <!-- feet -->
     <path android:fillColor="@color/ink" android:pathData="M80,190h10v8h-10zM150,190h10v8h-10z" />
     <!-- cabinet body -->
-    <path android:fillColor="@color/mocha_light" android:strokeColor="@color/ink" android:strokeWidth="2"
+    <path android:fillColor="@color/soft" android:strokeColor="@color/ink" android:strokeWidth="2"
         android:pathData="M70,30h100v160h-100z" />
     <!-- top cap -->
     <path android:fillColor="@color/surface" android:strokeColor="@color/ink" android:strokeWidth="2"
@@ -18,7 +18,7 @@
     <!-- rail -->
     <path android:strokeColor="@color/ink" android:strokeWidth="2" android:pathData="M80,48h80" />
     <!-- hangers -->
-    <path android:strokeColor="@color/mocha" android:strokeWidth="1.6" android:strokeLineJoin="round"
+    <path android:strokeColor="@color/olive" android:strokeWidth="1.6" android:strokeLineJoin="round"
         android:pathData="M96,48v4M84,64l12,-12l12,12zM120,48v4M108,64l12,-12l12,12zM144,48v4M132,64l12,-12l12,12z" />
     <!-- drawers -->
     <path android:fillColor="@color/surface" android:strokeColor="@color/ink" android:strokeWidth="2"

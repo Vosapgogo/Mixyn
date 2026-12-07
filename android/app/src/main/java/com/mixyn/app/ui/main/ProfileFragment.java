@@ -132,7 +132,7 @@ public class ProfileFragment extends Fragment {
         ((TextView) view.findViewById(R.id.profile_city_value)).setText(city);
     }
 
-    /** The photo, round; without one, the person icon on mocha. */
+    /** The photo, round; without one, the person icon on olive. */
     private void showAvatar(@Nullable String url) {
         ImageView avatar = requireView().findViewById(R.id.profile_avatar);
         if (url == null) return;

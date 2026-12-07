@@ -89,7 +89,7 @@
 
     <!-- Main action: Create account, Log in, Add clothes -->
     <style name="Widget.Mixyn.Button.Primary">
-        <item name="backgroundTint">@color/mocha</item>
+        <item name="backgroundTint">@color/olive</item>
         <item name="android:textColor">@color/on_dark</item>
         <item name="iconTint">@color/on_dark</item>
     </style>
@@ -105,7 +105,7 @@
 
     <!-- Strong accent: Ask AI / Generate, Done -->
     <style name="Widget.Mixyn.Button.Dark">
-        <item name="backgroundTint">@color/ink</item>
+        <item name="backgroundTint">@color/olive</item>
         <item name="android:textColor">@color/on_dark</item>
         <item name="iconTint">@color/on_dark</item>
     </style>
@@ -120,7 +120,7 @@
     <!-- Inline text link: "Create account" in "New to Mixyn? Create account" -->
     <style name="Widget.Mixyn.TextLink" parent="Widget.AppCompat.TextView">
         <item name="android:textAppearance">@style/TextAppearance.Mixyn.Label</item>
-        <item name="android:textColor">@color/mocha</item>
+        <item name="android:textColor">@color/ink</item>
         <item name="android:textFontWeight" tools:targetApi="28">600</item>
         <item name="android:paddingTop">@dimen/space_xs</item>
         <item name="android:paddingBottom">@dimen/space_xs</item>
@@ -130,7 +130,7 @@
     <!-- ===== Tabs (Clothes / Outfits) ===== -->
     <style name="Widget.Mixyn.Tabs" parent="Widget.Material3.TabLayout">
         <item name="android:background">@android:color/transparent</item>
-        <item name="tabIndicatorColor">@color/ink</item>
+        <item name="tabIndicatorColor">@color/olive</item>
         <item name="tabIndicatorFullWidth">true</item>
         <item name="tabSelectedTextColor">@color/ink</item>
         <item name="tabTextColor">@color/ink_muted</item>
@@ -180,7 +180,7 @@
     <!-- Small quiet pill next to a title: "Rotate" -->
     <style name="Widget.Mixyn.Button.Tonal">
         <item name="android:minHeight">@dimen/icon_button_size</item>
-        <item name="backgroundTint">@color/mocha_light</item>
+        <item name="backgroundTint">@color/soft</item>
         <item name="android:textColor">@color/ink</item>
         <item name="iconTint">@color/ink</item>
         <item name="android:paddingStart">@dimen/space_m</item>
@@ -208,10 +208,10 @@
     </style>
 
     <style name="Widget.Mixyn.Slider" parent="Widget.Material3.Slider">
-        <item name="trackColorActive">@color/mocha</item>
+        <item name="trackColorActive">@color/olive</item>
         <item name="trackColorInactive">@color/line</item>
-        <item name="thumbColor">@color/mocha</item>
-        <item name="haloColor">@color/mocha_light</item>
+        <item name="thumbColor">@color/olive</item>
+        <item name="haloColor">@color/soft</item>
         <item name="tickVisible">false</item>
         <item name="labelBehavior">gone</item>
     </style>
@@ -308,7 +308,7 @@
     </style>
 
     <!-- City for weather: the date, how it feels and what to wear, as large as in the design -->
-    <!-- City for weather, on the mocha card: the temperature, the sky, the city and the values of wind,
+    <!-- City for weather, on the olive card: the temperature, the sky, the city and the values of wind,
          humidity and rain, and the softer date and labels under them -->
     <style name="TextAppearance.Mixyn.WeatherCard" parent="TextAppearance.Mixyn.Weather">
         <item name="android:textColor">@color/on_dark</item>
@@ -324,7 +324,7 @@
     </style>
 
     <style name="TextAppearance.Mixyn.WeatherCardNote" parent="TextAppearance.Mixyn.Caption">
-        <item name="android:textColor">@color/mocha_light</item>
+        <item name="android:textColor">@color/soft</item>
     </style>
 
     <!-- City for weather: a day's low next to its high, and the chance of rain under an hour or a day -->
@@ -389,7 +389,7 @@
         <item name="colorSurfaceContainerHigh">@color/surface</item>
         <item name="materialAlertDialogBodyTextStyle">@style/Mixyn.DialogBody</item>
         <item name="buttonBarPositiveButtonStyle">@style/Mixyn.DialogButton</item>
-        <item name="colorPrimary">@color/mocha</item>
+        <item name="colorPrimary">@color/olive</item>
         <item name="materialAlertDialogTitleTextStyle">@style/Mixyn.DialogTitle</item>
         <item name="shapeAppearanceOverlay">@style/Mixyn.DialogShape</item>
     </style>

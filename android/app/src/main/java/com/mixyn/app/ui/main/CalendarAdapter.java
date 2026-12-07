@@ -103,7 +103,7 @@ public class CalendarAdapter extends RecyclerView.Adapter<CalendarAdapter.Holder
         holder.number.setText(String.valueOf(day.getDayOfMonth()));
         // Days of another month and days that haven't come yet are quieter; today stands out.
         int numberColor = !inMonth || day.isAfter(today) ? R.color.ink_muted
-                : day.equals(today) ? R.color.mocha : R.color.ink;
+                : day.equals(today) ? R.color.olive : R.color.ink;
         holder.number.setTextColor(ContextCompat.getColor(holder.number.getContext(), numberColor));
 
         bindOutfit(holder, day, inMonth ? worn.get(day) : null);

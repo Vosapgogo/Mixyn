@@ -4,6 +4,6 @@
     <gradient
         android:angle="270"
         android:endColor="@color/weather_card_end"
-        android:startColor="@color/mocha" />
+        android:startColor="@color/weather_card_start" />
     <corners android:radius="@dimen/radius_pill" />
 </shape>

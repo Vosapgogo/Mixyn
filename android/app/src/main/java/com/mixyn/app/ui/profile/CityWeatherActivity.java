@@ -177,8 +177,8 @@ public class CityWeatherActivity extends BaseActivity {
         if (now) {
             view.setBackgroundResource(R.drawable.bg_weather_hour_now);
             temperature.setTextColor(ContextCompat.getColor(this, R.color.on_dark));
-            rain.setTextColor(ContextCompat.getColor(this, R.color.mocha_light));
-            time.setTextColor(ContextCompat.getColor(this, R.color.mocha_light));
+            rain.setTextColor(ContextCompat.getColor(this, R.color.soft));
+            time.setTextColor(ContextCompat.getColor(this, R.color.soft));
         }
         return view;
     }

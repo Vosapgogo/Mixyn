@@ -54,7 +54,7 @@
                     android:gravity="center"
                     android:textAppearance="@style/TextAppearance.Mixyn.WeatherCardValue"
                     app:drawableStartCompat="@drawable/ic_location"
-                    app:drawableTint="@color/mocha_light" />
+                    app:drawableTint="@color/soft" />
 
                 <TextView
                     android:id="@+id/weather_date"
@@ -69,7 +69,7 @@
                     android:layout_height="@dimen/icon_size"
                     android:layout_marginTop="@dimen/space_xxl"
                     android:layout_marginBottom="@dimen/space_xxl"
-                    android:indeterminateTint="@color/mocha_light" />
+                    android:indeterminateTint="@color/soft" />
 
                 <TextView
                     android:id="@+id/weather_unavailable"

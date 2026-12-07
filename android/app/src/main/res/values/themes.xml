@@ -2,14 +2,14 @@
 <!-- A light navigation bar needs Android 8.1; on Android 8.0 it stays dark, with light buttons. -->
 <resources xmlns:tools="http://schemas.android.com/tools">
     <style name="Theme.Mixyn" parent="Theme.Material3.Light.NoActionBar">
-        <item name="colorPrimary">@color/mocha</item>
+        <item name="colorPrimary">@color/olive</item>
         <item name="colorOnPrimary">@color/on_dark</item>
         <item name="colorSecondary">@color/ink</item>
         <item name="colorSurface">@color/surface</item>
         <item name="colorOnSurface">@color/ink</item>
         <item name="colorError">@color/error</item>
-        <item name="android:windowBackground">@color/sand_bg</item>
-        <item name="android:colorBackground">@color/sand_bg</item>
+        <item name="android:windowBackground">@color/background</item>
+        <item name="android:colorBackground">@color/background</item>
         <!-- Fonts come from the TextAppearance.Mixyn.* styles; a theme-wide font would override them. -->
         <item name="android:textViewStyle">@style/Widget.Mixyn.TextView</item>
         <item name="android:windowLightStatusBar">true</item>
@@ -20,7 +20,7 @@
     </style>
 
     <style name="Theme.Mixyn.Splash">
-        <item name="android:windowBackground">@color/mocha</item>
+        <item name="android:windowBackground">@color/olive</item>
         <item name="android:windowLightStatusBar">false</item>
         <item name="android:windowLightNavigationBar" tools:targetApi="27">false</item>
     </style>
