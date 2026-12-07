@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- MixynTextField: label + rounded input (+ show/hide for passwords) + error line. -->
+<!-- MixynTextField: label + rounded input (+ show/hide for passwords) + error line. The error line keeps
+     its room while empty, so nothing jumps when an error appears. -->
 <merge xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools"
     tools:orientation="vertical"
@@ -29,7 +30,7 @@
             android:popupBackground="@drawable/bg_card"
             android:textColor="@color/ink"
             android:textColorHint="@color/ink_muted"
-            android:textSize="@dimen/text_body" />
+            android:textSize="@dimen/text_label" />
 
         <ImageButton
             android:id="@+id/field_toggle"
@@ -51,5 +52,5 @@
         android:layout_height="wrap_content"
         android:layout_marginTop="@dimen/space_xxs"
         android:textAppearance="@style/TextAppearance.Mixyn.Error"
-        android:visibility="gone" />
+        android:visibility="invisible" />
 </merge>

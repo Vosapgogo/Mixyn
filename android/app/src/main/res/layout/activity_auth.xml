@@ -33,7 +33,7 @@
             android:id="@+id/auth_email"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/space_l"
+            android:layout_marginTop="@dimen/space_xxs"
             app:fieldType="email"
             app:hint="@string/field_email_hint"
             app:label="@string/field_email" />
@@ -42,7 +42,7 @@
             android:id="@+id/auth_password"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/space_l"
+            android:layout_marginTop="@dimen/space_xxs"
             app:fieldType="password"
             app:label="@string/field_password" />
 
@@ -50,7 +50,7 @@
             android:id="@+id/auth_city"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/space_l"
+            android:layout_marginTop="@dimen/space_xxs"
             app:fieldType="text"
             app:hint="@string/field_city_hint"
             app:label="@string/field_city" />
@@ -71,11 +71,11 @@
             android:text="@string/error_email_taken_action"
             android:visibility="gone" />
 
-        <!-- Same gap above the button on Create account and Log in (design: ~48dp) -->
+        <!-- Same gap above the button on Create account and Log in -->
         <FrameLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/space_xxl">
+            android:layout_marginTop="@dimen/space_s">
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/auth_submit"

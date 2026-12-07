@@ -70,7 +70,7 @@
             android:id="@+id/edit_username"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/space_m"
+            android:layout_marginTop="@dimen/space_xxs"
             app:fieldType="text"
             app:hint="@string/field_username_hint"
             app:label="@string/field_username" />
@@ -79,7 +79,7 @@
             android:id="@+id/edit_city"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/space_m"
+            android:layout_marginTop="@dimen/space_xxs"
             app:fieldType="text"
             app:hint="@string/field_city_hint"
             app:label="@string/field_city" />
@@ -102,7 +102,7 @@
             android:id="@+id/edit_current_password"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/space_m"
+            android:layout_marginTop="@dimen/space_xxs"
             app:fieldType="password"
             app:hint="@string/field_current_password_hint"
             app:label="@string/field_current_password" />
@@ -111,7 +111,7 @@
             android:id="@+id/edit_new_password"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/space_m"
+            android:layout_marginTop="@dimen/space_xxs"
             app:fieldType="password"
             app:hint="@string/field_password_hint_register"
             app:label="@string/field_new_password" />

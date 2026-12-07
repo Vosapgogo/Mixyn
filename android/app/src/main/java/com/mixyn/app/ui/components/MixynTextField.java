@@ -123,6 +123,7 @@ public class MixynTextField extends LinearLayout {
     /** No label; a magnifier inside the box; the button at the end is a cross, shown while there is text. */
     private void applySearch() {
         label.setVisibility(GONE);
+        error.setVisibility(GONE); // a search is never wrong
         input.setInputType(InputType.TYPE_CLASS_TEXT);
         input.setImeOptions(EditorInfo.IME_ACTION_SEARCH);
         input.setCompoundDrawablesRelativeWithIntrinsicBounds(R.drawable.ic_search, 0, 0, 0);
@@ -177,7 +178,7 @@ public class MixynTextField extends LinearLayout {
     /** Shows an error under the field; pass null to clear it. */
     public void setError(@Nullable CharSequence message) {
         error.setText(message);
-        error.setVisibility(message == null ? GONE : VISIBLE);
+        error.setVisibility(message == null ? INVISIBLE : VISIBLE);
         input.setBackgroundResource(message == null ? R.drawable.bg_field : R.drawable.bg_field_error);
     }
 }

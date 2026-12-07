@@ -60,7 +60,6 @@
     </style>
 
     <style name="TextAppearance.Mixyn.Error" parent="TextAppearance.Mixyn.Caption">
-        <item name="android:textSize">@dimen/text_label</item>
         <item name="android:textColor">@color/error</item>
     </style>
 
