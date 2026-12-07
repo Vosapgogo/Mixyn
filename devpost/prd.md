@@ -12,7 +12,7 @@ Source: `scope.md > The Idea`, `scope.md > The Unique Kernel`, `scope.md > Who I
 Source: `scope.md > The Core Loop`, `scope.md > What "Working" Looks Like`.
 
 1. **Open the app.** A splash/loading screen appears every time.
-2. **First visit:** the Welcome screen shows the Mixyn logo and name, a short description, and **Create Account** / **Log In**.
+2. **First visit:** the Welcome screen shows three snapshots, "Wear what you already love", a short description, and **Create account** / **I already have an account**.
 3. **Create Account:** enter Name, Email, Password, and City → the account is created in the database → a welcome/success message → land on the main screen.
 4. **Empty wardrobe:** the Clothes tab shows the empty-wardrobe illustration, "Your closet is empty," and **+ Add clothes**.
 5. **Add clothes:** tap the central **+** → **Add clothes** → pick a photo from the gallery → processing screen shows "Background removed · 1/1 completed" → **View item**.
@@ -31,12 +31,12 @@ Success = step 11: an outfit the user likes, built from their own clothes, saved
 ## Screens and Layout
 
 - **Splash** — loading screen on every launch.
-- **Welcome** — logo, "Mixyn," one-line description, **Create Account** and **Log In** buttons. Shown only when no session exists.
+- **Welcome** — three tilted snapshots with captions, a tagline, "Wear what you already love", one line of description, **Create account** and **I already have an account**. Shown only when no session exists.
 - **Create Account** — Name, Email, Password, City. Success message after creating.
 - **Log In** — Email + Password.
-- **Main screen (Wardrobe)** — two tabs: **Clothes** (item grid, or the empty state) and **Outfits** (saved outfits). In the header, a magnifier opens **search** and the three lines open the **filter** of the tab that is showing.
-- **Bottom navigation** — Home, Calendar, large black central **+**, Stylist, Profile. (Friends had this place in the design; it is the next step after the PoC.)
-- **Calendar** — one month at a time; a day on which an outfit was worn shows that outfit's picture, today has a frame. The days of the neighboring months fill the first and last week on beige. A calendar icon opens a month and year picker.
+- **Main screen (Wardrobe)** — the profile avatar in the header (the photo, or a person icon), two tabs: **Clothes** (item grid, or the empty state) and **Outfits** (saved outfits), and under them an always-open **search** field with a **Filters** button for the tab that is showing.
+- **Bottom navigation** — Home, Calendar, large olive central **+**, Friends, Stylist. Friends is an empty "on the way" page until friends are built; Profile opens from the avatar in the header.
+- **Calendar** — one month at a time; a day on which an outfit was worn shows that outfit's picture, today has a frame. The days of the neighboring months fill the first and last week on a light grey. A calendar icon opens a month and year picker.
 - **Profile** — the photo, name, @username · city, three tiles (pieces, outfits saved, days worn), the closet's palette and most used tags, **City for weather** (opens the weather page), **Log out** and **Delete account**; the pencil opens **Edit profile**.
 - **Weather page** — the city's weather now, advice for today, the next hours and the next 7 days.
 - **Stylist** — a chat with the AI stylist, with suggested questions to start.
@@ -48,9 +48,9 @@ Success = step 11: an outfit the user likes, built from their own clothes, saved
 
 ## Look and Feel
 - **Mood:** Japandi — minimalist, clean, functional, but warm, cozy, and calming. Like a curated Instagram feed or a digital fashion magazine, not a heavy tech app.
-- **Colors:** warm beige / off-white / light sand background; clean white cards and canvas so background-removed items pop; dark charcoal / soft black for text and primary buttons (softer than pure `#000`). No brand accent color — the clothes' own earthy tones (camel, khaki, denim, rust) are the accents.
+- **Colors (redesign, 2026-12-07):** white background, black text, and olive for filled buttons, the central **+**, the current tab, ticks and the splash. Cards and sheets are plain white, fields a soft grey pill. The clothes stay the main color on the screen.
 - **Type:** elegant classic serif for the Mixyn logo and main headers (editorial, high-fashion); legible modern sans-serif for buttons, tags, and body.
-- **References:** the clean, structural UI of the COS and Zara apps + the warm, effortless feel of minimalist lifestyle creators on Pinterest/Instagram.
+- **References:** the minimalism of Stradivarius, COS and Zara, with a quiet, cosy mood; existing layouts were kept and only colors and small details changed (learner decision).
 - **Signature details:** the white open-wardrobe illustration with empty hangers and closed drawers; the big black central **+**.
 
 ## Features and Behavior
@@ -82,7 +82,7 @@ Source: learner decision on 2026-10-20, after the Stylist chat (design page 19),
 Source: `scope.md > The POC Boundary` ("Upload clothes with AI background removal").
 - [ ] Empty Clothes tab shows the wardrobe illustration, "Your closet is empty," "Add your first piece. Snap a photo and we'll clean up the background for you," and **+ Add clothes**.
 - [ ] Central **+** opens a menu containing **Add clothes** and **Create outfit**.
-- [ ] **Stylist** in the bottom nav opens the Stylist chat (Friends, which had this place in the design, is the next step after the PoC).
+- [ ] **Stylist** in the bottom nav opens the Stylist chat; **Friends** shows that friends are on the way.
 - [ ] Add clothes lets the user pick a photo from the gallery (camera not required for the PoC).
 - [ ] A processing screen shows progress, then "Background removed · 1/1 completed" and a **View item** button.
 - [ ] The item card shows the photo with its original background fully removed, on a clean light background.
@@ -135,11 +135,11 @@ Source: `scope.md > The Core Loop`.
 - [ ] Days on which an outfit was already worn keep showing it as it was, also after it is updated; such a day opens the outfit "As you wore it", which can't be changed and can open the outfit as it is now. Deleting the outfit removes those days too.
 - [ ] The same outfit (the same pieces in the same places) can't be saved twice; the user is told and can open the one that exists.
 - [ ] Changing a piece's type on its card checks the saved outfits: where the piece can't be worn in its place any more and its new place is free, it moves there; if that place is taken (a T-shirt turned skirt, in an outfit with jeans), an error names the outfit and nothing changes.
-- [ ] In the calendar, the cells before the 1st and after the last day show the neighboring months' dates on beige and can't be tapped; the calendar icon (or the month's name) opens a picker with a year and its months, and months that haven't come yet can't be chosen.
+- [ ] In the calendar, the cells before the 1st and after the last day show the neighboring months' dates on a light grey and can't be tapped; the calendar icon (or the month's name) opens a picker with a year and its months, and months that haven't come yet can't be chosen.
 
 ### Stylist Chat
 Source: learner decision on 2026-10-20 (a light version, with a cut-off on the evening of 22 October; otherwise a plain Stylist button that opens Ask AI).
-- [ ] **Stylist** in the bottom bar (in place of Friends, the next step after the PoC) opens a chat with the AI stylist.
+- [ ] **Stylist** in the bottom bar opens a chat with the AI stylist.
 - [ ] The user writes a request in their own words and language: "3 outfits for a date", "what goes well with this sweater", "show all my black pieces", "which pieces suit me best", "what haven't I worn for a long time", "describe my style from my clothes", "how can I improve my style" (tips only with what they own, never buying new clothes).
 - [ ] The stylist answers with a short message and, where it helps, up to 3 outfit cards made only of the user's own clothes (each a complete outfit), or pictures of the matching pieces (up to 12).
 - [ ] An outfit card opens on the canvas, where it can be changed and saved like any look; a piece opens its item card.
@@ -149,7 +149,7 @@ Source: learner decision on 2026-10-20 (a light version, with a cut-off on the e
 
 ### Search and Filters
 Source: learner request while checking saved outfits.
-- [ ] The magnifier on Home opens a search field: typing part of a piece's name (the one the user gave it, or its color and type) or of its type narrows the Clothes grid; on the Outfits tab it shows the outfits that have such a piece.
+- [ ] The search field on Home is always open: typing part of a piece's name (the one the user gave it, or its color and type) or of its type narrows the Clothes grid; on the Outfits tab it shows the outfits that have such a piece.
 - [ ] The three lines open the filter of the tab that is showing, and carry a dot while a filter is on.
 - [ ] Clothes are filtered by color, type (Blazer, Jeans…), tags (Work, Date night…) and season. Inside a group one hit is enough; a piece must fit every group that has a choice.
 - [ ] Outfits are filtered by the colors and the kinds of piece of their clothes — an outfit must have every chosen color and every chosen kind — and by their category and season, where one of the chosen ones is enough. A piece or an outfit marked for all seasons fits any season.
@@ -180,7 +180,7 @@ Source: learner request while checking saved outfits.
 - **Save and "Wear it today" both work** — Save proves "the creation loop is complete and the data is stored"; Wear it today adds the day to the calendar (learner decision during the build; streaks stay out).
 - **The outfit card mirrors the item card** — instead of name chips under the look (design page 17), rows for the clothes, colors, category, seasons and delete (learner request).
 - **Gallery upload only** for the demo.
-- **Deferred features are left out, not shown disabled** — the Collections tab and OutfitCHECK were removed (learner decisions), and Friends gave its place to the Stylist chat; only the outfit card's Share button still says "Coming soon".
+- **Deferred features are left out, not shown disabled** — the Collections tab and OutfitCHECK were removed (learner decisions), and the Friends tab, back since the redesign, says that friends are on the way; only the outfit card's Share button still says "Coming soon".
 - **Japandi look** — warm neutrals, white canvas, serif headers, clothes as the accent.
 
 ## What We're Building
