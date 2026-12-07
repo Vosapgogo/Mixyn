@@ -77,8 +77,7 @@ public class AuthActivity extends BaseActivity {
 
         boolean register = mode == Mode.REGISTER;
         MixynBackHeader header = findViewById(R.id.auth_header);
-        header.setTexts(register ? R.string.register_title : R.string.login_title,
-                register ? R.string.register_subtitle : R.string.login_subtitle);
+        header.setTexts(getString(register ? R.string.register_title : R.string.login_title), null);
         name.setVisibility(register ? View.VISIBLE : View.GONE);
         city.setVisibility(register ? View.VISIBLE : View.GONE);
         password.getInput().setHint(register ? R.string.field_password_hint_register : R.string.field_password_hint_login);

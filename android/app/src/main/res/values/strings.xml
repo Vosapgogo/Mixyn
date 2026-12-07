@@ -15,13 +15,11 @@
 
     <!-- Log in -->
     <string name="login_title">Welcome back</string>
-    <string name="login_subtitle">Log in to see today\'s look.</string>
     <string name="action_log_in">Log in</string>
     <string name="login_switch_prompt">New to Mixyn?</string>
 
     <!-- Create account -->
-    <string name="register_title">Create your closet</string>
-    <string name="register_subtitle">Takes a minute. Your wardrobe stays private.</string>
+    <string name="register_title">Create account</string>
     <string name="register_switch_prompt">Already have an account?</string>
 
     <!-- Account created -->

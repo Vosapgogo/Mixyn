@@ -9,7 +9,6 @@ import android.widget.TextView;
 
 import androidx.activity.ComponentActivity;
 import androidx.annotation.Nullable;
-import androidx.annotation.StringRes;
 
 import com.mixyn.app.R;
 
@@ -35,10 +34,6 @@ public class MixynBackHeader extends LinearLayout {
                 activity.getOnBackPressedDispatcher().onBackPressed();
             }
         });
-    }
-
-    public void setTexts(@StringRes int titleRes, @StringRes int subtitleRes) {
-        setTexts(getContext().getString(titleRes), getContext().getString(subtitleRes));
     }
 
     public void setTexts(@Nullable CharSequence titleText, @Nullable CharSequence subtitleText) {
