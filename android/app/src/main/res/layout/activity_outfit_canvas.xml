@@ -54,7 +54,7 @@
                 android:contentDescription="@string/filter_title"
                 android:padding="@dimen/space_s"
                 android:scaleType="fitCenter"
-                android:src="@drawable/ic_menu"
+                android:src="@drawable/ic_filter"
                 app:tint="@color/ink" />
 
             <View

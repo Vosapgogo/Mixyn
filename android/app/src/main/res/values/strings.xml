@@ -73,10 +73,10 @@
     <!-- Wardrobe -->
     <string name="tab_clothes">Clothes</string>
     <string name="tab_outfits">Outfits</string>
-    <string name="search_open">Search</string>
-    <string name="search_hint">Search by name or type</string>
+    <string name="search_hint">Search</string>
     <string name="search_clear">Clear search</string>
     <string name="filter_title">Filter</string>
+    <string name="filter_button">Filters</string>
     <string name="filter_clear">Clear all</string>
     <string name="filter_show">Show</string>
     <string name="filter_color">Color</string>

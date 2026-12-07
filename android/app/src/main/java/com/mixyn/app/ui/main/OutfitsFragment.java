@@ -24,7 +24,7 @@ import java.util.List;
 /**
  * Outfits tab: the saved outfits, newest first, or the empty state. Tapping one opens its card.
  * Reloads every time it becomes visible, so an outfit saved or deleted a moment ago is already right.
- * The search field and the filter in Home's header narrow the grid down (see WardrobeFilter).
+ * The search field and the filter above it narrow the grid down (see WardrobeFilter).
  */
 public class OutfitsFragment extends Fragment implements WardrobeFragment.Tab {
 

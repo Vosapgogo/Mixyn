@@ -24,7 +24,7 @@ import java.util.List;
 
 /**
  * Clothes tab: the wardrobe grid, or the empty-closet state. Reloads every time it becomes visible.
- * The search field and the filter in Home's header narrow the grid down (see WardrobeFilter).
+ * The search field and the filter above it narrow the grid down (see WardrobeFilter).
  */
 public class ClothesFragment extends Fragment implements WardrobeFragment.Tab {
 

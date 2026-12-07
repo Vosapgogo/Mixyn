@@ -13,20 +13,19 @@ import androidx.fragment.app.Fragment;
 
 import com.google.android.material.tabs.TabLayout;
 import com.mixyn.app.R;
-import com.mixyn.app.ui.components.MixynLogoHeader;
 import com.mixyn.app.ui.components.MixynTextField;
 
 /**
  * Home tab: "Mixyn" header and the Clothes / Outfits tabs.
  *
- * The header has two tools for the tab that is showing. The magnifier opens a search field under the
- * tabs. The three lines open that tab's filter sheet, and carry a dot while a filter is on. Each tab has
+ * Under the tabs: the search field and the Filters button, which opens the shown tab's filter sheet and
+ * carries a dot while a filter is on. Each tab has
  * its own filter (clothes and outfits are filtered by different rules); it is kept here, because the
  * tabs' own screens are made anew on every switch. What is typed into search applies to both.
  */
 public class WardrobeFragment extends Fragment {
 
-    /** What a tab (Clothes, Outfits) does for the header above it. */
+    /** What a tab (Clothes, Outfits) does for the search and filters above it. */
     interface Tab {
         /** Opens the filter sheet with what this tab's list can be filtered by. */
         void openFilter();
@@ -41,12 +40,11 @@ public class WardrobeFragment extends Fragment {
     private static final String STATE_TAB = "tab";
     private static final String STATE_CLOTHES_FILTER = "clothesFilter";
     private static final String STATE_OUTFITS_FILTER = "outfitsFilter";
-    private static final String STATE_SEARCHING = "searching";
 
     private WardrobeFilter clothesFilter = new WardrobeFilter();
     private WardrobeFilter outfitsFilter = new WardrobeFilter();
     private int currentTab = TAB_CLOTHES;
-    private MixynLogoHeader header;
+    private View filterOn;
     private MixynTextField search;
 
     public WardrobeFragment() {
@@ -64,17 +62,15 @@ public class WardrobeFragment extends Fragment {
 
     @Override
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
-        header = view.findViewById(R.id.wardrobe_header);
+        filterOn = view.findViewById(R.id.wardrobe_filter_on);
         search = view.findViewById(R.id.wardrobe_search);
         if (savedInstanceState != null) {
             currentTab = savedInstanceState.getInt(STATE_TAB);
             clothesFilter = (WardrobeFilter) savedInstanceState.getSerializable(STATE_CLOTHES_FILTER);
             outfitsFilter = (WardrobeFilter) savedInstanceState.getSerializable(STATE_OUTFITS_FILTER);
-            search.setVisibility(savedInstanceState.getBoolean(STATE_SEARCHING) ? View.VISIBLE : View.GONE);
         }
 
-        header.setOnSecondActionClickListener(v -> showSearch(search.getVisibility() != View.VISIBLE));
-        header.setOnActionClickListener(v -> {
+        view.findViewById(R.id.wardrobe_filter).setOnClickListener(v -> {
             if (shownTab() != null) shownTab().openFilter();
         });
         search.getInput().addTextChangedListener(new TextWatcher() {
@@ -132,7 +128,6 @@ public class WardrobeFragment extends Fragment {
         outState.putInt(STATE_TAB, currentTab);
         outState.putSerializable(STATE_CLOTHES_FILTER, clothesFilter);
         outState.putSerializable(STATE_OUTFITS_FILTER, outfitsFilter);
-        outState.putBoolean(STATE_SEARCHING, search != null && search.getVisibility() == View.VISIBLE);
     }
 
     private void showTab(int position) {
@@ -158,10 +153,10 @@ public class WardrobeFragment extends Fragment {
         return outfitsFilter;
     }
 
-    /** A tab's filter has new choices: the dot on the three lines says whether any are on. */
+    /** A tab's filter has new choices: the dot on Filters says whether any are on. */
     void filterChanged() {
         WardrobeFilter shown = currentTab == TAB_OUTFITS ? outfitsFilter : clothesFilter;
-        header.setActionBadge(shown.count() > 0);
+        filterOn.setVisibility(shown.count() > 0 ? View.VISIBLE : View.GONE);
     }
 
     /** "Clear filters" under an empty result: the shown tab's choices and the search text both go. */
@@ -176,19 +171,6 @@ public class WardrobeFragment extends Fragment {
     }
 
     // ----- Search -----
-
-    /** Opens the search field with the keyboard, or closes it and forgets what was typed. */
-    private void showSearch(boolean show) {
-        search.setVisibility(show ? View.VISIBLE : View.GONE);
-        if (show) {
-            search.getInput().requestFocus();
-            requireContext().getSystemService(InputMethodManager.class)
-                    .showSoftInput(search.getInput(), InputMethodManager.SHOW_IMPLICIT);
-        } else {
-            search.setValue("");
-            hideKeyboard();
-        }
-    }
 
     private void hideKeyboard() {
         requireContext().getSystemService(InputMethodManager.class)

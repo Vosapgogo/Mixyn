@@ -124,6 +124,7 @@ public class MixynTextField extends LinearLayout {
     private void applySearch() {
         label.setVisibility(GONE);
         error.setVisibility(GONE); // a search is never wrong
+        input.setBackgroundResource(R.drawable.bg_search);
         input.setInputType(InputType.TYPE_CLASS_TEXT);
         input.setImeOptions(EditorInfo.IME_ACTION_SEARCH);
         input.setCompoundDrawablesRelativeWithIntrinsicBounds(R.drawable.ic_search, 0, 0, 0);

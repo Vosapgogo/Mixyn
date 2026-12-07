@@ -3,6 +3,7 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
+    android:focusableInTouchMode="true"
     android:orientation="vertical">
 
     <com.mixyn.app.ui.components.MixynLogoHeader
@@ -12,12 +13,8 @@
         android:paddingStart="@dimen/screen_margin"
         android:paddingTop="@dimen/space_m"
         android:paddingEnd="@dimen/space_m"
-        app:showAvatar="true"
-        app:actionDescription="@string/filter_title"
-        app:actionIcon="@drawable/ic_menu"
         app:headerTitle="@string/app_name"
-        app:secondActionDescription="@string/search_open"
-        app:secondActionIcon="@drawable/ic_search" />
+        app:showAvatar="true" />
 
     <com.google.android.material.tabs.TabLayout
         android:id="@+id/wardrobe_tabs"
@@ -31,17 +28,50 @@
         android:layout_height="@dimen/stroke"
         android:background="@color/line" />
 
-    <!-- Opened by the magnifier in the header; searches the tab that is showing -->
-    <com.mixyn.app.ui.components.MixynTextField
-        android:id="@+id/wardrobe_search"
+    <!-- Search and filters, always there; both work on the tab that is showing -->
+    <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginStart="@dimen/screen_margin"
+        android:layout_marginStart="@dimen/space_m"
         android:layout_marginTop="@dimen/space_s"
-        android:layout_marginEnd="@dimen/screen_margin"
-        android:visibility="gone"
-        app:fieldType="search"
-        app:hint="@string/search_hint" />
+        android:layout_marginEnd="@dimen/space_m"
+        android:orientation="horizontal">
+
+        <com.mixyn.app.ui.components.MixynTextField
+            android:id="@+id/wardrobe_search"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            app:fieldType="search"
+            app:hint="@string/search_hint" />
+
+        <FrameLayout
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="@dimen/space_xs">
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/wardrobe_filter"
+                style="@style/Widget.Mixyn.Button.Primary"
+                android:layout_width="wrap_content"
+                android:layout_height="@dimen/field_height"
+                android:minHeight="0dp"
+                android:paddingStart="@dimen/space_m"
+                android:paddingEnd="@dimen/space_m"
+                android:text="@string/filter_button"
+                android:textSize="@dimen/text_label"
+                app:icon="@drawable/ic_filter" />
+
+            <View
+                android:id="@+id/wardrobe_filter_on"
+                android:layout_width="@dimen/chip_dot_size"
+                android:layout_height="@dimen/chip_dot_size"
+                android:layout_gravity="top|end"
+                android:background="@drawable/bg_badge_dot"
+                android:elevation="@dimen/space_xs"
+                android:visibility="gone" />
+        </FrameLayout>
+    </LinearLayout>
 
     <androidx.fragment.app.FragmentContainerView
         android:id="@+id/wardrobe_container"
