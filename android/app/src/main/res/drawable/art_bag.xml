@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Welcome: a shoulder bag. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="120dp"
+    android:height="120dp"
+    android:viewportWidth="120"
+    android:viewportHeight="120">
+    <path android:fillColor="@color/trouser" android:pathData="M57,14h6Q74,40 90,66Q96,94 90,102H30Q24,94 30,66Q46,40 57,14ZM60,26Q55,44 54,62Q66,52 66,50Q63,36 60,26Z" />
+</vector>

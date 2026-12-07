@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Welcome: a coat, trousers and shoes. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="120dp"
+    android:height="120dp"
+    android:viewportWidth="120"
+    android:viewportHeight="120">
+    <path android:fillColor="@color/stripe_outline" android:pathData="M50,14h20v8h-20z" />
+    <path android:fillColor="@color/trouser" android:pathData="M45,60h30l3,44h-13l-5,-30l-5,30h-13z" />
+    <path android:fillColor="@color/stripe_cream" android:pathData="M48,24h24v38h-24z" />
+    <path android:fillColor="@color/olive" android:pathData="M49,23L38,28L29,66L37,68L43,46L40,86H59V34ZM71,23L82,28L91,66L83,68L77,46L80,86H61V34Z" />
+    <path android:fillColor="@color/ink" android:pathData="M40,104h15v7h-20q0,-5 5,-7zM65,104h15q5,2 5,7h-20z" />
+</vector>

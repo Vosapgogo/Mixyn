@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Welcome: a striped sweater. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="120dp"
+    android:height="120dp"
+    android:viewportWidth="120"
+    android:viewportHeight="120">
+    <path android:fillColor="@color/stripe_brown" android:pathData="M45,18Q60,28 75,18L92,25L110,86L97,91L85,56V102H35V56L23,91L10,86L28,25Z" />
+    <path android:fillColor="@color/stripe_cream" android:pathData="M35,40h50v10h-50zM35,64h50v10h-50z" />
+    <path android:fillColor="@color/stripe_outline" android:pathData="M35,52h50v8h-50zM35,76h50v8h-50z" />
+    <path android:fillColor="@color/trouser" android:pathData="M35,96h50v6h-50z" />
+</vector>

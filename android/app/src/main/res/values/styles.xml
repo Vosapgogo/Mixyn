@@ -381,6 +381,35 @@
         <item name="android:background">?attr/selectableItemBackground</item>
     </style>
 
+    <!-- Welcome: one snapshot, its picture and the words under it -->
+    <style name="Widget.Mixyn.Polaroid" parent="">
+        <item name="android:layout_width">@dimen/polaroid_width</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:background">@drawable/bg_polaroid</item>
+        <item name="android:elevation">@dimen/polaroid_elevation</item>
+        <item name="android:orientation">vertical</item>
+        <item name="android:paddingStart">@dimen/space_xs</item>
+        <item name="android:paddingTop">@dimen/space_xs</item>
+        <item name="android:paddingEnd">@dimen/space_xs</item>
+    </style>
+
+    <style name="Widget.Mixyn.PolaroidPhoto" parent="">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">@dimen/polaroid_photo_height</item>
+        <item name="android:background">@color/soft</item>
+        <item name="android:padding">@dimen/space_xs</item>
+        <item name="android:importantForAccessibility">no</item>
+    </style>
+
+    <style name="Widget.Mixyn.PolaroidCaption" parent="">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:gravity">center</item>
+        <item name="android:paddingTop">@dimen/space_s</item>
+        <item name="android:paddingBottom">@dimen/space_s</item>
+        <item name="android:textAppearance">@style/TextAppearance.Mixyn.RowValue</item>
+    </style>
+
     <!-- Alert dialog -->
     <style name="ThemeOverlay.Mixyn.Dialog" parent="ThemeOverlay.Material3.MaterialAlertDialog">
         <item name="colorSurface">@color/surface</item>

@@ -4,12 +4,15 @@
     <string name="app_name">Mixyn</string>
 
     <!-- Splash -->
-    <string name="splash_tagline">Your closet, styled.</string>
+    <string name="splash_tagline">your closet, styled slowly</string>
 
     <!-- Welcome -->
-    <string name="welcome_chip">Styled for you</string>
-    <string name="welcome_title">Wear what you own.\nStyled by AI.</string>
-    <string name="welcome_body">Snap your clothes, swipe to mix and match, or let the AI stylist build a full look in one tap.</string>
+    <string name="welcome_caption_one">sunday</string>
+    <string name="welcome_caption_two">coffee run</string>
+    <string name="welcome_caption_three">always this one</string>
+    <string name="welcome_tagline">a quieter way to get dressed</string>
+    <string name="welcome_title">Wear what\nyou already love</string>
+    <string name="welcome_body">Collect your pieces and mix them slowly, one good day at a time.</string>
     <string name="action_create_account">Create account</string>
     <string name="action_have_account">I already have an account</string>
 

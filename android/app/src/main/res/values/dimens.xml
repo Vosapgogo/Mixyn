@@ -90,6 +90,13 @@
     <dimen name="sheet_list_max_height">360dp</dimen>
     <dimen name="grid_columns_gap">@dimen/space_xs</dimen>
     <dimen name="logo_tile_size">96dp</dimen>
+    <!-- Welcome: the three snapshots, the room they hang in, and their shadow -->
+    <dimen name="polaroid_width">152dp</dimen>
+    <dimen name="polaroid_photo_height">144dp</dimen>
+    <dimen name="polaroid_radius">6dp</dimen>
+    <dimen name="polaroid_elevation">10dp</dimen>
+    <dimen name="welcome_art_height">392dp</dimen>
+    <dimen name="welcome_second_row">196dp</dimen>
     <dimen name="stroke">1dp</dimen>
     <!-- Calendar: every day has a hairline around it (two neighbors make one thin line); today a bold one -->
     <dimen name="stroke_hairline">0.5dp</dimen>
