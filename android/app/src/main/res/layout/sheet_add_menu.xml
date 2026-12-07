@@ -17,8 +17,8 @@
     <TextView
         android:id="@+id/menu_add_clothes"
         style="@style/Widget.Mixyn.ListRow"
-        android:paddingStart="@dimen/screen_margin"
-        android:paddingEnd="@dimen/screen_margin"
+        android:paddingStart="@dimen/space_m"
+        android:paddingEnd="@dimen/space_m"
         android:text="@string/menu_add_clothes"
         app:drawableEndCompat="@drawable/ic_chevron_right"
         app:drawableStartCompat="@drawable/ic_shirt" />
@@ -26,8 +26,8 @@
     <TextView
         android:id="@+id/menu_create_outfit"
         style="@style/Widget.Mixyn.ListRow"
-        android:paddingStart="@dimen/screen_margin"
-        android:paddingEnd="@dimen/screen_margin"
+        android:paddingStart="@dimen/space_m"
+        android:paddingEnd="@dimen/space_m"
         android:text="@string/menu_create_outfit"
         app:drawableEndCompat="@drawable/ic_chevron_right"
         app:drawableStartCompat="@drawable/ic_outfit" />
