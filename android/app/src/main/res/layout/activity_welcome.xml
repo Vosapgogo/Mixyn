@@ -24,6 +24,8 @@
             <LinearLayout
                 style="@style/Widget.Mixyn.Polaroid"
                 android:layout_gravity="start"
+                android:layout_marginStart="@dimen/space_xs"
+                android:layout_marginTop="@dimen/space_s"
                 android:rotation="-5">
 
                 <ImageView
@@ -38,7 +40,8 @@
             <LinearLayout
                 style="@style/Widget.Mixyn.Polaroid"
                 android:layout_gravity="end"
-                android:layout_marginTop="@dimen/space_xxs"
+                android:layout_marginTop="@dimen/space_m"
+                android:layout_marginEnd="@dimen/space_xs"
                 android:rotation="4">
 
                 <ImageView
@@ -78,6 +81,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="@dimen/space_xs"
+            android:lineSpacingMultiplier="0.95"
             android:text="@string/welcome_title"
             android:textAppearance="@style/TextAppearance.Mixyn.Title" />
 
