@@ -95,7 +95,7 @@
     <dimen name="polaroid_photo_height">144dp</dimen>
     <dimen name="polaroid_radius">6dp</dimen>
     <dimen name="polaroid_elevation">10dp</dimen>
-    <dimen name="welcome_art_height">392dp</dimen>
+    <dimen name="welcome_art_height">408dp</dimen>
     <dimen name="welcome_second_row">196dp</dimen>
     <dimen name="stroke">1dp</dimen>
     <!-- Calendar: every day has a hairline around it (two neighbors make one thin line); today a bold one -->
