@@ -35,7 +35,7 @@ Success = step 11: an outfit the user likes, built from their own clothes, saved
 - **Create Account** — Name, Email, Password, City, and an 18+ box that says photos are read by Google's free AI. Success message after creating.
 - **Log In** — Email + Password.
 - **Main screen (Wardrobe)** — the profile avatar in the header (the photo, or a person icon), two tabs: **Clothes** (item grid, or the empty state) and **Outfits** (saved outfits), and under them an always-open **search** field with a **Filters** button for the tab that is showing.
-- **Bottom navigation** — Home, Calendar, large olive central **+**, Friends, Stylist. Friends is an empty "on the way" page until friends are built; Profile opens from the avatar in the header.
+- **Bottom navigation** — Home, Calendar, large olive central **+**, Friends, Stylist. Friends lists your friends, with **+** for "Add a friend": your code (Copy, Share link), a friend's code (sends a request they accept or decline) and the waiting requests, marked by a dot on the tab. Whoever opens your link, or signs up through it, is your friend right away. Tap a friend to remove them. (Built 2026-12-08; groups, today's fits and the recap come later.) Profile opens from the avatar in the header.
 - **Calendar** — one month at a time; a day on which an outfit was worn shows that outfit's picture, today has a frame. The days of the neighboring months fill the first and last week on a light grey. A calendar icon opens a month and year picker.
 - **Profile** — the photo, name, @username · city, three tiles (pieces, outfits saved, days worn), the closet's palette and most used tags, **City for weather** (opens the weather page), **Log out** and **Delete account**; the pencil opens **Edit profile**.
 - **Weather page** — the city's weather now, advice for today, the next hours and the next 7 days.
@@ -82,7 +82,7 @@ Source: learner decision on 2026-10-20, after the Stylist chat (design page 19),
 Source: `scope.md > The POC Boundary` ("Upload clothes with AI background removal").
 - [ ] Empty Clothes tab shows the wardrobe illustration, "Your closet is empty," "Add your first piece. Snap a photo and we'll clean up the background for you," and **+ Add clothes**.
 - [ ] Central **+** opens a menu containing **Add clothes** and **Create outfit**.
-- [ ] **Stylist** in the bottom nav opens the Stylist chat; **Friends** shows that friends are on the way.
+- [ ] **Stylist** in the bottom nav opens the Stylist chat; **Friends** shows your friends.
 - [ ] Add clothes lets the user pick a photo from the gallery (camera not required for the PoC).
 - [ ] A processing screen shows progress, then "Background removed · 1/1 completed" and a **View item** button.
 - [ ] The item card shows the photo with its original background fully removed, on a clean light background.

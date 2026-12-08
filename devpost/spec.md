@@ -422,6 +422,12 @@ The Docker services listen on `127.0.0.1` only. Friends reach the backend throug
 - Log In restores that account's wardrobe → yes (`POST /api/auth/login` with email + password).
 - Home tab = wardrobe → yes (`WardrobeFragment`).
 
+## Friends (built 2026-12-08)
+
+- `friendships` (`user_low`, `user_high`, `requester_id`, `accepted`): one row per pair, removed with either account. `users.friend_code`: 10 characters without 0/O/1/I/L, made on first use.
+- `GET /api/me/friends` → `{code, friends, requests}`; a person is only `{id, name, username, avatarUrl}`. `POST …/requests {code}` asks (or accepts, if they had asked); `POST …/invites {code}` makes friends right away; `POST …/{id}/accept` (only the one asked); `DELETE …/{id}` declines or removes.
+- Invitation link: `<server>/i/<code>` is a public page with an "Open in Mixyn" button (`mixyn://invite/<code>`). `InviteLinkActivity` keeps the code; `MainActivity` adds the friend once someone is logged in. The link needs the app installed first.
+
 ## After the PoC: Friends
 
 The next step (learner decision; see `scope.md > Next Step` and `prd.md > Possible Later Enhancements`), not built in the PoC. Private and friends-only:
