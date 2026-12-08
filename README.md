@@ -58,7 +58,7 @@ look made of your clothes.
 android/              Android app (open this folder in Android Studio)
 backend/              Spring Boot backend
 rembg/                Dockerfile of the background-removal service
-scripts/              backup.sh and restore.sh for the wardrobe data
+scripts/              backup, restore and daily-schedule scripts for the wardrobe data
 devpost/              planning documents: scope, PRD, technical spec, build checklist
 docker-compose.yml    database, rembg and backend
 .env.example          settings to copy into .env
@@ -171,6 +171,9 @@ scripts/backup.sh
 saves both into one dated archive (by default in iCloud Drive, folder "Mixyn backups"; pass a folder to
 put it elsewhere). To put a backup back, stop the backend first, then run
 `scripts/restore.sh <archive.tar.gz>`. Restoring replaces the database.
+
+On a Mac, `scripts/schedule-backup.sh` makes the backup run by itself every day at 20:00 (`off` turns it off).
+Docker has to be running then; a failed backup shows a notification.
 
 ## Troubleshooting
 

@@ -9,7 +9,7 @@
 #
 # Usage:  scripts/backup.sh [folder]
 # Without a folder the archive goes to "Mixyn backups" in iCloud Drive. The newest $KEEP archives
-# are kept; older ones made by this script are removed.
+# are kept; older ones made by this script on this Mac are removed.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
@@ -41,10 +41,16 @@ mkdir -p "$DEST"
 ARCHIVE="$DEST/mixyn-wardrobe-$(date +%Y-%m-%d-%H%M).tar.gz"
 tar -czf "$ARCHIVE" -C "$WORK" database.sql images
 
-# Keep only the newest few.
-ls -1t "$DEST"/mixyn-wardrobe-*.tar.gz 2>/dev/null | tail -n +$((KEEP + 1)) | while read -r old; do
+# Keep only the newest few. The script writes down what it made instead of listing the folder:
+# macOS lets a scheduled job write into iCloud Drive but not list it.
+LIST="$HOME/Library/Application Support/Mixyn/backups.list"
+mkdir -p "$(dirname "$LIST")"
+{ grep -vxF "$ARCHIVE" "$LIST" 2>/dev/null || true; echo "$ARCHIVE"; } > "$WORK/list"
+grep -F "$DEST/mixyn-wardrobe-" "$WORK/list" | tail -r | tail -n +$((KEEP + 1)) > "$WORK/old" || true
+while read -r old; do
     rm -f "$old"
-done
+done < "$WORK/old"
+grep -vxF -f "$WORK/old" "$WORK/list" > "$LIST" || true
 
 echo "Saved $(ls "$WORK/images" | wc -l | tr -d ' ') pictures and the database to:"
 echo "  $ARCHIVE ($(du -h "$ARCHIVE" | cut -f1 | tr -d ' '))"
