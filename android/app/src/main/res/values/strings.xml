@@ -104,7 +104,6 @@
     <string name="check_saving">Saving your photo…</string>
     <string name="check_no_camera">Mixyn needs the camera to take the photo. You can also choose one from the gallery.</string>
     <string name="check_photo_failed">We couldn\'t take the photo</string>
-    <string name="check_saved">Saved to your calendar</string>
     <string name="check_retake">Retake</string>
     <string name="check_send">Send to friends</string>
     <string name="check_photo">OutfitCHECK photo</string>

@@ -1,83 +1,184 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- A fresh OutfitCHECK: the cut-out, its categories and season, then Retake or send. -->
+<!-- A fresh OutfitCHECK on the same card as a new outfit (activity_outfit), without the list of pieces:
+     the person cut out, category and season, then Retake or send. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:orientation="vertical">
 
-    <include layout="@layout/view_row_header" />
-
-    <ImageView
-        android:id="@+id/check_photo"
+    <ScrollView
         android:layout_width="match_parent"
         android:layout_height="0dp"
-        android:layout_marginStart="@dimen/screen_margin"
-        android:layout_marginTop="@dimen/space_xs"
-        android:layout_marginEnd="@dimen/screen_margin"
         android:layout_weight="1"
-        android:background="@drawable/bg_card_photo_soft"
-        android:contentDescription="@string/check_photo"
-        android:padding="@dimen/space_xs"
-        android:scaleType="fitCenter" />
+        android:scrollbars="none">
 
-    <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginStart="@dimen/screen_margin"
-        android:layout_marginTop="@dimen/space_s"
-        android:layout_marginEnd="@dimen/screen_margin"
-        android:background="@drawable/bg_card_white"
-        android:clipToOutline="true"
-        android:orientation="vertical">
-
-        <TextView
-            android:id="@+id/check_category"
-            style="@style/Widget.Mixyn.ListRow"
-            android:text="@string/outfit_category_empty"
-            app:drawableEndCompat="@drawable/ic_chevron_right"
-            app:drawableStartCompat="@drawable/ic_tag" />
-
-        <View
+        <LinearLayout
             android:layout_width="match_parent"
-            android:layout_height="@dimen/stroke"
-            android:background="@color/line" />
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:paddingBottom="@dimen/space_l">
 
-        <TextView
-            android:id="@+id/check_season"
-            style="@style/Widget.Mixyn.ListRow"
-            android:text="@string/item_season_title"
-            app:drawableEndCompat="@drawable/ic_chevron_right"
-            app:drawableStartCompat="@drawable/ic_sun" />
-    </LinearLayout>
+            <!-- Header: back and share -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                android:paddingStart="@dimen/space_s"
+                android:paddingTop="@dimen/space_xs"
+                android:paddingEnd="@dimen/space_s">
 
-    <TextView
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginStart="@dimen/screen_margin"
-        android:layout_marginTop="@dimen/space_s"
-        android:layout_marginEnd="@dimen/screen_margin"
-        android:drawablePadding="@dimen/space_xs"
-        android:gravity="center_vertical"
-        android:text="@string/check_saved"
-        android:textAppearance="@style/TextAppearance.Mixyn.Caption"
-        app:drawableStartCompat="@drawable/ic_check"
-        app:drawableTint="@color/ink_muted" />
+                <ImageButton
+                    android:id="@+id/check_back"
+                    android:layout_width="@dimen/icon_button_size"
+                    android:layout_height="@dimen/icon_button_size"
+                    android:background="?attr/selectableItemBackgroundBorderless"
+                    android:contentDescription="@string/back"
+                    android:padding="@dimen/space_s"
+                    android:scaleType="fitCenter"
+                    android:src="@drawable/ic_back"
+                    app:tint="@color/ink" />
+
+                <Space
+                    android:layout_width="0dp"
+                    android:layout_height="0dp"
+                    android:layout_weight="1" />
+
+                <ImageButton
+                    android:id="@+id/check_share"
+                    android:layout_width="@dimen/icon_button_size"
+                    android:layout_height="@dimen/icon_button_size"
+                    android:background="?attr/selectableItemBackgroundBorderless"
+                    android:contentDescription="@string/check_send"
+                    android:padding="@dimen/space_s"
+                    android:scaleType="fitCenter"
+                    android:src="@drawable/ic_share"
+                    app:tint="@color/ink" />
+            </LinearLayout>
+
+            <TextView
+                android:id="@+id/check_title"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="@dimen/screen_margin"
+                android:layout_marginTop="@dimen/space_xs"
+                android:layout_marginEnd="@dimen/screen_margin"
+                android:textAppearance="@style/TextAppearance.Mixyn.Title" />
+
+            <TextView
+                android:id="@+id/check_subtitle"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="@dimen/screen_margin"
+                android:layout_marginTop="@dimen/space_xxs"
+                android:layout_marginEnd="@dimen/screen_margin"
+                android:textAppearance="@style/TextAppearance.Mixyn.Body" />
+
+            <!-- The look itself on a white card, 4:5 like the design, with the "mixyn" mark -->
+            <androidx.constraintlayout.widget.ConstraintLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="@dimen/screen_margin"
+                android:layout_marginTop="@dimen/space_l"
+                android:layout_marginEnd="@dimen/screen_margin">
+
+                <FrameLayout
+                    android:layout_width="0dp"
+                    android:layout_height="0dp"
+                    android:background="@drawable/bg_card"
+                    app:layout_constraintDimensionRatio="4:5"
+                    app:layout_constraintEnd_toEndOf="parent"
+                    app:layout_constraintStart_toStartOf="parent"
+                    app:layout_constraintTop_toTopOf="parent">
+
+                    <ImageView
+                        android:id="@+id/check_photo"
+                        android:layout_width="match_parent"
+                        android:layout_height="match_parent"
+                        android:contentDescription="@string/check_photo"
+                        android:padding="@dimen/space_l"
+                        android:scaleType="fitCenter" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_gravity="bottom|start"
+                        android:layout_marginStart="@dimen/space_m"
+                        android:layout_marginBottom="@dimen/space_s"
+                        android:importantForAccessibility="no"
+                        android:text="@string/outfit_watermark"
+                        android:textAppearance="@style/TextAppearance.Mixyn.Watermark" />
+                </FrameLayout>
+            </androidx.constraintlayout.widget.ConstraintLayout>
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="@dimen/screen_margin"
+                android:layout_marginTop="@dimen/space_l"
+                android:layout_marginEnd="@dimen/screen_margin"
+                android:background="@drawable/bg_card"
+                android:clipToOutline="true"
+                android:orientation="vertical">
+
+                <LinearLayout
+                    android:id="@+id/check_row_category"
+                    style="@style/Widget.Mixyn.CardRow"
+                    android:background="?attr/selectableItemBackground">
+
+                    <ImageView
+                        style="@style/Widget.Mixyn.CardRowIcon"
+                        android:src="@drawable/ic_tag" />
+
+                    <TextView
+                        android:id="@+id/check_category_label"
+                        style="@style/Widget.Mixyn.CardRowLabel" />
+
+                    <ImageView
+                        android:id="@+id/check_category_chevron"
+                        style="@style/Widget.Mixyn.CardRowIcon"
+                        android:src="@drawable/ic_chevron_right" />
+                </LinearLayout>
+
+                <View style="@style/Widget.Mixyn.CardDivider" />
+
+                <LinearLayout
+                    android:id="@+id/check_row_season"
+                    style="@style/Widget.Mixyn.CardRow"
+                    android:background="?attr/selectableItemBackground">
+
+                    <ImageView
+                        style="@style/Widget.Mixyn.CardRowIcon"
+                        android:src="@drawable/ic_sun" />
+
+                    <TextView
+                        android:id="@+id/check_season_label"
+                        style="@style/Widget.Mixyn.CardRowLabel" />
+
+                    <ImageView
+                        android:id="@+id/check_season_chevron"
+                        style="@style/Widget.Mixyn.CardRowIcon"
+                        android:src="@drawable/ic_chevron_right" />
+                </LinearLayout>
+            </LinearLayout>
+        </LinearLayout>
+    </ScrollView>
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginStart="@dimen/screen_margin"
-        android:layout_marginTop="@dimen/space_s"
-        android:layout_marginEnd="@dimen/screen_margin"
-        android:layout_marginBottom="@dimen/space_m"
-        android:orientation="horizontal">
+        android:orientation="horizontal"
+        android:paddingStart="@dimen/screen_margin"
+        android:paddingTop="@dimen/space_s"
+        android:paddingEnd="@dimen/screen_margin"
+        android:paddingBottom="@dimen/space_m">
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/check_retake"
             style="@style/Widget.Mixyn.Button.Outline"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
+            android:layout_marginEnd="@dimen/space_s"
             android:text="@string/check_retake" />
 
         <com.google.android.material.button.MaterialButton
@@ -85,7 +186,6 @@
             style="@style/Widget.Mixyn.Button.Primary"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:layout_marginStart="@dimen/space_xs"
             android:layout_weight="1"
             android:text="@string/check_send" />
     </LinearLayout>
