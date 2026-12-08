@@ -388,7 +388,7 @@ Mixyn/
 
 ## Reaching It From Outside (2026-12-08, plan phase 2)
 
-The Docker services listen on `127.0.0.1` only. Friends will reach the backend through Tailscale Funnel (an HTTPS address that forwards to port 8080; not set up yet). The Docker backend uses the same `backend/data/images` folder as a local run. Backups: `scripts/backup.sh` (database and pictures), not yet scheduled.
+The Docker services listen on `127.0.0.1` only. Friends reach the backend through Tailscale Funnel: an HTTPS address that forwards to port 8080 (`tailscale funnel --bg 8080`; off with `tailscale funnel --https=443 off`). Funnel replaces `X-Forwarded-For` with the caller's real address, so the attempt limit can't be dodged by faking it. The server is reachable only while the Mac is awake and Docker is running. The release APK (`-PserverUrl=<that address>`) is signed with the build computer's debug key. The Docker backend uses the same `backend/data/images` folder as a local run. Backups: `scripts/backup.sh` (database and pictures), not yet scheduled.
 
 ## What Was Simplified and Why
 
