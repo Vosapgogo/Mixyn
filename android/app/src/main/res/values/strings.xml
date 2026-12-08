@@ -90,6 +90,18 @@
     <string name="friends_request_sent">Request sent to %1$s</string>
     <string name="friends_remove">Remove friend</string>
     <string name="friends_remove_message">You will no longer be friends.</string>
+    <string name="groups_title">Groups</string>
+    <string name="group_new">New group</string>
+    <string name="group_edit">Group</string>
+    <string name="group_name_label">Name</string>
+    <string name="group_name_hint">For example, Uni girls</string>
+    <string name="group_name_missing">Give the group a name</string>
+    <string name="group_delete">Delete group</string>
+    <string name="group_delete_message">Your friends stay your friends. Only the group goes.</string>
+    <plurals name="group_people">
+        <item quantity="one">%d person</item>
+        <item quantity="other">%d people</item>
+    </plurals>
     <string name="error_friend_code_required">Enter a code</string>
     <string name="nav_stylist">Stylist</string>
 

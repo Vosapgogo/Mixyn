@@ -53,6 +53,18 @@
         android:visibility="gone"
         app:tint="@color/ink_muted" />
 
+    <CheckBox
+        android:id="@+id/person_check"
+        android:layout_width="@dimen/icon_size"
+        android:layout_height="@dimen/icon_size"
+        android:layout_marginEnd="@dimen/space_xs"
+        android:button="@drawable/btn_round_check"
+        android:clickable="false"
+        android:focusable="false"
+        android:minWidth="0dp"
+        android:minHeight="0dp"
+        android:visibility="gone" />
+
     <ImageButton
         android:id="@+id/person_accept"
         android:layout_width="@dimen/icon_button_size"

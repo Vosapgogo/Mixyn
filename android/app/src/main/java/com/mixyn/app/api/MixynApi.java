@@ -8,6 +8,7 @@ import com.mixyn.app.api.dto.CityDto;
 import com.mixyn.app.api.dto.ColorDto;
 import com.mixyn.app.api.dto.ForecastDto;
 import com.mixyn.app.api.dto.FriendsDto;
+import com.mixyn.app.api.dto.GroupDto;
 import com.mixyn.app.api.dto.GenerateResult;
 import com.mixyn.app.api.dto.ImportDto;
 import com.mixyn.app.api.dto.ItemDto;
@@ -87,6 +88,16 @@ public interface MixynApi {
     /** Declines a request or removes a friend. */
     @DELETE("api/me/friends/{id}")
     Call<Void> removeFriend(@Path("id") long id);
+
+    /** {name, memberIds}: a new group. */
+    @POST("api/me/friends/groups")
+    Call<GroupDto> createGroup(@Body Map<String, Object> group);
+
+    @PUT("api/me/friends/groups/{id}")
+    Call<GroupDto> changeGroup(@Path("id") long id, @Body Map<String, Object> group);
+
+    @DELETE("api/me/friends/groups/{id}")
+    Call<Void> deleteGroup(@Path("id") long id);
 
     @GET("api/cities")
     Call<List<CityDto>> cities(@Query("q") String query);

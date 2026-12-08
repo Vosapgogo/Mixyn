@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A new group, or one being changed: its name, which friends are in it, and saving or deleting it. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical">
+
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:padding="@dimen/screen_margin">
+
+            <com.mixyn.app.ui.components.MixynBackHeader
+                android:id="@+id/group_header"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                app:title="@string/group_new" />
+
+            <com.mixyn.app.ui.components.MixynTextField
+                android:id="@+id/group_name_field"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_l"
+                android:maxLength="40"
+                app:fieldType="text"
+                app:hint="@string/group_name_hint"
+                app:label="@string/group_name_label" />
+
+            <TextView
+                style="@style/Widget.Mixyn.CardLabel"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_s"
+                android:text="@string/nav_friends" />
+
+            <LinearLayout
+                android:id="@+id/group_friends"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_xs"
+                android:background="@drawable/bg_card_white"
+                android:clipToOutline="true"
+                android:orientation="vertical" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/group_delete"
+                style="@style/Widget.Mixyn.Button.Soft"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_l"
+                android:text="@string/group_delete"
+                android:textColor="@color/remove"
+                android:visibility="gone" />
+        </LinearLayout>
+    </ScrollView>
+
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/group_save"
+        style="@style/Widget.Mixyn.Button.Primary"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="@dimen/screen_margin"
+        android:layout_marginEnd="@dimen/screen_margin"
+        android:layout_marginBottom="@dimen/space_m"
+        android:enabled="false"
+        android:text="@string/action_save" />
+</LinearLayout>

@@ -16,9 +16,12 @@ import com.mixyn.app.R;
 import com.mixyn.app.api.ApiCallback;
 import com.mixyn.app.api.ApiClient;
 import com.mixyn.app.api.dto.FriendsDto;
+import com.mixyn.app.api.dto.GroupDto;
 import com.mixyn.app.api.dto.PersonDto;
 import com.mixyn.app.ui.components.MixynLogoHeader;
 import com.mixyn.app.ui.friends.AddFriendActivity;
+import com.mixyn.app.ui.friends.GroupActivity;
+import com.mixyn.app.ui.friends.GroupRow;
 import com.mixyn.app.ui.friends.PersonRow;
 
 /** Friends tab: the user's friends; the + opens "Add a friend", with a dot while requests wait. */
@@ -33,6 +36,8 @@ public class FriendsFragment extends Fragment {
         View.OnClickListener openAdd = v -> startActivity(new Intent(requireContext(), AddFriendActivity.class));
         ((MixynLogoHeader) view.findViewById(R.id.friends_header)).setOnActionClickListener(openAdd);
         view.findViewById(R.id.friends_add).setOnClickListener(openAdd);
+        view.findViewById(R.id.friends_new_group)
+                .setOnClickListener(v -> startActivity(GroupActivity.newGroup(requireContext())));
     }
 
     @Override
@@ -64,6 +69,16 @@ public class FriendsFragment extends Fragment {
         boolean empty = friends.friends.isEmpty();
         view.findViewById(R.id.friends_empty).setVisibility(empty ? View.VISIBLE : View.GONE);
         view.findViewById(R.id.friends_content).setVisibility(empty ? View.GONE : View.VISIBLE);
+        ViewGroup groups = view.findViewById(R.id.friends_groups);
+        groups.removeAllViews();
+        groups.setVisibility(friends.groups.isEmpty() ? View.GONE : View.VISIBLE);
+        for (GroupDto group : friends.groups) {
+            int size = group.memberIds.size();
+            View row = GroupRow.add(groups, group, getResources().getQuantityString(R.plurals.group_people, size, size));
+            row.findViewById(R.id.group_more).setVisibility(View.VISIBLE);
+            row.setOnClickListener(v -> startActivity(GroupActivity.edit(requireContext(), group.id)));
+        }
+
         ViewGroup list = view.findViewById(R.id.friends_list);
         list.removeAllViews();
         for (PersonDto person : friends.friends) {

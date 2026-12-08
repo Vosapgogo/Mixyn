@@ -66,6 +66,10 @@
             android:name=".ui.outfit.OutfitActivity"
             android:screenOrientation="portrait" />
         <activity
+            android:name=".ui.friends.GroupActivity"
+            android:screenOrientation="portrait"
+            android:windowSoftInputMode="adjustResize" />
+        <activity
             android:name=".ui.friends.AddFriendActivity"
             android:screenOrientation="portrait" />
         <activity
