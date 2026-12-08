@@ -92,9 +92,11 @@ tier.
 
 ## Run the backend
 
-Choose one of the two ways and stick with it: both use the same database, but they keep the pictures in
-different places (a Docker volume, or `backend/data/images`), so switching between them makes the
-pictures of earlier pieces go missing.
+There are two ways to run it. Both use the same database and the same pictures folder
+(`backend/data/images`), so you can switch between them. All ports listen on this computer only.
+
+`MIXYN_INVITE_CODE` in `.env` is the code people type when they sign up. Set it before the server is
+reachable by anyone else; while it is empty, anyone who can reach the server can sign up.
 
 ### Option A: everything in Docker
 
@@ -102,14 +104,14 @@ pictures of earlier pieces go missing.
 docker compose up --build
 ```
 
-The first build takes several minutes: it downloads the two background-removal models (about 170 MB
+The first build takes several minutes: it downloads the three background-removal models (about 170 MB
 each) into the rembg image and compiles the backend. It starts:
 
 | Service | Port | Notes |
 |---|---|---|
 | `db` | 5432 | PostgreSQL 16, data in the `pgdata` volume |
 | `rembg` | 7010 | not 7000, which macOS uses for AirPlay |
-| `backend` | 8080 | pictures in the `images` volume |
+| `backend` | 8080 | pictures in `backend/data/images` |
 
 ### Option B: backend on your computer (faster restarts while developing)
 
