@@ -10,6 +10,8 @@ public interface UserRepository extends JpaRepository<User, Long> {
 
     boolean existsByEmail(String email);
 
+    Optional<User> findByFriendCode(String friendCode);
+
     /** Whether someone else already has this username. */
     boolean existsByUsernameAndIdNot(String username, Long id);
 }

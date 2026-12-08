@@ -50,6 +50,10 @@ public class User {
     @Column(name = "avatar_file")
     private String avatarFile;
 
+    /** What others type, or get in a link, to add this user as a friend; null until first needed. */
+    @Column(name = "friend_code", unique = true, length = 10)
+    private String friendCode;
+
     protected User() {
     }
 
@@ -62,6 +66,14 @@ public class User {
         this.country = country;
         this.latitude = latitude;
         this.longitude = longitude;
+    }
+
+    public String getFriendCode() {
+        return friendCode;
+    }
+
+    public void setFriendCode(String friendCode) {
+        this.friendCode = friendCode;
     }
 
     public Long getId() {
