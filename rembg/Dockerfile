@@ -11,6 +11,7 @@ RUN echo "from pillow_heif import register_heif_opener; register_heif_opener()" 
 # u2net_cloth_seg (~170 MB, MIT) cuts clothes worn by a person out of an outfit photo (see CutoutService.clothes).
 RUN rembg d u2net isnet-general-use u2net_cloth_seg
 # u2net_human_seg (~170 MB, Apache 2.0) cuts the person out of an OutfitCHECK photo.
-RUN rembg d u2net_human_seg
+# Opening it right away makes the build fail on a half-downloaded file, instead of the first upload.
+RUN rembg d u2net_human_seg && python -c "from rembg import new_session; new_session('u2net_human_seg')"
 EXPOSE 7000
 CMD ["rembg", "s", "--host", "0.0.0.0", "--port", "7000"]

@@ -82,4 +82,31 @@ class CutoutServiceTest {
             }
         }
     }
+
+    @Test
+    void aThingTouchingThePersonIsClearedAndAThinFingerStays() {
+        int w = 400;
+        int h = 400;
+        int[] alpha = new int[w * h];
+        fill(alpha, w, 50, 20, 200, 300, 255); // the person
+        fill(alpha, w, 200, 100, 240, 106, 255); // a finger, thinner than what gets shrunk away
+        fill(alpha, w, 150, 300, 154, 320, 255); // where the boot touches a foot
+        fill(alpha, w, 130, 320, 210, 380, 255); // the boot
+        fill(alpha, w, 300, 20, 360, 60, 40); // faint haze
+
+        CutoutService.keepPerson(alpha, w, h);
+
+        assertEquals(255, alpha[150 * w + 100]);
+        assertEquals(255, alpha[103 * w + 235]);
+        assertEquals(0, alpha[350 * w + 170]);
+        assertEquals(0, alpha[40 * w + 330]);
+    }
+
+    private static void fill(int[] alpha, int width, int x0, int y0, int x1, int y1, int value) {
+        for (int y = y0; y < y1; y++) {
+            for (int x = x0; x < x1; x++) {
+                alpha[y * width + x] = value;
+            }
+        }
+    }
 }

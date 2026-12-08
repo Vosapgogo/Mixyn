@@ -23,7 +23,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.test.util.ReflectionTestUtils;
 
-import com.mixyn.ai.RembgClient;
+import com.mixyn.ai.CutoutService;
 import com.mixyn.common.ApiException;
 import com.mixyn.friend.FriendService;
 import com.mixyn.storage.ImageStorage;
@@ -48,7 +48,7 @@ class CheckServiceTest {
     private final OutfitCheck check = new OutfitCheck(KOKO, LocalDate.of(2026, 12, 8), "a.png", Instant.now());
 
     private CheckService serviceAt(String now) {
-        return new CheckService(checks, sends, ratings, photos, mock(RembgClient.class), mock(ImageStorage.class),
+        return new CheckService(checks, sends, ratings, photos, mock(CutoutService.class), mock(ImageStorage.class),
                 friends, users, Clock.fixed(Instant.parse(now), ZoneId.of("Europe/Kyiv")));
     }
 

@@ -16,7 +16,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import com.mixyn.ai.RembgClient;
+import com.mixyn.ai.CutoutService;
 import com.mixyn.check.CheckDtos.OwnCheck;
 import com.mixyn.check.CheckDtos.Rating;
 import com.mixyn.check.CheckDtos.Received;
@@ -45,7 +45,7 @@ public class CheckService {
     private final CheckSendRepository sends;
     private final CheckRatingRepository ratings;
     private final PrivatePhotos photos;
-    private final RembgClient rembg;
+    private final CutoutService cutouts;
     private final ImageStorage images;
     private final FriendService friends;
     private final UserRepository users;
@@ -53,19 +53,19 @@ public class CheckService {
 
     @Autowired
     public CheckService(OutfitCheckRepository checks, CheckSendRepository sends, CheckRatingRepository ratings,
-            PrivatePhotos photos, RembgClient rembg, ImageStorage images, FriendService friends,
+            PrivatePhotos photos, CutoutService cutouts, ImageStorage images, FriendService friends,
             UserRepository users) {
-        this(checks, sends, ratings, photos, rembg, images, friends, users, Clock.system(ZONE));
+        this(checks, sends, ratings, photos, cutouts, images, friends, users, Clock.system(ZONE));
     }
 
     CheckService(OutfitCheckRepository checks, CheckSendRepository sends, CheckRatingRepository ratings,
-            PrivatePhotos photos, RembgClient rembg, ImageStorage images, FriendService friends,
+            PrivatePhotos photos, CutoutService cutouts, ImageStorage images, FriendService friends,
             UserRepository users, Clock clock) {
         this.checks = checks;
         this.sends = sends;
         this.ratings = ratings;
         this.photos = photos;
-        this.rembg = rembg;
+        this.cutouts = cutouts;
         this.images = images;
         this.friends = friends;
         this.users = users;
@@ -90,7 +90,7 @@ public class CheckService {
     }
 
     private byte[] cutOut(byte[] photo) {
-        byte[] person = rembg.person(photo, "check.jpg");
+        byte[] person = cutouts.person(photo, "check.jpg");
         try {
             return images.cropToItem(person);
         } catch (ApiException nobody) {

@@ -64,6 +64,99 @@ public class CutoutService {
         this.rembg = rembg;
     }
 
+    /** Beside the person, a separate blob stays only if it is this big: another person, not boots on the floor. */
+    static final int PERSON_BLOB_PERCENT = 40;
+    static final int PERSON_MIN_ALPHA = 100;
+
+    /** The person of an OutfitCHECK photo as a transparent PNG, without things standing around them. */
+    public byte[] person(byte[] photo, String filename) {
+        byte[] cutout = rembg.person(photo, filename);
+        try {
+            BufferedImage read = ImageIO.read(new ByteArrayInputStream(cutout));
+            if (read == null) {
+                return cutout;
+            }
+            int w = read.getWidth();
+            int h = read.getHeight();
+            int[] argb = read.getRGB(0, 0, w, h, null, 0, w);
+            int[] alpha = new int[argb.length];
+            for (int i = 0; i < argb.length; i++) {
+                alpha[i] = argb[i] >>> 24;
+            }
+            keepPerson(alpha, w, h);
+            for (int i = 0; i < argb.length; i++) {
+                argb[i] = alpha[i] << 24 | argb[i] & 0x00ffffff;
+            }
+            BufferedImage out = new BufferedImage(w, h, BufferedImage.TYPE_INT_ARGB);
+            out.setRGB(0, 0, w, h, argb, 0, w);
+            ByteArrayOutputStream bytes = new ByteArrayOutputStream();
+            ImageIO.write(out, "png", bytes);
+            return bytes.toByteArray();
+        } catch (IOException e) {
+            return cutout; // better with the boots than no photo
+        }
+    }
+
+    /**
+     * Clears, in place, what is not the person. The faint haze around the model's mask goes first. Then
+     * the shapes are shrunk, so that a boot lying against a foot comes apart from it, and whatever turns
+     * out to be a small shape of its own is cleared. Only that is cleared: fingers and hair stay.
+     */
+    static void keepPerson(int[] alpha, int width, int height) {
+        int reach = Math.max(2, width / 80);
+        int[] solid = new int[alpha.length];
+        for (int i = 0; i < alpha.length; i++) {
+            if (alpha[i] < PERSON_MIN_ALPHA) {
+                alpha[i] = 0;
+            }
+            solid[i] = alpha[i] == 0 ? 0 : 255;
+        }
+        int[] core = spread(solid, width, height, reach, false);
+        int[] kept = core.clone();
+        dropBlobs(kept, width, height, PERSON_BLOB_PERCENT, 0);
+        int[] dropped = new int[alpha.length];
+        for (int i = 0; i < alpha.length; i++) {
+            dropped[i] = core[i] != 0 && kept[i] == 0 ? 255 : 0;
+        }
+        int[] nearDropped = spread(dropped, width, height, reach + 2, true);
+        int[] nearKept = spread(kept, width, height, reach, true);
+        for (int i = 0; i < alpha.length; i++) {
+            if (nearDropped[i] != 0 && nearKept[i] == 0) {
+                alpha[i] = 0;
+            }
+        }
+        dropBlobs(alpha, width, height, PERSON_BLOB_PERCENT, 0);
+    }
+
+    /** Grows (or, with grow false, shrinks) the shapes of a 0/255 mask by reach pixels: rows, then columns. */
+    private static int[] spread(int[] mask, int width, int height, int reach, boolean grow) {
+        int wanted = grow ? 255 : 0;
+        int[] rows = mask.clone();
+        int[] out = new int[mask.length];
+        for (int y = 0; y < height; y++) {
+            for (int x = 0; x < width; x++) {
+                for (int d = -reach; d <= reach; d++) {
+                    if (x + d >= 0 && x + d < width && mask[y * width + x + d] == wanted) {
+                        rows[y * width + x] = wanted;
+                        break;
+                    }
+                }
+            }
+        }
+        for (int y = 0; y < height; y++) {
+            for (int x = 0; x < width; x++) {
+                int value = rows[y * width + x];
+                for (int d = -reach; d <= reach && value != wanted; d++) {
+                    if (y + d >= 0 && y + d < height && rows[(y + d) * width + x] == wanted) {
+                        value = wanted;
+                    }
+                }
+                out[y * width + x] = value;
+            }
+        }
+        return out;
+    }
+
     /** PNG bytes of the photo with its background made transparent. */
     public byte[] cutOut(byte[] photo, String filename) {
         byte[] cutout = rembg.removeBackground(photo, filename);
