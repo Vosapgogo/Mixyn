@@ -15,6 +15,7 @@ if [ -z "$ARCHIVE" ] || [ ! -f "$ARCHIVE" ]; then
     exit 1
 fi
 IMAGES="backend/data/images"
+CHECKS="backend/data/checks"
 
 setting() { grep -E "^$1=" .env 2>/dev/null | head -1 | cut -d= -f2- || true; }
 DB_USER="$(setting POSTGRES_USER)"; DB_USER="${DB_USER:-mixyn}"
@@ -41,5 +42,9 @@ tar -xzf "$ARCHIVE" -C "$WORK"
 docker compose exec -T db psql -q -U "$DB_USER" -d "$DB_NAME" -v ON_ERROR_STOP=1 < "$WORK/database.sql" >/dev/null
 mkdir -p "$IMAGES"
 cp -Rn "$WORK/images/." "$IMAGES/" 2>/dev/null || true
+if [ -d "$WORK/checks" ]; then # archives made before OutfitCHECK have none
+    mkdir -p "$CHECKS"
+    cp -Rn "$WORK/checks/." "$CHECKS/" 2>/dev/null || true
+fi
 
 echo "Restored the database and $(ls "$WORK/images" | wc -l | tr -d ' ') pictures. Start the backend again."

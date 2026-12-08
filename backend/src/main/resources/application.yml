@@ -24,6 +24,8 @@ spring:
 mixyn:
   # Where cleaned item photos are stored (a Docker volume in Compose, a local folder with bootRun).
   image-dir: ${IMAGE_DIR:./data/images}
+  # OutfitCHECK photos: kept apart from the item pictures, because these are not served openly.
+  check-dir: ${CHECK_DIR:./data/checks}
   rembg-url: ${REMBG_URL:http://localhost:7010}
   # AI requests one user may make in a day (the free quota is shared); 0 for no limit.
   ai-daily-limit: ${MIXYN_AI_DAILY_LIMIT:40}

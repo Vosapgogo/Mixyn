@@ -15,7 +15,7 @@ public final class FriendDtos {
 
     /** All a friend (or someone asking to be one) sees of another user. Never the email or the city. */
     public record Person(Long id, String name, String username, String avatarUrl) {
-        static Person from(User user) {
+        public static Person from(User user) {
             return new Person(user.getId(), user.getName(), user.getUsername(),
                     user.getAvatarFile() == null ? null : "/images/" + user.getAvatarFile());
         }

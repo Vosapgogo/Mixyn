@@ -3,8 +3,8 @@
 #
 # The wardrobe is the only part of Mixyn that is not in git:
 #   - the database (users, items, their tags) lives in a Docker volume,
-#   - the item pictures live in backend/data/images.
-# The archive holds a dump of the database and a copy of the pictures. It does NOT hold .env
+#   - the item pictures live in backend/data/images, OutfitCHECK photos in backend/data/checks.
+# The archive holds a dump of the database and a copy of both folders. It does NOT hold .env
 # (the Gemini key): keep that one in a password manager.
 #
 # Usage:  scripts/backup.sh [folder]
@@ -16,6 +16,7 @@ cd "$(dirname "$0")/.."
 DEST="${1:-$HOME/Library/Mobile Documents/com~apple~CloudDocs/Mixyn backups}"
 KEEP=5
 IMAGES="backend/data/images"
+CHECKS="backend/data/checks"
 
 # The database name and user, as Docker Compose reads them from .env.
 setting() { grep -E "^$1=" .env 2>/dev/null | head -1 | cut -d= -f2- || true; }
@@ -36,10 +37,14 @@ mkdir -p "$WORK/images"
 if [ -d "$IMAGES" ]; then
     cp -R "$IMAGES/." "$WORK/images/"
 fi
+mkdir -p "$WORK/checks"
+if [ -d "$CHECKS" ]; then
+    cp -R "$CHECKS/." "$WORK/checks/"
+fi
 
 mkdir -p "$DEST"
 ARCHIVE="$DEST/mixyn-wardrobe-$(date +%Y-%m-%d-%H%M).tar.gz"
-tar -czf "$ARCHIVE" -C "$WORK" database.sql images
+tar -czf "$ARCHIVE" -C "$WORK" database.sql images checks
 
 # Keep only the newest few. The script writes down what it made instead of listing the folder:
 # macOS lets a scheduled job write into iCloud Drive but not list it.

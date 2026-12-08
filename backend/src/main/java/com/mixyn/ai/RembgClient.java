@@ -38,6 +38,11 @@ public class RembgClient {
         return remove(photo, filename, "u2net", false);
     }
 
+    /** A person cut out of their photo, for OutfitCHECK: a model trained to find people. */
+    public byte[] person(byte[] photo, String filename) {
+        return remove(photo, filename, "u2net_human_seg", false);
+    }
+
     /** Only the mask of one model: a gray PNG, white where the model sees the piece. */
     public byte[] mask(byte[] photo, String filename, String model) {
         return remove(photo, filename, model, true);
