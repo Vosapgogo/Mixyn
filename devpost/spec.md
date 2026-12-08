@@ -425,7 +425,7 @@ The Docker services listen on `127.0.0.1` only. Friends reach the backend throug
 ## After the PoC: Friends
 
 The next step (learner decision; see `scope.md > Next Step` and `prd.md > Possible Later Enhancements`), not built in the PoC. Private and friends-only:
-- **Friends:** a `friendships` table (requester, addressee, status: pending / accepted / declined); a friend is added by their exact email, and the other side accepts or declines.
+- **Friends:** a `friendships` table (requester, addressee, status: pending / accepted / declined); a friend is added by their exact email, and the other side accepts or declines. Added 2026-12-08: also by an invitation link; whoever signs up through it gets the sender as a friend right away.
 - **Sharing:** a `shared_outfits` table (outfit, from, to, shared at); the Share button on the outfit card sends a saved outfit to friends, and the Friends tab lists what friends sent. The rules to test: never to yourself, only to accepted friends, only your own outfits.
 - **Ratings:** a score per friend per shared outfit (`outfit_ratings`).
 - **The month's best:** the top 3 outfits of the month by their scores, and the friend whose outfits collected the most points — the most stylish of the month — both read from the month's ratings, among friends only.
