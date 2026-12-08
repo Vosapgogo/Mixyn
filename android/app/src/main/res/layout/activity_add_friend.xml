@@ -1,0 +1,114 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Add a friend: your code with Copy and Share link, a friend's code, and the requests to answer. -->
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="@dimen/screen_margin">
+
+        <com.mixyn.app.ui.components.MixynBackHeader
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            app:title="@string/friends_add_title" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/space_l"
+            android:background="@drawable/bg_card_soft"
+            android:gravity="center_horizontal"
+            android:orientation="vertical"
+            android:padding="@dimen/space_l">
+
+            <TextView
+                style="@style/Widget.Mixyn.CardLabel"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/friends_your_code" />
+
+            <TextView
+                android:id="@+id/add_friend_code"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_xs"
+                android:letterSpacing="0.1"
+                android:textAppearance="@style/TextAppearance.Mixyn.Title"
+                android:textIsSelectable="true" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_m"
+                android:orientation="horizontal">
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/add_friend_copy"
+                    style="@style/Widget.Mixyn.Button.Outline"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="@string/friends_copy" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/add_friend_share"
+                    style="@style/Widget.Mixyn.Button.Primary"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="@dimen/space_xs"
+                    android:layout_weight="1"
+                    android:text="@string/friends_share"
+                    app:icon="@drawable/ic_share" />
+            </LinearLayout>
+        </LinearLayout>
+
+        <!-- Add sits beside the field's input; its top margin is the height of the field's label. -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/space_l"
+            android:baselineAligned="false"
+            android:orientation="horizontal">
+
+            <com.mixyn.app.ui.components.MixynTextField
+                android:id="@+id/add_friend_typed"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:maxLength="32"
+                app:fieldType="text"
+                app:hint="@string/friends_code_hint"
+                app:label="@string/friends_code_label" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/add_friend_add"
+                style="@style/Widget.Mixyn.Button.Primary"
+                android:layout_width="wrap_content"
+                android:layout_height="@dimen/field_height"
+                android:layout_marginStart="@dimen/space_xs"
+                android:layout_marginTop="@dimen/field_label_room"
+                android:minHeight="0dp"
+                android:text="@string/friends_add" />
+        </LinearLayout>
+
+        <TextView
+            android:id="@+id/add_friend_requests_label"
+            style="@style/Widget.Mixyn.CardLabel"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/space_xl"
+            android:text="@string/friends_requests"
+            android:visibility="gone" />
+
+        <LinearLayout
+            android:id="@+id/add_friend_requests"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/space_xs"
+            android:orientation="vertical" />
+    </LinearLayout>
+</ScrollView>

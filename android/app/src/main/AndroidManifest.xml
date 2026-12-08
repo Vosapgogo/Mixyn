@@ -28,6 +28,21 @@
             </intent-filter>
         </activity>
 
+        <!-- An invitation link: mixyn://invite/CODE, from the server's /i/CODE page. -->
+        <activity
+            android:name=".ui.friends.InviteLinkActivity"
+            android:excludeFromRecents="true"
+            android:exported="true"
+            android:taskAffinity=""
+            android:theme="@android:style/Theme.NoDisplay">
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="mixyn" android:host="invite" />
+            </intent-filter>
+        </activity>
+
         <activity
             android:name=".ui.welcome.WelcomeActivity"
             android:screenOrientation="portrait" />
@@ -49,6 +64,9 @@
             android:screenOrientation="portrait" />
         <activity
             android:name=".ui.outfit.OutfitActivity"
+            android:screenOrientation="portrait" />
+        <activity
+            android:name=".ui.friends.AddFriendActivity"
             android:screenOrientation="portrait" />
         <activity
             android:name=".ui.profile.ProfileActivity"

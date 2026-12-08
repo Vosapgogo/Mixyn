@@ -3,15 +3,24 @@ package com.mixyn.app.ui.main;
 import android.content.Context;
 import android.content.Intent;
 import android.os.Bundle;
+import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
 
 import com.mixyn.app.R;
+import com.mixyn.app.api.ApiCallback;
+import com.mixyn.app.api.ApiClient;
+import com.mixyn.app.api.dto.AddFriendDto;
+import com.mixyn.app.api.dto.FriendsDto;
+import com.mixyn.app.session.InviteStore;
+import com.mixyn.app.session.SessionStore;
 import com.mixyn.app.ui.base.BaseActivity;
 import com.mixyn.app.ui.components.MixynBottomBar;
 import com.mixyn.app.ui.stylist.StylistChatActivity;
+
+import java.util.Map;
 
 /** Hosts the tabs: Home (wardrobe), Calendar and Friends. Stylist opens the stylist chat over them. */
 public class MainActivity extends BaseActivity implements MixynBottomBar.Listener {
@@ -41,6 +50,64 @@ public class MainActivity extends BaseActivity implements MixynBottomBar.Listene
     /** Home, opened on its Outfits tab: where the user lands after saving an outfit. */
     public static Intent outfitsIntent(Context context) {
         return tabIntent(context, MixynBottomBar.Tab.HOME).putExtra(EXTRA_OUTFITS, true);
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        addInvitingFriend();
+    }
+
+    /** After an invitation link, now that someone is logged in: that friend is added. */
+    private void addInvitingFriend() {
+        InviteStore invite = new InviteStore(this);
+        String code = invite.get();
+        if (code == null || !new SessionStore(this).isLoggedIn()) {
+            checkFriendRequests();
+            return;
+        }
+        invite.clear();
+        ApiClient.get(this).acceptInvite(Map.of("code", code)).enqueue(new ApiCallback<>(this) {
+            @Override
+            protected void onSuccess(@Nullable AddFriendDto result) {
+                if (result == null) return;
+                toast(getString(R.string.friends_now, result.person.name));
+                if (getSupportFragmentManager().findFragmentById(R.id.main_container) instanceof FriendsFragment open) {
+                    open.load();
+                } else {
+                    onTabClick(MixynBottomBar.Tab.FRIENDS);
+                }
+            }
+
+            @Override
+            protected void onError(@Nullable String error, @NonNull String message) {
+                if (error == null) invite.save(code); // no connection: try again next time
+                toast(message);
+            }
+        });
+    }
+
+    /** The dot on the Friends tab while someone waits for an answer. */
+    private void checkFriendRequests() {
+        ApiClient.get(this).friends().enqueue(new ApiCallback<>(this) {
+            @Override
+            protected void onSuccess(@Nullable FriendsDto friends) {
+                if (friends != null) showFriendRequests(!friends.requests.isEmpty());
+            }
+
+            @Override
+            protected void onError(@Nullable String code, @NonNull String message) {
+                // The dot is only a hint; the screens report connection problems themselves.
+            }
+        });
+    }
+
+    void showFriendRequests(boolean waiting) {
+        bottomBar.setFriendsDot(waiting);
+    }
+
+    private void toast(String message) {
+        Toast.makeText(this, message, Toast.LENGTH_LONG).show();
     }
 
     @Override

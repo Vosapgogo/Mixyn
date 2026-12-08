@@ -1,11 +1,13 @@
 package com.mixyn.app.api;
 
+import com.mixyn.app.api.dto.AddFriendDto;
 import com.mixyn.app.api.dto.AuthResponse;
 import com.mixyn.app.api.dto.CalendarDayDto;
 import com.mixyn.app.api.dto.ChatReply;
 import com.mixyn.app.api.dto.CityDto;
 import com.mixyn.app.api.dto.ColorDto;
 import com.mixyn.app.api.dto.ForecastDto;
+import com.mixyn.app.api.dto.FriendsDto;
 import com.mixyn.app.api.dto.GenerateResult;
 import com.mixyn.app.api.dto.ImportDto;
 import com.mixyn.app.api.dto.ItemDto;
@@ -66,6 +68,26 @@ public interface MixynApi {
     /** The account and everything in it. */
     @DELETE("api/me")
     Call<Void> deleteAccount();
+
+    /** The user's code, friends and the requests waiting for an answer. */
+    @GET("api/me/friends")
+    Call<FriendsDto> friends();
+
+    /** {code} typed in: asks that person to be friends. */
+    @POST("api/me/friends/requests")
+    Call<AddFriendDto> requestFriend(@Body Map<String, String> code);
+
+    /** {code} from an invitation link: friends right away. */
+    @POST("api/me/friends/invites")
+    Call<AddFriendDto> acceptInvite(@Body Map<String, String> code);
+
+    @POST("api/me/friends/{id}/accept")
+    Call<Void> acceptFriend(@Path("id") long id);
+
+    /** Declines a request or removes a friend. */
+    @DELETE("api/me/friends/{id}")
+    Call<Void> removeFriend(@Path("id") long id);
+
     @GET("api/cities")
     Call<List<CityDto>> cities(@Query("q") String query);
 

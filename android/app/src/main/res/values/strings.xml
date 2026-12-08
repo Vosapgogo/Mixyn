@@ -71,8 +71,26 @@
     <string name="nav_calendar">Calendar</string>
     <string name="nav_add">Add</string>
     <string name="nav_friends">Friends</string>
-    <string name="friends_empty_title">Friends are on the way</string>
-    <string name="friends_empty_body">Soon you will add your people here and share outfits.</string>
+    <string name="friends_empty_title">No friends yet</string>
+    <string name="friends_empty_body">Send your people a link, and they will show up here.</string>
+    <string name="friends_add_title">Add a friend</string>
+    <string name="friends_your_code">Your code</string>
+    <string name="friends_copy">Copy</string>
+    <string name="friends_copied">Code copied</string>
+    <string name="friends_share">Share link</string>
+    <string name="friends_share_text">Join me on Mixyn: %1$s</string>
+    <string name="friends_code_label">Friend’s code</string>
+    <string name="friends_code_hint">Paste or type it</string>
+    <string name="friends_add">Add</string>
+    <string name="friends_requests">Requests</string>
+    <string name="friends_wants">wants to be friends</string>
+    <string name="friends_accept">Accept</string>
+    <string name="friends_decline">Decline</string>
+    <string name="friends_now">You and %1$s are friends now</string>
+    <string name="friends_request_sent">Request sent to %1$s</string>
+    <string name="friends_remove">Remove friend</string>
+    <string name="friends_remove_message">You will no longer be friends.</string>
+    <string name="error_friend_code_required">Enter a code</string>
     <string name="nav_stylist">Stylist</string>
 
     <!-- Wardrobe -->

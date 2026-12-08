@@ -64,6 +64,11 @@ public class MixynLogoHeader extends LinearLayout {
         title.setText(text);
     }
 
+    /** The small dot on the action icon: something waits behind it. */
+    public void setActionDot(boolean on) {
+        findViewById(R.id.header_action_dot).setVisibility(on ? VISIBLE : GONE);
+    }
+
     public void setOnActionClickListener(OnClickListener listener) {
         action.setOnClickListener(listener);
     }

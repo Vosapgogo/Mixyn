@@ -67,6 +67,10 @@ public class MixynBottomBar extends LinearLayout {
         this.listener = listener;
     }
 
+    public void setFriendsDot(boolean on) {
+        findViewById(R.id.nav_friends_dot).setVisibility(on ? VISIBLE : GONE);
+    }
+
     /** Highlights one tab (olive); the others use the muted color. */
     public void setSelectedTab(Tab selected) {
         int on = ContextCompat.getColor(getContext(), R.color.olive);
