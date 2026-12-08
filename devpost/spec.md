@@ -428,6 +428,13 @@ The Docker services listen on `127.0.0.1` only. Friends reach the backend throug
 - `GET /api/me/friends` → `{code, friends, requests}`; a person is only `{id, name, username, avatarUrl}`. `POST …/requests {code}` asks (or accepts, if they had asked); `POST …/invites {code}` makes friends right away; `POST …/{id}/accept` (only the one asked); `DELETE …/{id}` declines or removes.
 - Invitation link: `<server>/i/<code>` is a public page with an "Open in Mixyn" button (`mixyn://invite/<code>`). `InviteLinkActivity` keeps the code; `MainActivity` adds the friend once someone is logged in. The link needs the app installed first.
 
+## Groups and OutfitCHECK (built 2026-12-08)
+
+- A group is the user's own list of friends for sending (`V7__friend_groups.sql`): `POST/PUT/DELETE /api/me/friends/groups[/{id}]`; `GET /api/me/friends` also returns `groups`.
+- OutfitCHECK (`com.mixyn.check`, `V8`, `V9`): photos are private files in `backend/data/checks`, not under `/images/**`, never sent to Gemini, saved without EXIF. The cut-out uses rembg `u2net_human_seg`.
+- `POST/GET /api/me/checks`, `GET /api/me/checks/received`, `GET/PATCH/DELETE /api/me/checks/{id}`, `POST …/{id}/send`, `PUT /api/checks/{id}/rating`, `GET /api/checks/{id}/photo` (author and recipients who are still friends), `GET /api/checks/{id}/cutout` (author only).
+- At most 20 a day; a friend rates once and may change once; only the author sees who gave what; a past month is frozen (Kyiv time). The server still accepts a caption; the app no longer asks for one.
+
 ## After the PoC: Friends
 
 The next step (learner decision; see `scope.md > Next Step` and `prd.md > Possible Later Enhancements`), not built in the PoC. Private and friends-only:
