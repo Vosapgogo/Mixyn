@@ -28,7 +28,7 @@ PRD ref: `prd.md > The Core Journey`.
 1. **Open the app** → `SplashActivity` checks `SessionStore` (SharedPreferences) for a saved user id + token and confirms it with `GET /api/me`.
    - Found → go to `MainActivity` (wardrobe). *(Returning user, PRD step 12.)*
    - Not found → `WelcomeActivity`.
-2. **Create Account** → `AuthActivity` sends `POST /api/auth/register {name, email, password, city}` → backend hashes the password with BCrypt, inserts a row into `users`, creates a session token → returns `{user: {id, name, email, city}, token}` → app saves id + token in `SessionStore`, shows the welcome message, then opens `MainActivity`.
+2. **Create Account** → `AuthActivity` sends `POST /api/auth/register {name, email, password, city, inviteCode, adult}` → backend checks the invite code and age (when a code is set), hashes the password with BCrypt, inserts a row into `users`, creates a session token → returns `{user: {id, name, email, city}, token}` → app saves id + token in `SessionStore`, shows the welcome message, then opens `MainActivity`.
    **Log In** → `POST /api/auth/login {email, password}` → same result on success; "Email or password is incorrect" otherwise.
    **Log out** → Profile → `POST /api/auth/logout` → token deleted, `SessionStore` cleared → `WelcomeActivity`. *(PRD step 13.)*
 3. **Empty wardrobe** → `ClothesFragment` calls `GET /api/users/{id}/items` → empty list → shows the empty-closet illustration and **+ Add clothes**.
@@ -118,9 +118,11 @@ Original sketch (superseded where the design differs):
 
 #### Auth and Users API
 `AuthController` + `AuthService` + `User` and `Session` entities. Real email + password accounts.
-- `POST /api/auth/register` `{name, email, password, city, country, latitude, longitude}` → `201 {user, token}`. Email is trimmed, lower-cased and must be unique → `409 {"error":"email_taken"}` (the app suggests Log In). Password min 8 characters and at most 72 bytes (BCrypt reads no more; a Cyrillic letter is two bytes) → `400`. The city must come from the autocomplete (coordinates required). The password is stored only as a **BCrypt hash** (`spring-security-crypto`'s `BCryptPasswordEncoder`; no full Spring Security).
+- `POST /api/auth/register` `{name, email, password, city, country, latitude, longitude, inviteCode, adult}` → `201 {user, token}`. With `MIXYN_INVITE_CODE` set, a wrong code is `403 invalid_invite` and a missing 18+ confirmation `400`. Email is trimmed, lower-cased and must be unique → `409 {"error":"email_taken"}` (the app suggests Log In). Password min 8 characters and at most 72 bytes (BCrypt reads no more; a Cyrillic letter is two bytes) → `400`. The city must come from the autocomplete (coordinates required). The password is stored only as a **BCrypt hash** (`spring-security-crypto`'s `BCryptPasswordEncoder`; no full Spring Security).
 - `POST /api/auth/login` `{email, password}` → `200 {user, token}` or `401 {"error":"invalid_credentials"}` (same response for unknown email and wrong password).
 - `POST /api/auth/logout` → deletes the current token → `204`.
+- **Against guessing** (`AttemptLimiter`, in memory): 5 wrong passwords for one account, or 20 wrong passwords or codes from one address, within 15 minutes → `429 too_many_attempts`. Behind a proxy the address comes from `X-Forwarded-For` (`forward-headers-strategy: native`).
+- **AI per user** (`AiBudget`, in memory): `MIXYN_AI_DAILY_LIMIT` requests a day (default 40); over it the app behaves as when Gemini is unavailable.
 - `GET /api/me` → `200 {id, name, email, city, country, latitude, longitude, username, avatarUrl}` or `401`. Used on splash to confirm the stored session still works.
 - **Profile** (`ProfileController` + `ProfileService`): `PUT /api/me` `{name, username?, city, country, latitude, longitude}` → the user (a username is trimmed, loses a leading "@", is lower-cased, must match `[a-z0-9._]{3,30}` → `400 invalid_username`, and be nobody else's → `409 username_taken`); `PUT /api/me/password` `{currentPassword, newPassword (≥8)}` → `204`, `403 wrong_password`, and every other session of the user ends; `POST /api/me/avatar` (multipart `photo`) → the middle square of the photo, ≤512 px, replaces the old file (`ImageStorage.squareAvatar`); `DELETE /api/me` → `204`, and the calendar, the outfits and clothes with their pictures, the photo, the sessions and the user are gone. `ProfileServiceTest` covers these rules.
 - `GET /api/cities?q=Lvi` (public) → up to 8 `{name, region, country, latitude, longitude}`. `CityService` proxies the free **Open-Meteo Geocoding API** (no key), keeps only populated places, removes duplicates, and searches in Ukrainian when the query is Cyrillic. Failure → `502 city_search_failed`.
@@ -209,7 +211,7 @@ PRD ref: `prd.md > Saving Outfits`.
 PRD ref: `prd.md > Account and Session`.
 
 #### API Client
-`ApiClient` (Retrofit, base URL `http://10.0.2.2:8080/`, 90 s read timeout for uploads) + a `MixynApi` interface + DTOs. Cleartext HTTP to `10.0.2.2` is allowed only through `res/xml/network_security_config.xml`.
+`ApiClient` (Retrofit, base URL `http://10.0.2.2:8080/`, 90 s read timeout for uploads) + a `MixynApi` interface + DTOs. Cleartext HTTP to `10.0.2.2` is allowed only in debug builds (`src/debug/res/xml/network_security_config.xml`); a release build is HTTPS only and takes its server address from `-PserverUrl`.
 
 #### Splash, Welcome and Auth Screens
 `SplashActivity` (spaced "MIXYN" and a tagline on olive, ~1 s, then routes on the session) → `WelcomeActivity` (three tilted snapshots drawn as vectors, tagline, title, description, Create account / I already have an account) → `AuthActivity` (one layout in two modes: create = name + email + password + city; log in = email + password; friendly inline errors for wrong credentials and an already-used email, with a "Log In instead" link). After creating, `AccountCreatedActivity` shows a full "Account created" screen (design page 4a: arch art, "Welcome to Mixyn, {name}.", Snap / Mix / Relax, **Let's go** and **I'll look around first**) and then opens Main; from slice 2, **Let's go** opens Add clothes.
@@ -271,7 +273,7 @@ PostgreSQL. Since 2026-12-08 the schema is managed by **Flyway** (`backend/src/m
 
 **users**: `id bigserial PK`, `name varchar(50)`, `email varchar(254) unique` (stored lower-case), `password_hash varchar(72)` (BCrypt), `city varchar(80)`, `country varchar(80)`, `latitude`, `longitude` (for the weather), `username varchar null` (unique when set), `avatar_file varchar null` (the profile photo), `created_at timestamptz`.
 
-**sessions**: `token varchar(64) PK`, `user_id → users.id`, `created_at timestamptz`. (No expiry in the PoC.)
+**sessions**: `token varchar(64) PK`, `user_id → users.id`, `created_at timestamptz`, `last_used_at timestamptz` (updated at most once a day). A session unused for 90 days stops working.
 
 **items**: `id bigserial PK`, `user_id → users.id`, `image_file varchar` (e.g. `3f2a….png`), `type varchar null` (an `ItemType` code), `category varchar null` (TOP, BOTTOM, SHOES, OUTERWEAR, BAG, ACCESSORY; follows the type), `colors varchar null` (up to 3 `ItemColor` codes, comma-separated; `color_name` is a legacy fallback), `scale int null` (display size %, default 100), `name varchar null`, `tags varchar null` (comma-separated), `season varchar null`, `opening varchar null` (where an open-front piece opens, four numbers), `created_at timestamptz`.
 
@@ -383,6 +385,10 @@ Mixyn/
 - **Backend not running or unreachable from the emulator** → the Android app shows "Can't reach Mixyn — is the server running?" instead of crashing. (Common cause: using `localhost` instead of `10.0.2.2`, or the missing network security config.)
 - **Slow first upload** (rembg loads its model after a start) → the processing state covers it; the 90 s client timeout leaves room. Do a warm-up upload before recording.
 - **Open-Meteo slow or down** → after 4 s the backend goes on without weather: the canvas hides its weather chip, the stylist works without the weather line, and city search answers `502 city_search_failed`.
+
+## Reaching It From Outside (2026-12-08, plan phase 2)
+
+The Docker services listen on `127.0.0.1` only. Friends will reach the backend through Tailscale Funnel (an HTTPS address that forwards to port 8080; not set up yet). The Docker backend uses the same `backend/data/images` folder as a local run. Backups: `scripts/backup.sh` (database and pictures), not yet scheduled.
 
 ## What Was Simplified and Why
 

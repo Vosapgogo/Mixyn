@@ -13,7 +13,7 @@ Source: `scope.md > The Core Loop`, `scope.md > What "Working" Looks Like`.
 
 1. **Open the app.** A splash/loading screen appears every time.
 2. **First visit:** the Welcome screen shows three snapshots, "Wear what you already love", a short description, and **Create account** / **I already have an account**.
-3. **Create Account:** enter Name, Email, Password, and City → the account is created in the database → a welcome/success message → land on the main screen.
+3. **Create Account:** enter Name, Email, Password, City and the invite code, and tick that you are 18 or older (added 2026-12-08, for friends) → the account is created in the database → a welcome/success message → land on the main screen.
 4. **Empty wardrobe:** the Clothes tab shows the empty-wardrobe illustration, "Your closet is empty," and **+ Add clothes**.
 5. **Add clothes:** tap the central **+** → **Add clothes** → pick a photo from the gallery → processing screen shows "Background removed · 1/1 completed" → **View item**.
 6. **Item card:** the item on a clean light background. The AI has filled in its **type** (which sets the category) and up to three **colors**; the user can correct them and optionally add a name, tags, and seasons.
@@ -32,7 +32,7 @@ Success = step 11: an outfit the user likes, built from their own clothes, saved
 
 - **Splash** — loading screen on every launch.
 - **Welcome** — three tilted snapshots with captions, a tagline, "Wear what you already love", one line of description, **Create account** and **I already have an account**. Shown only when no session exists.
-- **Create Account** — Name, Email, Password, City. Success message after creating.
+- **Create Account** — Name, Email, Password, City, Invite code, and an 18+ box that says photos are read by Google's free AI. Success message after creating.
 - **Log In** — Email + Password.
 - **Main screen (Wardrobe)** — the profile avatar in the header (the photo, or a person icon), two tabs: **Clothes** (item grid, or the empty state) and **Outfits** (saved outfits), and under them an always-open **search** field with a **Filters** button for the tab that is showing.
 - **Bottom navigation** — Home, Calendar, large olive central **+**, Friends, Stylist. Friends is an empty "on the way" page until friends are built; Profile opens from the avatar in the header.
