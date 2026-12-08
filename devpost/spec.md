@@ -131,6 +131,7 @@ PRD ref: `prd.md > Account and Session`.
 #### Items API
 `ItemController` + `ItemService`.
 - `POST /api/users/{userId}/items` (multipart field `photo`, JPEG/PNG/HEIC up to 10 MB) → `201 Item`. Steps: rembg → store PNG → tag → save. See `prd.md > Adding Clothes`, `prd.md > AI Item Details`.
+- **Several photos at once** (`ImportService`, `ImportController`): `POST /api/users/{userId}/imports` → `201 {id, total, processed, drafts, problems}`; `POST /api/imports/{id}/photos` (multipart `photo`, up to 20 per import) → `202`, queued; `GET /api/imports/{id}` → progress, the drafts found (`{id, imageUrl, typeLabel}`) and one reason per skipped photo; `POST /api/imports/{id}/accept {draftIds}` → the new items (`409 still_processing` while photos wait); `DELETE /api/imports/{id}` → `204`. One worker thread takes the queued photos one at a time through the same pipeline as a single upload (`ItemService.prepare`), without racing a second Gemini model (`GeminiJson.generate(..., hedge=false)`) to save quota; queued photos are picked up again after a restart. Someone else's import is `404`.
 - `GET /api/users/{userId}/items` → `200 [Item]`, newest first.
 - `PATCH /api/items/{itemId}` `{type?, colors?, name?, tags?, seasons?}` → `200 Item`. This is how the user corrects AI results. Only present fields change; every value must come from its fixed list (`type` from `ItemType`, up to 3 `colors` from `ItemColor`, the 8 tags, the 5 seasons) or the request is `400 validation_failed`. Another user's item is `404`.
 - `POST /api/items/{itemId}/photo` `{rotation: 0|90|180|270, mirror, scale: 50..150}` → `200 Item` ("Edit photo" → Done). The picture is mirrored, then turned, and saved under a new file name; `scale` is only stored and applied by the app when drawing.
@@ -221,7 +222,7 @@ PRD ref: `prd.md > Account and Session`, `prd.md > Screens and Layout`.
 PRD ref: `prd.md > Adding Clothes`, `prd.md > Screens and Layout`, `prd.md > Search and Filters`.
 
 #### Add Item Flow
-`AddItemActivity` launches the Photo Picker (multi-select, but picking more than one shows "One photo at a time" and uploads nothing), shrinks the photo to max 1600 px JPEG on the phone, then shows the processing state (progress indicator + "Removing background…"), then "Background removed · 1/1 completed" + **View item**, or an error + **Try again**; a `not_single_item` answer shows "Only one item, please" + **Choose another photo**.
+`AddItemActivity` launches the Photo Picker (up to 20). One photo goes the single-upload way: shrunk to max 1600 px JPEG on the phone, then the processing screen. Several go to `ImportActivity` (the same dark screen: the photo being worked on, "N of M photos done" on a filling bar, Cancel throws the batch out), which starts an import, uploads the photos one after another and polls every 1.5 s; the picker's read access is handed on with the photos as ClipData. Then `ImportReviewActivity`: "N pieces found", a two-column grid (`DraftsAdapter`, `item_import_draft`) with olive ticks, skipped photos with their reasons, and **Add N pieces**. The canvas, which asks for one missing piece, still takes one photo only.
 PRD ref: `prd.md > Adding Clothes`, `prd.md > States and Boundaries`.
 
 #### Item Detail
@@ -266,7 +267,7 @@ PRD ref: `prd.md > Saving Outfits`.
 
 ## Data Model
 
-PostgreSQL, created by JPA (`spring.jpa.hibernate.ddl-auto=update`, a PoC simplification).
+PostgreSQL. Since 2026-12-08 the schema is managed by **Flyway** (`backend/src/main/resources/db/migration`, `V1__schema.sql` is the schema as JPA had built it; an existing database is baselined at version 1). Hibernate only validates (`ddl-auto=validate`). A schema change is a new `V{n}__….sql` file.
 
 **users**: `id bigserial PK`, `name varchar(50)`, `email varchar(254) unique` (stored lower-case), `password_hash varchar(72)` (BCrypt), `city varchar(80)`, `country varchar(80)`, `latitude`, `longitude` (for the weather), `username varchar null` (unique when set), `avatar_file varchar null` (the profile photo), `created_at timestamptz`.
 
@@ -281,6 +282,8 @@ PostgreSQL, created by JPA (`spring.jpa.hibernate.ddl-auto=update`, a PoC simpli
 Also on **outfits**: `replaced_by bigint null` — set on an earlier version kept for the calendar (see Outfits API).
 
 **outfit_wears** (the calendar): `id bigserial PK`, `user_id → users.id`, `outfit_id → outfits.id`, `worn_on date`, unique (`user_id`, `worn_on`) — one outfit per day.
+
+**imports** (a batch of photos): `id`, `user_id`, `created_at`. **import_photos**: `id`, `import_id → imports.id`, `data bytea` (the upload, cleared once processed), `status` (QUEUED / DONE / FAILED), `error_message`. **import_drafts**: `id`, `import_id`, `image_file`, `type`, `category`, `colors`, `opening` — a found piece, not yet an item. A user has at most one import; starting another, or deleting the account, throws the old one out with its pictures.
 
 | Data | Lives in | Updated by | After closing and reopening |
 |---|---|---|---|
@@ -387,7 +390,7 @@ Mixyn/
 - **Images on a local disk volume** instead of cloud object storage. The same "path in the DB, file elsewhere" pattern moves to S3 or GCS later.
 - **One synchronous upload request** instead of a job queue. The fuller version would process asynchronously and let the app poll or receive a push.
 - **Random outfit picked on the phone**, not on the server: there's no AI involved, so there's no reason to add a round trip.
-- **JPA auto-creates tables** (`ddl-auto=update`) instead of migrations. Flyway would be the next step for the real app.
+- **JPA auto-created tables** during the PoC; Flyway replaced it on 2026-12-08.
 - **Stylist sees text, not photos**: cheaper and faster, and category + color + name + tags are enough for a hint like "burgundy". Sending images to the stylist is a later enhancement.
 - **Basic Android layouts** with the Japandi identity applied through the theme (learner decision: time goes to the backend).
 - **Everything local, no deployment**: the hackathon needs a video and a repo, not a live URL.
