@@ -4,7 +4,6 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyBoolean;
-import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
@@ -59,7 +58,7 @@ class ImportServiceTest {
 
     @Test
     void aProcessedPhotoBecomesADraftNotAnItem() {
-        when(pipeline.prepare(eq(USER), any(), anyString(), eq(false))).thenReturn(item("a.png"));
+        when(pipeline.prepareAll(eq(USER), any(), eq(false))).thenReturn(List.of(piece("a.png", false)));
 
         service.process(11L);
 
@@ -71,8 +70,23 @@ class ImportServiceTest {
     }
 
     @Test
+    void aPhotoOfSeveralPiecesGivesADraftForEach() {
+        when(pipeline.prepareAll(eq(USER), any(), eq(false)))
+                .thenReturn(List.of(piece("top.png", false), piece("skirt.png", true)));
+
+        service.process(11L);
+
+        ArgumentCaptor<ImportDraft> draft = ArgumentCaptor.forClass(ImportDraft.class);
+        verify(drafts, org.mockito.Mockito.times(2)).save(draft.capture());
+        assertEquals(List.of("top.png", "skirt.png"),
+                draft.getAllValues().stream().map(ImportDraft::getImageFile).toList());
+        assertEquals(List.of(false, true), draft.getAllValues().stream().map(ImportDraft::isPartial).toList());
+        assertEquals(ImportPhoto.Status.DONE, photo.getStatus());
+    }
+
+    @Test
     void aPhotoThatFailsSaysWhy() {
-        when(pipeline.prepare(eq(USER), any(), anyString(), anyBoolean())).thenThrow(
+        when(pipeline.prepareAll(eq(USER), any(), anyBoolean())).thenThrow(
                 new ApiException(HttpStatus.BAD_REQUEST, "not_single_item", "There are several pieces"));
 
         service.process(11L);
@@ -85,12 +99,14 @@ class ImportServiceTest {
     @Test
     void nothingStaysFromAPhotoCancelledWhileProcessing() {
         when(imports.findLockedById(IMPORT)).thenReturn(Optional.empty());
-        when(pipeline.prepare(eq(USER), any(), anyString(), anyBoolean())).thenReturn(item("a.png"));
+        when(pipeline.prepareAll(eq(USER), any(), anyBoolean()))
+                .thenReturn(List.of(piece("a.png", false), piece("b.png", true)));
 
         service.process(11L);
 
         verify(drafts, never()).save(any());
         verify(storage).delete("a.png");
+        verify(storage).delete("b.png");
     }
 
     @Test
@@ -144,12 +160,16 @@ class ImportServiceTest {
         verify(photos, never()).save(any());
     }
 
+    private static ItemService.Prepared piece(String file, boolean partial) {
+        return new ItemService.Prepared(item(file), partial);
+    }
+
     private static Item item(String file) {
         return new Item(USER, file, null, Category.TOP, List.of(ItemColor.BLACK));
     }
 
     private static ImportDraft draft(long id, String file) {
-        ImportDraft draft = new ImportDraft(IMPORT, item(file));
+        ImportDraft draft = new ImportDraft(IMPORT, item(file), false);
         ReflectionTestUtils.setField(draft, "id", id);
         return draft;
     }

@@ -18,6 +18,7 @@ import org.springframework.transaction.support.TransactionOperations;
 
 import com.mixyn.common.ApiException;
 import com.mixyn.item.ItemDtos.ImportResponse;
+import com.mixyn.item.ItemService.Prepared;
 import com.mixyn.storage.ImageStorage;
 
 import jakarta.annotation.PreDestroy;
@@ -160,23 +161,24 @@ public class ImportService {
             if (job == null) {
                 return;
             }
-            Item item = null;
+            List<Prepared> pieces = List.of();
             String problem = null;
             try {
-                item = itemService.prepare(job.getUserId(), photo.getData(), "photo.jpg", false);
+                pieces = itemService.prepareAll(job.getUserId(), photo.getData(), false);
             } catch (ApiException e) {
                 problem = e.getMessage();
             } catch (RuntimeException e) {
                 log.warn("Import photo {} failed", photoId, e);
                 problem = "We couldn't process this photo";
             }
-            finish(photoId, job.getId(), item, problem);
+            finish(photoId, job.getId(), pieces, problem);
         } catch (RuntimeException e) {
             log.warn("Import photo {} could not be recorded", photoId, e);
         }
     }
 
-    private void finish(Long photoId, Long importId, Item item, String problem) {
+    /** One photo is through: its pieces become drafts, or the photo is marked as failed. */
+    private void finish(Long photoId, Long importId, List<Prepared> pieces, String problem) {
         boolean kept = transactions.execute(tx -> {
             // The user may have cancelled while the photo was being processed.
             if (imports.findLockedById(importId).isEmpty()) {
@@ -186,17 +188,17 @@ public class ImportService {
             if (photo == null) {
                 return false;
             }
-            if (item == null) {
+            if (pieces.isEmpty()) {
                 photo.failed(problem);
             } else {
-                drafts.save(new ImportDraft(importId, item));
+                pieces.forEach(piece -> drafts.save(new ImportDraft(importId, piece.item(), piece.partial())));
                 photo.done();
             }
             photos.save(photo);
             return true;
         });
-        if (!kept && item != null) {
-            storage.delete(item.getImageFile());
+        if (!kept) {
+            pieces.forEach(piece -> storage.delete(piece.item().getImageFile()));
         }
     }
 

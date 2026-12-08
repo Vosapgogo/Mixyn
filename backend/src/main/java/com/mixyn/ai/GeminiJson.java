@@ -111,6 +111,22 @@ public class GeminiJson {
      */
     public Optional<JsonNode> generate(String prompt, byte[] jpeg, Schema responseSchema, boolean think,
             boolean hedge) {
+        return generate(prompt, jpeg, responseSchema, think, hedge, MODEL_TIMEOUT_MS, TOTAL_BUDGET_MS);
+    }
+
+    /**
+     * A request nobody waits for on the screen that is known to be slow: finding every piece in a photo
+     * took 10-40 s on the free tier (2026-12-08), more than the usual limits allow. One model at a time.
+     */
+    public Optional<JsonNode> generatePatiently(String prompt, byte[] jpeg, Schema responseSchema) {
+        return generate(prompt, jpeg, responseSchema, false, false, PATIENT_MODEL_TIMEOUT_MS, PATIENT_BUDGET_MS);
+    }
+
+    private static final int PATIENT_MODEL_TIMEOUT_MS = 60_000;
+    private static final long PATIENT_BUDGET_MS = 100_000;
+
+    private Optional<JsonNode> generate(String prompt, byte[] jpeg, Schema responseSchema, boolean think,
+            boolean hedge, int modelTimeoutMs, long budgetMs) {
         if (client == null) {
             return Optional.empty();
         }
@@ -120,10 +136,14 @@ public class GeminiJson {
             parts.add(Part.fromBytes(jpeg, "image/jpeg"));
         }
         Content content = Content.fromParts(parts.toArray(Part[]::new));
-        GenerateContentConfig config = GenerateContentConfig.builder()
+        GenerateContentConfig.Builder builder = GenerateContentConfig.builder()
                 .responseMimeType("application/json")
-                .responseSchema(responseSchema)
-                .build();
+                .responseSchema(responseSchema);
+        if (modelTimeoutMs != MODEL_TIMEOUT_MS) {
+            builder.httpOptions(HttpOptions.builder().timeout(modelTimeoutMs)
+                    .retryOptions(HttpRetryOptions.builder().attempts(1).build()).build());
+        }
+        GenerateContentConfig config = builder.build();
         GenerateContentConfig noThinking = config.toBuilder()
                 .thinkingConfig(ThinkingConfig.builder().thinkingBudget(0).build())
                 .build();
@@ -136,7 +156,7 @@ public class GeminiJson {
                     plain ? config : noThinking);
             String text = response.text();
             return text == null || text.isBlank() ? null : json.readTree(text);
-        }, calls, !hedge ? 0 : think ? HEDGE_THINKING_MS : HEDGE_MS, TOTAL_BUDGET_MS);
+        }, calls, !hedge ? 0 : think ? HEDGE_THINKING_MS : HEDGE_MS, budgetMs);
 
         long until = System.currentTimeMillis() + REST_MS;
         race.failed().forEach((model, reason) -> {

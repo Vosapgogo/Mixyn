@@ -1,6 +1,12 @@
 package com.mixyn.item;
 
+import java.awt.image.BufferedImage;
+import java.io.ByteArrayInputStream;
+import java.io.IOException;
+import java.util.ArrayList;
 import java.util.List;
+
+import javax.imageio.ImageIO;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -9,6 +15,10 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.mixyn.ai.CutoutService;
+import com.mixyn.ai.CutoutService.ClothMasks;
+import com.mixyn.ai.PieceFinder;
+import com.mixyn.ai.PieceFinder.Found;
+import com.mixyn.ai.PieceFinder.Piece;
 import com.mixyn.ai.TaggingService;
 import com.mixyn.ai.TaggingService.Box;
 import com.mixyn.ai.TaggingService.Opening;
@@ -33,14 +43,16 @@ public class ItemService {
     private final ImageStorage storage;
     private final TaggingService tagging;
     private final OutfitService outfits;
+    private final PieceFinder pieceFinder;
 
     public ItemService(ItemRepository items, CutoutService cutouts, ImageStorage storage, TaggingService tagging,
-            OutfitService outfits) {
+            OutfitService outfits, PieceFinder pieceFinder) {
         this.items = items;
         this.cutouts = cutouts;
         this.storage = storage;
         this.tagging = tagging;
         this.outfits = outfits;
+        this.pieceFinder = pieceFinder;
     }
 
     /**
@@ -64,12 +76,51 @@ public class ItemService {
             throw new ApiException(HttpStatus.BAD_REQUEST, "invalid_image", "This file isn't a photo we can read");
         }
         long start = System.currentTimeMillis();
-        byte[] transparent = cutouts.cutOut(photo, filename == null ? "photo" : filename);
+        byte[] cutout = storage.cropToItem(cutouts.cutOut(photo, filename == null ? "photo" : filename));
         long afterRembg = System.currentTimeMillis();
-        byte[] cutout = storage.cropToItem(transparent);
         Tags tags = tagging.tag(cutout, hedge);
-        long afterTagging = System.currentTimeMillis();
         rejectIfNotOneItem(tags.subject());
+        return single(userId, cutout, tags, start, afterRembg);
+    }
+
+    /**
+     * A piece found in a photo, not yet in the wardrobe.
+     *
+     * @param partial part of the piece was hidden in the photo, so its picture may be incomplete
+     */
+    record Prepared(Item item, boolean partial) {
+    }
+
+    /**
+     * The pipeline of a batch import, which also takes photos of several pieces: a flat lay, a saved
+     * outfit picture, an outfit on a person. Such a photo is split: the AI says where each piece is,
+     * and each one is cut out on its own (see cutPieces). A photo of one piece goes the usual way.
+     * Unlike a single upload, a photo the AI couldn't look at is refused rather than saved untagged:
+     * nobody would notice that one "piece" is really a whole outfit among twenty photos.
+     */
+    List<Prepared> prepareAll(Long userId, byte[] photo, boolean hedge) {
+        if (!looksLikeImage(photo)) {
+            throw new ApiException(HttpStatus.BAD_REQUEST, "invalid_image", "This file isn't a photo we can read");
+        }
+        long start = System.currentTimeMillis();
+        byte[] cutout = storage.cropToItem(cutouts.cutOut(photo, "photo.jpg"));
+        long afterRembg = System.currentTimeMillis();
+        Tags tags = tagging.tag(cutout, hedge);
+        if (tags.subject() == null) {
+            throw aiUnavailable();
+        }
+        return switch (tags.subject()) {
+            case SINGLE_ITEM -> List.of(new Prepared(single(userId, cutout, tags, start, afterRembg), false));
+            case PERSON, MULTIPLE_ITEMS -> cutPieces(userId, photo, tags.subject() == Subject.PERSON);
+            default -> {
+                rejectIfNotOneItem(tags.subject());
+                yield List.of();
+            }
+        };
+    }
+
+    private Item single(Long userId, byte[] cutout, Tags tags, long start, long afterRembg) {
+        long afterTagging = System.currentTimeMillis();
         boolean cutToBox = tags.onBody() && tags.box() != null;
         if (cutToBox) {
             Box box = tags.box();
@@ -85,6 +136,108 @@ public class ItemService {
         log.info("Photo processed: background removal {} ms, crop + AI tagging {} ms, type {}, category {}",
                 afterRembg - start, afterTagging - afterRembg, item.getType(), item.getCategory());
         return item;
+    }
+
+    /**
+     * Every piece of a photo with several: the AI draws a box around each, and each box is cut out on
+     * its own. Clothes worn by a person are cut with the clothing model, which leaves out the face and
+     * body; shoes, bags and accessories, and laid-out pieces, by background removal on their box.
+     * A piece that can't be cut out is skipped; the others are still kept.
+     */
+    private List<Prepared> cutPieces(Long userId, byte[] photo, boolean person) {
+        long start = System.currentTimeMillis();
+        BufferedImage image = readImage(photo);
+        Found found = pieceFinder.find(CutoutService.jpegOf(image)).orElseThrow(ItemService::aiUnavailable);
+        long afterAi = System.currentTimeMillis();
+        if (found.pieces().isEmpty()) {
+            throw new ApiException(HttpStatus.BAD_REQUEST, "not_single_item",
+                    "We couldn't find clothing pieces in this photo.");
+        }
+        boolean onPerson = person || found.onPerson();
+        ClothMasks clothes = null;
+        if (onPerson) {
+            clothes = cutouts.clothes(photo, image.getWidth(), image.getHeight());
+        }
+        int[] worn = clothes == null ? null : max(clothes.upper(), clothes.lower(), clothes.full());
+        List<Prepared> pieces = new ArrayList<>();
+        for (Piece piece : found.pieces()) {
+            if (piece.covered() && area(piece.box()) < MIN_COVERED_AREA) {
+                // A T-shirt that shows only at the neckline of a zipped hoodie: a scrap, not a piece.
+                continue;
+            }
+            try {
+                int[] mask = clothMask(piece, clothes);
+                byte[] png = storage.cropToItem(
+                        cutouts.cutPiece(image, piece.box(), mask, mask == null ? worn : null));
+                Item item = new Item(userId, storage.save(png), piece.type(), piece.category(), piece.colors());
+                pieces.add(new Prepared(item, piece.covered()));
+            } catch (RuntimeException e) {
+                log.warn("A {} could not be cut out of a photo: {}", piece.type(), e.toString());
+            }
+        }
+        log.info("Photo split: AI {} ms, {} of {} pieces cut out in {} ms{}", afterAi - start, pieces.size(),
+                found.pieces().size(), System.currentTimeMillis() - afterAi, onPerson ? ", worn by a person" : "");
+        if (pieces.isEmpty()) {
+            throw new ApiException(HttpStatus.BAD_GATEWAY, "background_removal_failed",
+                    "We couldn't cut out the pieces in this photo");
+        }
+        return pieces;
+    }
+
+    /**
+     * A partly hidden piece whose box is smaller than this (in millionths of the photo, here 2%) shows
+     * too little of itself to be worth keeping.
+     */
+    static final long MIN_COVERED_AREA = 20_000;
+
+    private static long area(Box box) {
+        return (long) (box.bottom() - box.top()) * (box.right() - box.left());
+    }
+
+    /**
+     * The clothing mask a piece worn by a person is cut with: the upper-body one for tops and outerwear,
+     * the lower-body one for bottoms, all of them for a dress; also the whole-body one, which is where the
+     * model puts long pieces. Null for shoes, bags and accessories, which the model doesn't know.
+     */
+    static int[] clothMask(Piece piece, ClothMasks clothes) {
+        if (clothes == null || piece.category() == null) {
+            return null;
+        }
+        if (piece.type() == ItemType.DRESS) {
+            return max(clothes.upper(), clothes.lower(), clothes.full());
+        }
+        return switch (piece.category()) {
+            case TOP, OUTERWEAR -> max(clothes.upper(), clothes.full());
+            case BOTTOM -> max(clothes.lower(), clothes.full());
+            default -> null;
+        };
+    }
+
+    private static int[] max(int[]... masks) {
+        int[] out = masks[0].clone();
+        for (int[] mask : masks) {
+            for (int i = 0; i < out.length; i++) {
+                out[i] = Math.max(out[i], mask[i]);
+            }
+        }
+        return out;
+    }
+
+    private static BufferedImage readImage(byte[] photo) {
+        try {
+            BufferedImage image = ImageIO.read(new ByteArrayInputStream(photo));
+            if (image != null) {
+                return image;
+            }
+        } catch (IOException e) {
+            // reported below
+        }
+        throw new ApiException(HttpStatus.BAD_REQUEST, "invalid_image", "This file isn't a photo we can read");
+    }
+
+    private static ApiException aiUnavailable() {
+        return new ApiException(HttpStatus.SERVICE_UNAVAILABLE, "ai_unavailable",
+                "We couldn't recognize the clothes in this photo right now. Try it again later.");
     }
 
     /**

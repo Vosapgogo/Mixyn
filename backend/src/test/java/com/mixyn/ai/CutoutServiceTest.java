@@ -61,4 +61,25 @@ class CutoutServiceTest {
 
         assertArrayEquals(new int[] {255, 255, 255, 255, 0, 0, 0, 0, 0, 0}, alpha);
     }
+
+    @Test
+    void keepsAPairOfShoesButNotTheCornerOfTheNextPiece() {
+        // 12 x 10 part of a photo. The pair's box is columns 0-8: two shoes of 18 and 15 pixels, and the
+        // 4-pixel corner of a neighbouring piece that reaches into the box. Columns 9+ are another piece.
+        int width = 12;
+        int height = 10;
+        int[] alpha = new int[width * height];
+        for (int y = 0; y < 6; y++) for (int x = 0; x < 3; x++) alpha[y * width + x] = 255;   // shoe, 18
+        for (int y = 0; y < 5; y++) for (int x = 4; x < 7; x++) alpha[y * width + x] = 255;   // shoe, 15
+        for (int y = 8; y < 10; y++) for (int x = 7; x < 12; x++) alpha[y * width + x] = 255; // neighbour
+
+        CutoutService.keepPiece(alpha, width, height, 0, 0, 9, height);
+
+        for (int y = 0; y < height; y++) {
+            for (int x = 0; x < width; x++) {
+                boolean shoe = (y < 6 && x < 3) || (y < 5 && x >= 4 && x < 7);
+                assertEquals(shoe ? 255 : 0, alpha[y * width + x], "pixel " + x + "," + y);
+            }
+        }
+    }
 }

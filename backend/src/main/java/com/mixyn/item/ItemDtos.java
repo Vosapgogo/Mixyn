@@ -16,8 +16,11 @@ public final class ItemDtos {
             List<String> seasons, Boolean openFront) {
     }
 
-    /** A piece an import found, waiting to be accepted. typeLabel is null when the AI couldn't tell. */
-    public record DraftResponse(Long id, String imageUrl, String typeLabel) {
+    /**
+     * A piece an import found, waiting to be accepted. typeLabel is null when the AI couldn't tell;
+     * partial: the piece was partly hidden in its photo, so its picture may be incomplete.
+     */
+    public record DraftResponse(Long id, String imageUrl, String typeLabel, boolean partial) {
     }
 
     /**
@@ -31,7 +34,7 @@ public final class ItemDtos {
                 List<String> problems) {
             return new ImportResponse(id, total, processed, drafts.stream()
                     .map(d -> new DraftResponse(d.getId(), "/images/" + d.getImageFile(),
-                            d.getType() == null ? null : d.getType().getLabel()))
+                            d.getType() == null ? null : d.getType().getLabel(), d.isPartial()))
                     .toList(), problems);
         }
     }

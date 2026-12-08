@@ -221,7 +221,7 @@ public class TaggingService {
     }
 
     /** [ymin, xmin, ymax, xmax] in thousandths, or null unless it is a real rectangle inside the photo. */
-    private static Box box(JsonNode node) {
+    static Box box(JsonNode node) {
         if (!node.isArray() || node.size() != 4) {
             return null;
         }

@@ -40,6 +40,10 @@ public class ImportDraft {
     @Column(length = 60)
     private String colors;
 
+    /** Part of the piece was hidden in its photo, so its picture may be incomplete. */
+    @Column(nullable = false)
+    private boolean partial;
+
     /** The four numbers of an open front, as items store them. */
     @Column(length = 40)
     private String opening;
@@ -48,8 +52,9 @@ public class ImportDraft {
     }
 
     /** Keeps what the pipeline worked out about a not yet saved item. */
-    public ImportDraft(Long importId, Item item) {
+    public ImportDraft(Long importId, Item item, boolean partial) {
         this.importId = importId;
+        this.partial = partial;
         this.imageFile = item.getImageFile();
         this.type = item.getType();
         this.category = item.getCategory();
@@ -76,5 +81,9 @@ public class ImportDraft {
 
     public ItemType getType() {
         return type;
+    }
+
+    public boolean isPartial() {
+        return partial;
     }
 }

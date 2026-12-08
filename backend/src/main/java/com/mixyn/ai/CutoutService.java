@@ -1,15 +1,23 @@
 package com.mixyn.ai;
 
+import java.awt.Color;
+import java.awt.Graphics2D;
 import java.awt.image.BufferedImage;
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
+import java.util.ArrayList;
+import java.util.Arrays;
 
 import javax.imageio.ImageIO;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
+
+import com.mixyn.ai.TaggingService.Box;
+import com.mixyn.common.ApiException;
 
 /**
  * Cuts a piece out of its photo.
@@ -147,10 +155,18 @@ public class CutoutService {
             int a = alpha[i];
             alpha[i] = a <= LOW ? 0 : a >= HIGH ? 255 : (a - LOW) * 255 / (HIGH - LOW);
         }
+        dropBlobs(alpha, width, height, MIN_BLOB_PERCENT, MIN_BLOB_ALPHA);
+    }
+
+    /**
+     * Clears, in place, every separate blob smaller than minPercent of the largest one or fainter than
+     * minAlpha on average.
+     */
+    static void dropBlobs(int[] alpha, int width, int height, int minPercent, int minAlpha) {
         // Label the blobs: label[i] is the blob a visible pixel belongs to.
         int[] label = new int[alpha.length];
         int[] stack = new int[alpha.length];
-        java.util.ArrayList<long[]> blobs = new java.util.ArrayList<>(); // {area, sum of alpha}
+        ArrayList<long[]> blobs = new ArrayList<>(); // {area, sum of alpha}
         for (int start = 0; start < alpha.length; start++) {
             if (alpha[start] == 0 || label[start] != 0) {
                 continue;
@@ -179,11 +195,189 @@ public class CutoutService {
                 continue;
             }
             long[] blob = blobs.get(label[i] - 1);
-            boolean keep = blob[0] * 100 >= largest * MIN_BLOB_PERCENT && blob[1] >= blob[0] * MIN_BLOB_ALPHA;
+            boolean keep = blob[0] * 100 >= largest * minPercent && blob[1] >= blob[0] * minAlpha;
             if (!keep) {
                 alpha[i] = 0;
             }
         }
+    }
+
+    /**
+     * rembg's clothing model: for a photo of a person it marks the clothes worn on the upper body, on
+     * the lower body and over the whole body (a dress), and leaves out the face, hair, hands and legs.
+     * About 170 MB, MIT licence, baked into the rembg image.
+     */
+    static final String CLOTHES_MODEL = "u2net_cloth_seg";
+
+    /** The clothing model's three masks for one photo, 0–255 per pixel. */
+    public record ClothMasks(int[] upper, int[] lower, int[] full) {
+    }
+
+    /** The clothing masks of a photo of a person, or null if the model failed or its answer doesn't fit. */
+    public ClothMasks clothes(byte[] photo, int width, int height) {
+        try {
+            // The tool answers with the three masks stacked one above the other.
+            BufferedImage mask = read(rembg.mask(photo, "photo.jpg", CLOTHES_MODEL));
+            if (mask == null || mask.getWidth() != width || mask.getHeight() != 3 * height) {
+                log.warn("The clothing masks don't fit the photo; ignoring them");
+                return null;
+            }
+            int[] all = mask.getRGB(0, 0, width, 3 * height, null, 0, width);
+            for (int i = 0; i < all.length; i++) {
+                all[i] &= 0xFF;
+            }
+            int n = width * height;
+            return new ClothMasks(Arrays.copyOfRange(all, 0, n),
+                    Arrays.copyOfRange(all, n, 2 * n), Arrays.copyOfRange(all, 2 * n, 3 * n));
+        } catch (RuntimeException e) {
+            log.warn("Clothing model failed: {}", e.toString());
+            return null;
+        }
+    }
+
+    /** Around a piece's box, this much of the photo is cut out with it, so its edges are seen whole. */
+    static final int CROP_MARGIN_PERCENT = 4;
+    /** Outside its box (plus this hair of margin) nothing belongs to the piece: AI boxes are a little tight. */
+    static final int KEEP_MARGIN_PERCENT = 1;
+    /**
+     * Of what is left in the box, a blob is part of the piece if it is at least this share of the
+     * largest: the second shoe of a pair is, the corner of a neighbouring piece usually isn't.
+     */
+    static final int PIECE_BLOB_PERCENT = 30;
+    /** A clothing mask that covers less than this share of the piece's box missed the piece. */
+    static final int MIN_MASK_PERCENT = 5;
+
+    /**
+     * One piece of a photo with several pieces, as a transparent PNG of its part of the photo.
+     *
+     * @param box     where the piece is, as the AI saw it
+     * @param clothes the clothing mask for this piece when a person wears it, or null: the piece is then
+     *                cut out of its part of the photo by background removal
+     * @param worn    for a piece the clothing model doesn't know (shoes, a bag) on a person: all the
+     *                clothes it found, which are not part of this piece; else null
+     */
+    public byte[] cutPiece(BufferedImage photo, Box box, int[] clothes, int[] worn) {
+        int w = photo.getWidth();
+        int h = photo.getHeight();
+        int cx0 = clamp(w * box.left() / Box.SCALE - w * CROP_MARGIN_PERCENT / 100, w);
+        int cy0 = clamp(h * box.top() / Box.SCALE - h * CROP_MARGIN_PERCENT / 100, h);
+        int cx1 = clamp(w * box.right() / Box.SCALE + w * CROP_MARGIN_PERCENT / 100, w);
+        int cy1 = clamp(h * box.bottom() / Box.SCALE + h * CROP_MARGIN_PERCENT / 100, h);
+        int cw = cx1 - cx0;
+        int ch = cy1 - cy0;
+        if (cw < 8 || ch < 8) {
+            throw failed();
+        }
+        // The box itself, in the cropped part's coordinates.
+        int bx0 = clamp(w * box.left() / Box.SCALE - w * KEEP_MARGIN_PERCENT / 100, w) - cx0;
+        int by0 = clamp(h * box.top() / Box.SCALE - h * KEEP_MARGIN_PERCENT / 100, h) - cy0;
+        int bx1 = clamp(w * box.right() / Box.SCALE + w * KEEP_MARGIN_PERCENT / 100, w) - cx0;
+        int by1 = clamp(h * box.bottom() / Box.SCALE + h * KEEP_MARGIN_PERCENT / 100, h) - cy0;
+
+        int[] alpha = null;
+        if (clothes != null) {
+            alpha = new int[cw * ch];
+            for (int y = 0; y < ch; y++) {
+                System.arraycopy(clothes, (cy0 + y) * w + cx0, alpha, y * cw, cw);
+            }
+            keepPiece(alpha, cw, ch, bx0, by0, bx1, by1);
+            long boxArea = (long) (bx1 - bx0) * (by1 - by0);
+            if (visible(alpha) * 100 < boxArea * MIN_MASK_PERCENT) {
+                alpha = null; // the clothing model didn't see this piece: fall back to background removal
+            }
+        }
+        BufferedImage part = photo.getSubimage(cx0, cy0, cw, ch);
+        if (alpha == null) {
+            BufferedImage cut = read(cutOut(jpegOf(part), "piece.jpg"));
+            if (cut == null || cut.getWidth() != cw || cut.getHeight() != ch) {
+                throw failed();
+            }
+            alpha = cut.getRGB(0, 0, cw, ch, null, 0, cw);
+            for (int i = 0; i < alpha.length; i++) {
+                alpha[i] >>>= 24;
+            }
+            if (worn != null) {
+                // Shoes on feet come out with the trouser hems: what the clothing model calls clothes goes.
+                int[] without = alpha.clone();
+                for (int y = 0; y < ch; y++) {
+                    for (int x = 0; x < cw; x++) {
+                        if (worn[(cy0 + y) * w + cx0 + x] >= HIGH) {
+                            without[y * cw + x] = 0;
+                        }
+                    }
+                }
+                keepPiece(without, cw, ch, bx0, by0, bx1, by1);
+                long boxArea = (long) (bx1 - bx0) * (by1 - by0);
+                if (visible(without) * 100 >= boxArea * MIN_MASK_PERCENT) {
+                    alpha = without; // otherwise the clothing model took the piece itself for clothes
+                }
+            }
+            keepPiece(alpha, cw, ch, bx0, by0, bx1, by1);
+        }
+        int[] pixels = part.getRGB(0, 0, cw, ch, null, 0, cw);
+        for (int i = 0; i < pixels.length; i++) {
+            pixels[i] = (alpha[i] << 24) | (pixels[i] & 0xFFFFFF);
+        }
+        BufferedImage piece = new BufferedImage(cw, ch, BufferedImage.TYPE_INT_ARGB);
+        piece.setRGB(0, 0, cw, ch, pixels, 0, cw);
+        try {
+            ByteArrayOutputStream bytes = new ByteArrayOutputStream();
+            ImageIO.write(piece, "png", bytes);
+            return bytes.toByteArray();
+        } catch (IOException e) {
+            throw failed();
+        }
+    }
+
+    /**
+     * Keeps, in place, only the piece: everything outside its box is cleared, faint pixels too, and of
+     * what is left every blob that is small next to the largest one.
+     */
+    static void keepPiece(int[] alpha, int width, int height, int x0, int y0, int x1, int y1) {
+        for (int y = 0; y < height; y++) {
+            for (int x = 0; x < width; x++) {
+                int i = y * width + x;
+                boolean inside = x >= x0 && x < x1 && y >= y0 && y < y1;
+                if (!inside || alpha[i] <= BARELY) {
+                    alpha[i] = 0;
+                }
+            }
+        }
+        dropBlobs(alpha, width, height, PIECE_BLOB_PERCENT, 0);
+    }
+
+    private static long visible(int[] alpha) {
+        long n = 0;
+        for (int a : alpha) {
+            if (a > BARELY) n++;
+        }
+        return n;
+    }
+
+    private static int clamp(int v, int max) {
+        return Math.max(0, Math.min(max, v));
+    }
+
+    /** A part of a photo as JPEG bytes, the way background removal takes it. */
+    public static byte[] jpegOf(BufferedImage image) {
+        BufferedImage flat = new BufferedImage(image.getWidth(), image.getHeight(), BufferedImage.TYPE_INT_RGB);
+        Graphics2D g = flat.createGraphics();
+        g.setColor(Color.WHITE);
+        g.fillRect(0, 0, flat.getWidth(), flat.getHeight());
+        g.drawImage(image, 0, 0, null);
+        g.dispose();
+        try {
+            ByteArrayOutputStream bytes = new ByteArrayOutputStream();
+            ImageIO.write(flat, "jpg", bytes);
+            return bytes.toByteArray();
+        } catch (IOException e) {
+            throw failed();
+        }
+    }
+
+    private static ApiException failed() {
+        return new ApiException(HttpStatus.BAD_GATEWAY,
+                "background_removal_failed", "We couldn't cut out this piece");
     }
 
     private static int visit(int p, int id, int[] alpha, int[] label, int[] stack, int top) {

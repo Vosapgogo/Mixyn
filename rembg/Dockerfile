@@ -8,6 +8,7 @@ RUN echo "from pillow_heif import register_heif_opener; register_heif_opener()" 
 # Bake the models into the image: no download on the first upload. The backend asks two models for a
 # mask and combines them (see CutoutService): u2net and isnet-general-use, each ~170 MB, Apache 2.0.
 # rembg's newer default (bria-rmbg, 1 GB) needs more memory and is non-commercial.
-RUN rembg d u2net isnet-general-use
+# u2net_cloth_seg (~170 MB, MIT) cuts clothes worn by a person out of an outfit photo (see CutoutService.clothes).
+RUN rembg d u2net isnet-general-use u2net_cloth_seg
 EXPOSE 7000
 CMD ["rembg", "s", "--host", "0.0.0.0", "--port", "7000"]
