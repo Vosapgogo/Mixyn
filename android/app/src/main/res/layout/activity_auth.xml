@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- One screen, two modes: Create account (name, email, password, city, invite code, 18+) and Log in (email, password). -->
+<!-- One screen, two modes: Create account (name, email, password, city, 18+) and Log in (email, password). -->
 <ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
@@ -54,15 +54,6 @@
             app:fieldType="text"
             app:hint="@string/field_city_hint"
             app:label="@string/field_city" />
-
-        <com.mixyn.app.ui.components.MixynTextField
-            android:id="@+id/auth_invite"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/space_xxs"
-            app:fieldType="text"
-            app:hint="@string/field_invite_hint"
-            app:label="@string/field_invite" />
 
         <!-- The platform box by its full name: Material's replacement would tint the whole drawing one color. -->
         <android.widget.CheckBox
