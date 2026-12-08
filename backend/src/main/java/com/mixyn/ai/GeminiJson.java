@@ -102,6 +102,15 @@ public class GeminiJson {
      *              for choosing an outfit but not for naming what a photo shows.
      */
     public Optional<JsonNode> generate(String prompt, byte[] jpeg, Schema responseSchema, boolean think) {
+        return generate(prompt, jpeg, responseSchema, think, true);
+    }
+
+    /**
+     * @param hedge false when nobody is waiting on the screen for this one answer (a batch import):
+     *              the next model is then asked only if the one before failed, which saves quota.
+     */
+    public Optional<JsonNode> generate(String prompt, byte[] jpeg, Schema responseSchema, boolean think,
+            boolean hedge) {
         if (client == null) {
             return Optional.empty();
         }
@@ -127,7 +136,7 @@ public class GeminiJson {
                     plain ? config : noThinking);
             String text = response.text();
             return text == null || text.isBlank() ? null : json.readTree(text);
-        }, calls, think ? HEDGE_THINKING_MS : HEDGE_MS, TOTAL_BUDGET_MS);
+        }, calls, !hedge ? 0 : think ? HEDGE_THINKING_MS : HEDGE_MS, TOTAL_BUDGET_MS);
 
         long until = System.currentTimeMillis() + REST_MS;
         race.failed().forEach((model, reason) -> {
@@ -159,7 +168,7 @@ public class GeminiJson {
 
     /**
      * Asks the models in this order, starting the next one whenever the ones asked so far have all failed
-     * or none has answered for hedgeMs, and returns the first valid answer. Gives up after budgetMs.
+     * or none has answered for hedgeMs (0: only when they failed), and returns the first valid answer. Gives up after budgetMs.
      * Requests still running then (or when another model wins) are left to finish on their own; their
      * answers are not used, and their models count as outrun.
      */
@@ -185,14 +194,15 @@ public class GeminiJson {
             }
             Future<Object[]> finished;
             try {
-                finished = done.poll(Math.min(hedgeMs, deadline - now), TimeUnit.MILLISECONDS);
+                finished = done.poll(hedgeMs > 0 ? Math.min(hedgeMs, deadline - now) : deadline - now,
+                        TimeUnit.MILLISECONDS);
             } catch (InterruptedException e) {
                 Thread.currentThread().interrupt();
                 break;
             }
             if (finished == null) {
                 // Nobody has answered for a while: ask the next model too, and keep waiting for all of them.
-                if (next < order.size()) {
+                if (hedgeMs > 0 && next < order.size()) {
                     String model = order.get(next++);
                     running.add(model);
                     ask(done, call, model);

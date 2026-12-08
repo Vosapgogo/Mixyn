@@ -52,6 +52,14 @@ public class ItemService {
      * the person too, so the cutout is then cut down to the box the AI drew around the piece.
      */
     public Item addItem(Long userId, byte[] photo, String filename) {
+        return items.save(prepare(userId, photo, filename, true));
+    }
+
+    /**
+     * The pipeline up to saving: the item comes back with its picture already stored, but not yet in
+     * the wardrobe. A batch import passes hedge = false, so no second AI model is asked just for speed.
+     */
+    Item prepare(Long userId, byte[] photo, String filename, boolean hedge) {
         if (!looksLikeImage(photo)) {
             throw new ApiException(HttpStatus.BAD_REQUEST, "invalid_image", "This file isn't a photo we can read");
         }
@@ -59,7 +67,7 @@ public class ItemService {
         byte[] transparent = cutouts.cutOut(photo, filename == null ? "photo" : filename);
         long afterRembg = System.currentTimeMillis();
         byte[] cutout = storage.cropToItem(transparent);
-        Tags tags = tagging.tag(cutout);
+        Tags tags = tagging.tag(cutout, hedge);
         long afterTagging = System.currentTimeMillis();
         rejectIfNotOneItem(tags.subject());
         boolean cutToBox = tags.onBody() && tags.box() != null;
@@ -74,9 +82,8 @@ public class ItemService {
         if (tags.opening() != null && !cutToBox && canBeOpen(item)) {
             item.setOpening(tags.opening().numbers());
         }
-        item = items.save(item);
-        log.info("Item {} added: background removal {} ms, crop + AI tagging {} ms, type {}, category {}",
-                item.getId(), afterRembg - start, afterTagging - afterRembg, item.getType(), item.getCategory());
+        log.info("Photo processed: background removal {} ms, crop + AI tagging {} ms, type {}, category {}",
+                afterRembg - start, afterTagging - afterRembg, item.getType(), item.getCategory());
         return item;
     }
 
@@ -228,7 +235,7 @@ public class ItemService {
     }
 
     /** JPEG, PNG, WebP or HEIC/HEIF, recognized by the first bytes of the file (not by its name). */
-    private static boolean looksLikeImage(byte[] b) {
+    static boolean looksLikeImage(byte[] b) {
         if (b == null || b.length < 12) {
             return false;
         }

@@ -21,6 +21,7 @@ import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import com.mixyn.common.ApiException;
 import com.mixyn.item.Item;
 import com.mixyn.item.ItemColor;
+import com.mixyn.item.ImportService;
 import com.mixyn.item.ItemRepository;
 import com.mixyn.item.ItemType;
 import com.mixyn.outfit.Outfit;
@@ -46,7 +47,9 @@ class ProfileServiceTest {
     private final OutfitRepository outfits = mock(OutfitRepository.class);
     private final WearRepository wears = mock(WearRepository.class);
     private final ImageStorage storage = mock(ImageStorage.class);
-    private final ProfileService profiles = new ProfileService(users, sessions, items, outfits, wears, storage);
+    private final ImportService imports = mock(ImportService.class);
+    private final ProfileService profiles =
+            new ProfileService(users, sessions, items, outfits, wears, storage, imports);
     private User user;
 
     @BeforeEach
@@ -143,6 +146,7 @@ class ProfileServiceTest {
         verify(storage).delete("sweater.png");
         verify(storage).delete("me.png");
         verify(sessions).deleteByUserId(USER);
+        verify(imports).discardAll(USER);
         verify(users).delete(user);
     }
 

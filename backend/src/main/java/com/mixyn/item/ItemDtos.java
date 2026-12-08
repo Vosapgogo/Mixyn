@@ -16,6 +16,30 @@ public final class ItemDtos {
             List<String> seasons, Boolean openFront) {
     }
 
+    /** A piece an import found, waiting to be accepted. typeLabel is null when the AI couldn't tell. */
+    public record DraftResponse(Long id, String imageUrl, String typeLabel) {
+    }
+
+    /**
+     * How far an import is: of "total" uploaded photos "processed" are through the queue. "problems"
+     * says, one line per photo, why nothing came out of it.
+     */
+    public record ImportResponse(Long id, long total, long processed, List<DraftResponse> drafts,
+            List<String> problems) {
+
+        static ImportResponse of(Long id, long total, long processed, List<ImportDraft> drafts,
+                List<String> problems) {
+            return new ImportResponse(id, total, processed, drafts.stream()
+                    .map(d -> new DraftResponse(d.getId(), "/images/" + d.getImageFile(),
+                            d.getType() == null ? null : d.getType().getLabel()))
+                    .toList(), problems);
+        }
+    }
+
+    /** Body of POST /api/imports/{id}/accept: the drafts to put in the wardrobe. */
+    public record ImportChoice(List<Long> draftIds) {
+    }
+
     public record ColorResponse(String code, String label, String hex) {
     }
 

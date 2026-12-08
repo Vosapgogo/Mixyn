@@ -148,12 +148,17 @@ public class TaggingService {
     }
 
     public Tags tag(byte[] itemPng) {
+        return tag(itemPng, true);
+    }
+
+    /** @param hedge whether a slow model may be raced by the next one (see GeminiJson) */
+    public Tags tag(byte[] itemPng, boolean hedge) {
         byte[] jpeg = onWhiteJpeg(itemPng);
         if (jpeg == null) {
             return Tags.NONE;
         }
         // Naming what a photo shows needs no thinking, and without it the answer comes three times faster.
-        Optional<JsonNode> answer = gemini.generate(PROMPT, jpeg, SCHEMA, false);
+        Optional<JsonNode> answer = gemini.generate(PROMPT, jpeg, SCHEMA, false, hedge);
         return answer.map(TaggingService::validate).orElse(Tags.NONE);
     }
 

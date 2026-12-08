@@ -10,6 +10,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import com.mixyn.common.ApiException;
 import com.mixyn.item.Item;
+import com.mixyn.item.ImportService;
 import com.mixyn.item.ItemRepository;
 import com.mixyn.outfit.Outfit;
 import com.mixyn.outfit.OutfitRepository;
@@ -35,16 +36,18 @@ public class ProfileService {
     private final OutfitRepository outfits;
     private final WearRepository wears;
     private final ImageStorage storage;
+    private final ImportService imports;
     private final BCryptPasswordEncoder passwordEncoder = new BCryptPasswordEncoder();
 
     public ProfileService(UserRepository users, SessionRepository sessions, ItemRepository items,
-            OutfitRepository outfits, WearRepository wears, ImageStorage storage) {
+            OutfitRepository outfits, WearRepository wears, ImageStorage storage, ImportService imports) {
         this.users = users;
         this.sessions = sessions;
         this.items = items;
         this.outfits = outfits;
         this.wears = wears;
         this.storage = storage;
+        this.imports = imports;
     }
 
     @Transactional
@@ -101,6 +104,7 @@ public class ProfileService {
     @Transactional
     public void deleteAccount(Long userId) {
         User user = user(userId);
+        imports.discardAll(userId);
         wears.deleteAll(wears.findByUserIdOrderByWornOn(userId));
         for (Outfit outfit : outfits.findByUserIdOrderByCreatedAtDesc(userId)) {
             outfits.delete(outfit);
