@@ -48,6 +48,11 @@
     <string name="field_password_hint_register">At least 8 characters</string>
     <string name="field_city">City</string>
     <string name="field_city_hint">Start typing your city</string>
+    <string name="field_invite">Invite code</string>
+    <string name="field_invite_hint">From the friend who invited you</string>
+    <string name="register_adult">I’m 18 or older. The photos I add are read by Google’s free AI, which may use them to improve its service.</string>
+    <string name="error_invite_required">Enter your invite code</string>
+    <string name="error_adult_required">Confirm that you’re 18 or older</string>
     <string name="show_password">Show password</string>
     <string name="hide_password">Hide password</string>
 

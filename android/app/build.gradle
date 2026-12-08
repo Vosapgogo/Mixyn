@@ -20,6 +20,14 @@ android {
         buildConfigField 'String', 'API_BASE_URL', "\"http://10.0.2.2:${apiPort}/\""
     }
 
+    buildTypes {
+        release {
+            // The server friends reach from anywhere: ./gradlew assembleRelease -PserverUrl=https://…/
+            def serverUrl = project.findProperty('serverUrl') ?: 'https://server-not-set.invalid/'
+            buildConfigField 'String', 'API_BASE_URL', "\"${serverUrl}\""
+        }
+    }
+
     buildFeatures {
         buildConfig = true
     }

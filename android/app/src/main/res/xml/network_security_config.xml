@@ -1,7 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Plain HTTP is allowed only to the laptop's backend as seen from the emulator. -->
+<!-- A release build talks to the server over HTTPS only. Debug builds add the emulator's laptop (src/debug). -->
 <network-security-config>
-    <domain-config cleartextTrafficPermitted="true">
-        <domain includeSubdomains="false">10.0.2.2</domain>
-    </domain-config>
+    <base-config cleartextTrafficPermitted="false" />
 </network-security-config>

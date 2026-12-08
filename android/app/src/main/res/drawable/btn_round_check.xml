@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A round tick box: an empty ring, filled olive with a mark once ticked. -->
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:state_checked="true">
+        <layer-list>
+            <item android:width="@dimen/icon_size" android:height="@dimen/icon_size">
+                <shape android:shape="oval">
+                    <solid android:color="@color/olive" />
+                </shape>
+            </item>
+            <item
+                android:width="@dimen/icon_size"
+                android:height="@dimen/icon_size"
+                android:drawable="@drawable/ic_check_on_olive" />
+        </layer-list>
+    </item>
+    <item>
+        <shape android:shape="oval">
+            <size android:width="@dimen/icon_size" android:height="@dimen/icon_size" />
+            <solid android:color="@android:color/transparent" />
+            <stroke android:width="@dimen/stroke" android:color="@color/line" />
+        </shape>
+    </item>
+</selector>

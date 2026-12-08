@@ -8,8 +8,13 @@ public class RegisterRequest {
     public final String country;
     public final double latitude;
     public final double longitude;
+    public final String inviteCode;
+    public final boolean adult;
 
-    public RegisterRequest(String name, String email, String password, CityDto city) {
+    public RegisterRequest(String name, String email, String password, CityDto city, String inviteCode,
+            boolean adult) {
+        this.inviteCode = inviteCode;
+        this.adult = adult;
         this.name = name;
         this.email = email;
         this.password = password;

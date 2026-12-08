@@ -3,8 +3,10 @@ package com.mixyn.app.ui.auth;
 import android.app.Activity;
 import android.content.Intent;
 import android.os.Bundle;
+import android.text.InputType;
 import android.util.Patterns;
 import android.view.View;
+import android.widget.CheckBox;
 import android.widget.ProgressBar;
 import android.widget.TextView;
 
@@ -44,6 +46,8 @@ public class AuthActivity extends BaseActivity {
     private MixynTextField email;
     private MixynTextField password;
     private MixynTextField city;
+    private MixynTextField invite;
+    private CheckBox adult;
     private TextView formError;
     private TextView formErrorAction;
     private MaterialButton submit;
@@ -70,6 +74,8 @@ public class AuthActivity extends BaseActivity {
         email = findViewById(R.id.auth_email);
         password = findViewById(R.id.auth_password);
         city = findViewById(R.id.auth_city);
+        invite = findViewById(R.id.auth_invite);
+        adult = findViewById(R.id.auth_adult);
         formError = findViewById(R.id.auth_error);
         formErrorAction = findViewById(R.id.auth_error_action);
         submit = findViewById(R.id.auth_submit);
@@ -80,6 +86,10 @@ public class AuthActivity extends BaseActivity {
         header.setTexts(getString(register ? R.string.register_title : R.string.login_title), null);
         name.setVisibility(register ? View.VISIBLE : View.GONE);
         city.setVisibility(register ? View.VISIBLE : View.GONE);
+        invite.setVisibility(register ? View.VISIBLE : View.GONE);
+        adult.setVisibility(register ? View.VISIBLE : View.GONE);
+        invite.getInput().setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_CAP_CHARACTERS
+                | InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS);
         password.getInput().setHint(register ? R.string.field_password_hint_register : R.string.field_password_hint_login);
         submit.setText(register ? R.string.action_create_account : R.string.action_log_in);
         ((TextView) findViewById(R.id.auth_switch_prompt))
@@ -108,7 +118,8 @@ public class AuthActivity extends BaseActivity {
         if (!validate()) return;
         setLoading(true);
         Call<AuthResponse> call = mode == Mode.REGISTER
-                ? api.register(new RegisterRequest(name.getValue(), email.getValue(), password.getValue(), cityPicker.getSelected()))
+                ? api.register(new RegisterRequest(name.getValue(), email.getValue(), password.getValue(), cityPicker.getSelected(),
+                        invite.getValue().trim(), adult.isChecked()))
                 : api.login(new LoginRequest(email.getValue(), password.getValue()));
         call.enqueue(new ApiCallback<>(this) {
             @Override
@@ -129,6 +140,8 @@ public class AuthActivity extends BaseActivity {
                 setLoading(false);
                 if ("invalid_credentials".equals(code)) {
                     showFormError(getString(R.string.error_invalid_credentials), false);
+                } else if ("invalid_invite".equals(code)) {
+                    invite.setError(message);
                 } else if ("email_taken".equals(code)) {
                     showFormError(getString(R.string.error_email_taken), true);
                 } else {
@@ -163,6 +176,14 @@ public class AuthActivity extends BaseActivity {
             boolean picked = cityPicker != null && cityPicker.getSelected() != null;
             city.setError(picked ? null : getString(R.string.error_city_required));
             ok &= picked;
+
+            boolean coded = !invite.getValue().trim().isEmpty();
+            invite.setError(coded ? null : getString(R.string.error_invite_required));
+            ok &= coded;
+            if (ok && !adult.isChecked()) {
+                showFormError(getString(R.string.error_adult_required), false);
+                ok = false;
+            }
         }
         return ok;
     }
