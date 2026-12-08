@@ -28,7 +28,7 @@ PRD ref: `prd.md > The Core Journey`.
 1. **Open the app** → `SplashActivity` checks `SessionStore` (SharedPreferences) for a saved user id + token and confirms it with `GET /api/me`.
    - Found → go to `MainActivity` (wardrobe). *(Returning user, PRD step 12.)*
    - Not found → `WelcomeActivity`.
-2. **Create Account** → `AuthActivity` sends `POST /api/auth/register {name, email, password, city, inviteCode, adult}` → backend checks the invite code and age (when a code is set), hashes the password with BCrypt, inserts a row into `users`, creates a session token → returns `{user: {id, name, email, city}, token}` → app saves id + token in `SessionStore`, shows the welcome message, then opens `MainActivity`.
+2. **Create Account** → `AuthActivity` sends `POST /api/auth/register {name, email, password, city, adult}` → backend checks the age confirmation, hashes the password with BCrypt, inserts a row into `users`, creates a session token → returns `{user: {id, name, email, city}, token}` → app saves id + token in `SessionStore`, shows the welcome message, then opens `MainActivity`.
    **Log In** → `POST /api/auth/login {email, password}` → same result on success; "Email or password is incorrect" otherwise.
    **Log out** → Profile → `POST /api/auth/logout` → token deleted, `SessionStore` cleared → `WelcomeActivity`. *(PRD step 13.)*
 3. **Empty wardrobe** → `ClothesFragment` calls `GET /api/users/{id}/items` → empty list → shows the empty-closet illustration and **+ Add clothes**.
@@ -118,7 +118,7 @@ Original sketch (superseded where the design differs):
 
 #### Auth and Users API
 `AuthController` + `AuthService` + `User` and `Session` entities. Real email + password accounts.
-- `POST /api/auth/register` `{name, email, password, city, country, latitude, longitude, inviteCode, adult}` → `201 {user, token}`. With `MIXYN_INVITE_CODE` set, a wrong code is `403 invalid_invite` and a missing 18+ confirmation `400`. Email is trimmed, lower-cased and must be unique → `409 {"error":"email_taken"}` (the app suggests Log In). Password min 8 characters and at most 72 bytes (BCrypt reads no more; a Cyrillic letter is two bytes) → `400`. The city must come from the autocomplete (coordinates required). The password is stored only as a **BCrypt hash** (`spring-security-crypto`'s `BCryptPasswordEncoder`; no full Spring Security).
+- `POST /api/auth/register` `{name, email, password, city, country, latitude, longitude, adult}` → `201 {user, token}`. Anyone may sign up; a missing 18+ confirmation is `400`, and one network address gets 5 new accounts a day (`429`). Email is trimmed, lower-cased and must be unique → `409 {"error":"email_taken"}` (the app suggests Log In). Password min 8 characters and at most 72 bytes (BCrypt reads no more; a Cyrillic letter is two bytes) → `400`. The city must come from the autocomplete (coordinates required). The password is stored only as a **BCrypt hash** (`spring-security-crypto`'s `BCryptPasswordEncoder`; no full Spring Security).
 - `POST /api/auth/login` `{email, password}` → `200 {user, token}` or `401 {"error":"invalid_credentials"}` (same response for unknown email and wrong password).
 - `POST /api/auth/logout` → deletes the current token → `204`.
 - **Against guessing** (`AttemptLimiter`, in memory): 5 wrong passwords for one account, or 20 wrong passwords or codes from one address, within 15 minutes → `429 too_many_attempts`. Behind a proxy the address comes from `X-Forwarded-For` (`forward-headers-strategy: native`).
