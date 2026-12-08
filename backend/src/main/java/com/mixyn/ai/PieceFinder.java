@@ -33,21 +33,50 @@ public class PieceFinder {
      *
      * @param covered a large part of the piece is hidden (under another piece, behind an arm), so its
      *                cut-out will be incomplete
+     * @param worn    the person in the photo wears or carries it (false for a piece on a hanger or the floor)
      */
-    public record Piece(ItemType type, Category category, List<ItemColor> colors, Box box, boolean covered) {
+    public record Piece(ItemType type, Category category, List<ItemColor> colors, Box box, boolean covered,
+            boolean worn) {
     }
 
-    /** @param onPerson the pieces are worn by a person */
-    public record Found(boolean onPerson, List<Piece> pieces) {
+    /**
+     * @param onPerson a person in the photo wears an outfit
+     * @param person   where that person is, or null when the AI gave no usable box
+     */
+    public record Found(boolean onPerson, Box person, List<Piece> pieces) {
+
+        /**
+         * The pieces to keep. On a photo of a person only what that person wears or carries counts: the
+         * learner's rule (2026-12-08), since boots standing next to her or a skirt on a fitting-room hook
+         * are not part of the outfit. A piece must also lie mostly inside the person's box, because a lite
+         * model marked a skirt on a hanger as worn. On a photo without a person every piece counts.
+         */
+        public List<Piece> keep(boolean personInPhoto) {
+            if (!personInPhoto) {
+                return pieces;
+            }
+            return pieces.stream().filter(p -> p.worn() && (person == null || insideShare(p.box(), person) >= 50))
+                    .toList();
+        }
+    }
+
+    /** How much of box a lies inside box b, in percent of a. */
+    public static int insideShare(Box a, Box b) {
+        long w = Math.max(0, Math.min(a.right(), b.right()) - Math.max(a.left(), b.left()));
+        long h = Math.max(0, Math.min(a.bottom(), b.bottom()) - Math.max(a.top(), b.top()));
+        long area = (long) (a.right() - a.left()) * (a.bottom() - a.top());
+        return area == 0 ? 0 : (int) (w * h * 100 / area);
     }
 
     private static final String PROMPT = """
             Find every separate clothing item, pair of shoes, bag and accessory in this photo that someone \
             could keep in their wardrobe as its own piece.
-            - onPerson: true if a person wears the pieces, false if they are laid out or shown on their own.
+            - onPerson: true if a person in the photo wears an outfit, false if the pieces are laid out or \
+            shown on their own.
+            - person: the box of that person, head to feet, as [ymin, xmin, ymax, xmax]; [0, 0, 0, 0] if there \
+            is no person.
             - pieces: one entry per piece. A pair of shoes or gloves is one piece. Skip the person's body, \
-            skin, hair, jewellery smaller than a fingernail, anything that is not clothing, and clothes that \
-            are only in the background (on a hanger, on the floor, on a chair) when a person wears an outfit.
+            skin, hair, jewellery smaller than a fingernail and anything that is not clothing.
               * type: the best match from the allowed list. Use COAT, TRENCH_COAT or PUFFER_COAT only for \
             a piece reaching well below the hips. ZIP_UP closes with a zip down the whole front; CARDIGAN is \
             an open or buttoned knit.
@@ -56,6 +85,9 @@ public class PieceFinder {
               * box: [ymin, xmin, ymax, xmax] of that piece alone, integers 0-1000 of the image height and width.
               * covered: true if a large part of the piece is hidden under another piece or the person's \
             arm, so a cut-out of it would be incomplete.
+              * worn: true only if the person is wearing or carrying the piece right now. False for clothes \
+            on a hanger, a hook, a chair or the floor, even right next to the person, and false for every \
+            piece when there is no person.
             """;
 
     private static final Schema SCHEMA = schema();
@@ -90,9 +122,11 @@ public class PieceFinder {
                 codes.add(color.asString(""));
             }
             pieces.add(new Piece(ItemType.fromCode(piece.path("type").asString("")), category,
-                    ItemColor.fromCodes(codes), box, piece.path("covered").asBoolean(false)));
+                    ItemColor.fromCodes(codes), box, piece.path("covered").asBoolean(false),
+                    piece.path("worn").asBoolean(false)));
         }
-        return new Found(node.path("onPerson").asBoolean(false), joinPairs(pieces));
+        return new Found(node.path("onPerson").asBoolean(false), TaggingService.box(node.path("person")),
+                joinPairs(pieces));
     }
 
     /** How far apart (in thousandths of the photo) two shoes of one type may be and still be one pair. */
@@ -113,7 +147,8 @@ public class PieceFinder {
                 if (pairable && gap(a.box(), b.box()) <= PAIR_GAP) {
                     Box box = new Box(Math.min(a.box().top(), b.box().top()), Math.min(a.box().left(), b.box().left()),
                             Math.max(a.box().bottom(), b.box().bottom()), Math.max(a.box().right(), b.box().right()));
-                    joined.set(i, new Piece(a.type(), a.category(), a.colors(), box, a.covered() || b.covered()));
+                    joined.set(i, new Piece(a.type(), a.category(), a.colors(), box, a.covered() || b.covered(),
+                            a.worn() || b.worn()));
                     joined.remove(j);
                     j = i; // the bigger box may now reach another one
                 }
@@ -141,11 +176,13 @@ public class PieceFinder {
                                 .enum_(Arrays.stream(ItemColor.values()).map(Enum::name).toList()).build())
                         .minItems(1L).maxItems((long) ItemColor.MAX_PER_ITEM).build(),
                 "box", Schema.builder().type(Type.Known.ARRAY).items(integer).minItems(4L).maxItems(4L).build(),
-                "covered", Schema.builder().type(Type.Known.BOOLEAN).build()))
-                .required(List.of("type", "category", "colors", "box", "covered")).build();
+                "covered", Schema.builder().type(Type.Known.BOOLEAN).build(),
+                "worn", Schema.builder().type(Type.Known.BOOLEAN).build()))
+                .required(List.of("type", "category", "colors", "box", "covered", "worn")).build();
         return Schema.builder().type(Type.Known.OBJECT).properties(Map.of(
                 "onPerson", Schema.builder().type(Type.Known.BOOLEAN).build(),
+                "person", Schema.builder().type(Type.Known.ARRAY).items(integer).minItems(4L).maxItems(4L).build(),
                 "pieces", Schema.builder().type(Type.Known.ARRAY).items(piece).build()))
-                .required(List.of("onPerson", "pieces")).build();
+                .required(List.of("onPerson", "person", "pieces")).build();
     }
 }

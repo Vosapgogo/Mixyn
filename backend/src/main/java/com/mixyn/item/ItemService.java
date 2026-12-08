@@ -142,14 +142,16 @@ public class ItemService {
      * Every piece of a photo with several: the AI draws a box around each, and each box is cut out on
      * its own. Clothes worn by a person are cut with the clothing model, which leaves out the face and
      * body; shoes, bags and accessories, and laid-out pieces, by background removal on their box.
-     * A piece that can't be cut out is skipped; the others are still kept.
+     * On a photo of a person only what the person wears or carries is kept (see Found.keep); on a photo
+     * without one, every piece. A piece that can't be cut out is skipped; the others are still kept.
      */
     private List<Prepared> cutPieces(Long userId, byte[] photo, boolean person) {
         long start = System.currentTimeMillis();
         BufferedImage image = readImage(photo);
         Found found = pieceFinder.find(CutoutService.jpegOf(image)).orElseThrow(ItemService::aiUnavailable);
         long afterAi = System.currentTimeMillis();
-        if (found.pieces().isEmpty()) {
+        List<Piece> wanted = found.keep(found.onPerson());
+        if (wanted.isEmpty()) {
             throw new ApiException(HttpStatus.BAD_REQUEST, "not_single_item",
                     "We couldn't find clothing pieces in this photo.");
         }
@@ -160,9 +162,14 @@ public class ItemService {
         }
         int[] worn = clothes == null ? null : max(clothes.upper(), clothes.lower(), clothes.full());
         List<Prepared> pieces = new ArrayList<>();
-        for (Piece piece : found.pieces()) {
+        for (Piece piece : wanted) {
             if (piece.covered() && area(piece.box()) < MIN_COVERED_AREA) {
                 // A T-shirt that shows only at the neckline of a zipped hoodie: a scrap, not a piece.
+                continue;
+            }
+            if (piece.covered() && clothes != null && underAnother(piece, wanted)) {
+                // A T-shirt under a cardigan: the clothing model marks both as one upper-body piece, so
+                // its picture would just repeat the cardigan.
                 continue;
             }
             try {
@@ -176,7 +183,7 @@ public class ItemService {
             }
         }
         log.info("Photo split: AI {} ms, {} of {} pieces cut out in {} ms{}", afterAi - start, pieces.size(),
-                found.pieces().size(), System.currentTimeMillis() - afterAi, onPerson ? ", worn by a person" : "");
+                wanted.size(), System.currentTimeMillis() - afterAi, onPerson ? ", worn by a person" : "");
         if (pieces.isEmpty()) {
             throw new ApiException(HttpStatus.BAD_GATEWAY, "background_removal_failed",
                     "We couldn't cut out the pieces in this photo");
@@ -189,6 +196,39 @@ public class ItemService {
      * too little of itself to be worth keeping.
      */
     static final long MIN_COVERED_AREA = 20_000;
+
+    /**
+     * Whether a partly hidden worn piece lies mostly inside another, visible piece that the clothing
+     * model cuts with the same mask (a T-shirt under a cardigan: both upper-body clothes).
+     */
+    static boolean underAnother(Piece piece, List<Piece> pieces) {
+        String mine = maskGroup(piece);
+        if (mine == null) {
+            return false;
+        }
+        for (Piece other : pieces) {
+            if (other != piece && !other.covered() && mine.equals(maskGroup(other))
+                    && PieceFinder.insideShare(piece.box(), other.box()) >= 60) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /** Which clothing mask a piece is cut with (see clothMask), or null when it isn't cut with one. */
+    private static String maskGroup(Piece piece) {
+        if (piece.type() == ItemType.DRESS) {
+            return "dress";
+        }
+        if (piece.category() == null) {
+            return null;
+        }
+        return switch (piece.category()) {
+            case TOP, OUTERWEAR -> "upper";
+            case BOTTOM -> "lower";
+            default -> null;
+        };
+    }
 
     private static long area(Box box) {
         return (long) (box.bottom() - box.top()) * (box.right() - box.left());

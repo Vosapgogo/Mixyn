@@ -70,9 +70,34 @@ class PieceFinderTest {
         assertTrue(pair.covered());
 
         List<Piece> apart = PieceFinder.joinPairs(List.of(
-                new Piece(ItemType.BOOTS, Category.SHOES, List.of(), new Box(0, 0, 100, 100), false),
-                new Piece(ItemType.BOOTS, Category.SHOES, List.of(), new Box(0, 600, 100, 700), false)));
+                new Piece(ItemType.BOOTS, Category.SHOES, List.of(), new Box(0, 0, 100, 100), false, false),
+                new Piece(ItemType.BOOTS, Category.SHOES, List.of(), new Box(0, 600, 100, 700), false, false)));
         assertEquals(2, apart.size());
+    }
+
+    @Test
+    void onAPhotoOfAPersonKeepsOnlyWhatSheWears() throws Exception {
+        // Her own photo: a cardigan and trousers on her, boots on the floor, a skirt on a hook.
+        Found found = PieceFinder.validate(json.readTree("""
+                {"onPerson": true, "person": [100, 300, 900, 700], "pieces": [
+                  {"type": "CARDIGAN", "category": "TOP", "box": [250, 350, 550, 680], "worn": true},
+                  {"type": "TROUSERS", "category": "BOTTOM", "box": [500, 400, 880, 600], "worn": true},
+                  {"type": "BOOTS", "category": "SHOES", "box": [800, 350, 950, 520], "worn": false},
+                  {"type": "SKIRT", "category": "BOTTOM", "box": [150, 760, 330, 900], "worn": true}]}"""));
+
+        assertEquals(List.of(ItemType.CARDIGAN, ItemType.TROUSERS),
+                found.keep(true).stream().map(Piece::type).toList());
+    }
+
+    @Test
+    void withoutAPersonKeepsEveryPiece() throws Exception {
+        Found found = PieceFinder.validate(json.readTree("""
+                {"onPerson": false, "person": [0, 0, 0, 0], "pieces": [
+                  {"type": "SHIRT", "category": "TOP", "box": [0, 0, 500, 500], "worn": false},
+                  {"type": "JEANS", "category": "BOTTOM", "box": [500, 500, 1000, 1000], "worn": false}]}"""));
+
+        assertNull(found.person());
+        assertEquals(2, found.keep(false).size());
     }
 
     @Test
