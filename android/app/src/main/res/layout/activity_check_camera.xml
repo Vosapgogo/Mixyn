@@ -1,0 +1,224 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- OutfitCHECK camera: the view from the lens, a timer to step back with, and the shutter. -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/charcoal_bg">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:orientation="vertical">
+
+        <FrameLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:paddingStart="@dimen/space_s"
+            android:paddingTop="@dimen/space_xs"
+            android:paddingEnd="@dimen/space_s">
+
+            <ImageButton
+                android:id="@+id/camera_close"
+                android:layout_width="@dimen/icon_button_size"
+                android:layout_height="@dimen/icon_button_size"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:contentDescription="@string/check_close"
+                android:padding="@dimen/space_s"
+                android:scaleType="fitCenter"
+                android:src="@drawable/ic_close"
+                app:tint="@color/on_dark" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center"
+                android:text="@string/check_title"
+                android:textAppearance="@style/TextAppearance.Mixyn.BodyStrong"
+                android:textColor="@color/on_dark" />
+
+            <ImageButton
+                android:id="@+id/camera_flash"
+                android:layout_width="@dimen/icon_button_size"
+                android:layout_height="@dimen/icon_button_size"
+                android:layout_gravity="end"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:contentDescription="@string/check_flash"
+                android:padding="@dimen/space_s"
+                android:scaleType="fitCenter"
+                android:src="@drawable/ic_flash"
+                android:visibility="invisible" />
+        </FrameLayout>
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/space_xs"
+            android:gravity="center"
+            android:text="@string/check_camera_hint"
+            android:textAppearance="@style/TextAppearance.Mixyn.Label"
+            android:textColor="@color/on_dark_muted" />
+
+        <FrameLayout
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_marginTop="@dimen/space_s"
+            android:layout_weight="1">
+
+            <androidx.camera.view.PreviewView
+                android:id="@+id/camera_preview"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                app:scaleType="fitCenter" />
+
+            <ImageView
+                android:layout_width="@dimen/space_xl"
+                android:layout_height="@dimen/space_xl"
+                android:layout_gravity="top|start"
+                android:layout_margin="@dimen/space_l"
+                android:importantForAccessibility="no"
+                android:src="@drawable/ic_frame_corner" />
+
+            <ImageView
+                android:layout_width="@dimen/space_xl"
+                android:layout_height="@dimen/space_xl"
+                android:layout_gravity="top|end"
+                android:layout_margin="@dimen/space_l"
+                android:importantForAccessibility="no"
+                android:rotation="90"
+                android:src="@drawable/ic_frame_corner" />
+
+            <ImageView
+                android:layout_width="@dimen/space_xl"
+                android:layout_height="@dimen/space_xl"
+                android:layout_gravity="bottom|end"
+                android:layout_margin="@dimen/space_l"
+                android:importantForAccessibility="no"
+                android:rotation="180"
+                android:src="@drawable/ic_frame_corner" />
+
+            <ImageView
+                android:layout_width="@dimen/space_xl"
+                android:layout_height="@dimen/space_xl"
+                android:layout_gravity="bottom|start"
+                android:layout_margin="@dimen/space_l"
+                android:importantForAccessibility="no"
+                android:rotation="270"
+                android:src="@drawable/ic_frame_corner" />
+
+            <TextView
+                android:id="@+id/camera_countdown"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center"
+                android:accessibilityLiveRegion="polite"
+                android:fontFamily="@font/instrument_serif"
+                android:shadowColor="@color/charcoal_bg"
+                android:shadowRadius="12"
+                android:textColor="@color/on_dark"
+                android:textSize="@dimen/text_weather" />
+
+            <TextView
+                android:id="@+id/camera_denied"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center"
+                android:gravity="center"
+                android:padding="@dimen/space_xxl"
+                android:text="@string/check_no_camera"
+                android:textAppearance="@style/TextAppearance.Mixyn.Body"
+                android:textColor="@color/on_dark"
+                android:visibility="gone" />
+        </FrameLayout>
+
+        <LinearLayout
+            android:id="@+id/camera_timers"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center"
+            android:orientation="horizontal"
+            android:padding="@dimen/space_xs">
+
+            <TextView
+                style="@style/Widget.Mixyn.TimerChoice"
+                android:id="@+id/camera_timer_off"
+                android:text="@string/check_timer_off" />
+
+            <TextView
+                style="@style/Widget.Mixyn.TimerChoice"
+                android:id="@+id/camera_timer_3"
+                android:text="@string/check_timer_3" />
+
+            <TextView
+                style="@style/Widget.Mixyn.TimerChoice"
+                android:id="@+id/camera_timer_10"
+                android:text="@string/check_timer_10" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center"
+            android:orientation="horizontal"
+            android:paddingTop="@dimen/space_xs"
+            android:paddingBottom="@dimen/space_l">
+
+            <ImageButton
+                android:id="@+id/camera_gallery"
+                android:layout_width="@dimen/icon_button_size"
+                android:layout_height="@dimen/icon_button_size"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:contentDescription="@string/check_gallery"
+                android:padding="@dimen/space_s"
+                android:scaleType="fitCenter"
+                android:src="@drawable/ic_image"
+                app:tint="@color/on_dark" />
+
+            <ImageButton
+                android:id="@+id/camera_shutter"
+                android:layout_width="@dimen/tile_height"
+                android:layout_height="@dimen/tile_height"
+                android:layout_marginStart="@dimen/space_xxl"
+                android:layout_marginEnd="@dimen/space_xxl"
+                android:background="@drawable/bg_shutter"
+                android:contentDescription="@string/check_take"
+                android:enabled="false" />
+
+            <ImageButton
+                android:id="@+id/camera_flip"
+                android:layout_width="@dimen/icon_button_size"
+                android:layout_height="@dimen/icon_button_size"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:contentDescription="@string/check_flip"
+                android:padding="@dimen/space_s"
+                android:scaleType="fitCenter"
+                android:src="@drawable/ic_flip_camera" />
+        </LinearLayout>
+    </LinearLayout>
+
+    <!-- Over everything while the server saves the photo and cuts the calendar picture out of it -->
+    <LinearLayout
+        android:id="@+id/camera_busy"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="@color/charcoal_bg"
+        android:clickable="true"
+        android:focusable="true"
+        android:gravity="center"
+        android:orientation="vertical"
+        android:visibility="gone">
+
+        <ProgressBar
+            android:layout_width="@dimen/space_xxl"
+            android:layout_height="@dimen/space_xxl"
+            android:indeterminateTint="@color/on_dark" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/space_m"
+            android:text="@string/check_saving"
+            android:textAppearance="@style/TextAppearance.Mixyn.Body"
+            android:textColor="@color/on_dark" />
+    </LinearLayout>
+</FrameLayout>

@@ -43,6 +43,8 @@
     <dimen name="swatch_size">28dp</dimen>
     <dimen name="swatch_overlap">-8dp</dimen>
     <dimen name="item_photo_height">320dp</dimen>
+    <!-- OutfitCHECK: the photo on a friend's card and on your own day -->
+    <dimen name="check_photo_height">360dp</dimen>
     <dimen name="tile_height">72dp</dimen>
     <!-- Outfit card: the thumbnail of one piece in the list of its pieces -->
     <dimen name="piece_thumb_size">40dp</dimen>

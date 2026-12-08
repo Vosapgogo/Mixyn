@@ -3,6 +3,7 @@
      A cell before the first or after the last day of the month shows the neighboring month's day on beige.
      The adapter sets the height, so that the weeks of the month share the screen between them. -->
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:id="@+id/day_cell"
     android:layout_width="match_parent"
     android:layout_height="@dimen/calendar_day_min_height">
@@ -16,6 +17,18 @@
         android:paddingEnd="@dimen/space_xxs"
         android:paddingBottom="@dimen/space_xs"
         android:scaleType="fitCenter" />
+
+    <ImageView
+        android:id="@+id/day_check_mark"
+        android:layout_width="@dimen/space_s"
+        android:layout_height="@dimen/space_s"
+        android:layout_gravity="top|end"
+        android:layout_marginTop="@dimen/space_xs"
+        android:layout_marginEnd="@dimen/space_xxs"
+        android:importantForAccessibility="no"
+        android:src="@drawable/ic_camera"
+        android:visibility="gone"
+        app:tint="@color/olive" />
 
     <TextView
         android:id="@+id/day_number"

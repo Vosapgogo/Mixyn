@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A friend's OutfitCHECK on the Today tab: who and when, the photo, its labels and your stars. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginBottom="@dimen/space_l"
+    android:orientation="vertical">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <com.mixyn.app.ui.components.MixynAvatar
+            android:id="@+id/received_avatar"
+            android:layout_width="@dimen/avatar_small_size"
+            android:layout_height="@dimen/avatar_small_size"
+            android:importantForAccessibility="no"
+            android:padding="@dimen/space_xs" />
+
+        <TextView
+            android:id="@+id/received_name"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="@dimen/space_s"
+            android:layout_weight="1"
+            android:ellipsize="end"
+            android:maxLines="1"
+            android:textAppearance="@style/TextAppearance.Mixyn.BodyStrong" />
+
+        <TextView
+            android:id="@+id/received_time"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:textAppearance="@style/TextAppearance.Mixyn.Caption" />
+    </LinearLayout>
+
+    <ImageView
+        android:id="@+id/received_photo"
+        android:layout_width="match_parent"
+        android:layout_height="@dimen/check_photo_height"
+        android:layout_marginTop="@dimen/space_xs"
+        android:background="@drawable/bg_card_photo_soft"
+        android:contentDescription="@string/check_photo"
+        android:padding="@dimen/space_xs"
+        android:scaleType="fitCenter" />
+
+    <com.google.android.material.chip.ChipGroup
+        android:id="@+id/received_labels"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="center_horizontal"
+        android:layout_marginTop="@dimen/space_s" />
+
+    <LinearLayout
+        android:id="@+id/received_stars"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center"
+        android:orientation="horizontal" />
+
+    <TextView
+        android:id="@+id/received_note"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center"
+        android:textAppearance="@style/TextAppearance.Mixyn.Caption" />
+</LinearLayout>

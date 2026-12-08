@@ -367,6 +367,18 @@
         <item name="android:textColor">@color/ink_muted</item>
     </style>
 
+    <!-- OutfitCHECK camera: "Off", "3s", "10s" -->
+    <style name="Widget.Mixyn.TimerChoice" parent="">
+        <item name="android:layout_width">@dimen/button_height</item>
+        <item name="android:layout_height">@dimen/tag_pill_height</item>
+        <item name="android:gravity">center</item>
+        <item name="android:background">@drawable/bg_timer_choice</item>
+        <item name="android:textAppearance">@style/TextAppearance.Mixyn.Label</item>
+        <item name="android:textColor">@color/timer_choice_text</item>
+        <item name="android:clickable">true</item>
+        <item name="android:focusable">true</item>
+    </style>
+
     <!-- Row in a list card (Profile, + menu) -->
     <style name="Widget.Mixyn.ListRow" parent="">
         <item name="android:layout_width">match_parent</item>

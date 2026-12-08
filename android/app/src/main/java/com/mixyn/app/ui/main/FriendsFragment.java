@@ -12,20 +12,36 @@ import androidx.appcompat.app.AlertDialog;
 import androidx.fragment.app.Fragment;
 
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
+import com.google.android.material.tabs.TabLayout;
 import com.mixyn.app.R;
 import com.mixyn.app.api.ApiCallback;
 import com.mixyn.app.api.ApiClient;
 import com.mixyn.app.api.dto.FriendsDto;
 import com.mixyn.app.api.dto.GroupDto;
 import com.mixyn.app.api.dto.PersonDto;
+import com.mixyn.app.api.dto.ReceivedCheckDto;
+import com.mixyn.app.ui.checks.ReceivedCards;
 import com.mixyn.app.ui.components.MixynLogoHeader;
 import com.mixyn.app.ui.friends.AddFriendActivity;
 import com.mixyn.app.ui.friends.GroupActivity;
 import com.mixyn.app.ui.friends.GroupRow;
 import com.mixyn.app.ui.friends.PersonRow;
 
-/** Friends tab: the user's friends; the + opens "Add a friend", with a dot while requests wait. */
+import java.util.List;
+
+/**
+ * Friends tab: Today (what friends sent in the last day, to rate) and My people (groups and friends).
+ * The + opens "Add a friend", with a dot while requests wait.
+ */
 public class FriendsFragment extends Fragment {
+
+    private static final String STATE_TAB = "tab";
+    private static final int TAB_TODAY = 0;
+    private static final int TAB_PEOPLE = 1;
+
+    private int tab = TAB_TODAY;
+    @Nullable
+    private Boolean hasFriends; // unknown until the server has answered
 
     public FriendsFragment() {
         super(R.layout.fragment_friends);
@@ -36,6 +52,26 @@ public class FriendsFragment extends Fragment {
         View.OnClickListener openAdd = v -> startActivity(new Intent(requireContext(), AddFriendActivity.class));
         ((MixynLogoHeader) view.findViewById(R.id.friends_header)).setOnActionClickListener(openAdd);
         view.findViewById(R.id.friends_add).setOnClickListener(openAdd);
+        if (savedInstanceState != null) tab = savedInstanceState.getInt(STATE_TAB);
+        hasFriends = null;
+        TabLayout tabs = view.findViewById(R.id.friends_tabs);
+        tabs.addTab(tabs.newTab().setText(R.string.friends_tab_today), tab == TAB_TODAY);
+        tabs.addTab(tabs.newTab().setText(R.string.friends_tab_people), tab == TAB_PEOPLE);
+        tabs.addOnTabSelectedListener(new TabLayout.OnTabSelectedListener() {
+            @Override
+            public void onTabSelected(TabLayout.Tab selected) {
+                tab = selected.getPosition();
+                showTab();
+            }
+
+            @Override
+            public void onTabUnselected(TabLayout.Tab unselected) {
+            }
+
+            @Override
+            public void onTabReselected(TabLayout.Tab reselected) {
+            }
+        });
         view.findViewById(R.id.friends_new_group)
                 .setOnClickListener(v -> startActivity(GroupActivity.newGroup(requireContext())));
     }
@@ -46,8 +82,47 @@ public class FriendsFragment extends Fragment {
         load();
     }
 
+    @Override
+    public void onSaveInstanceState(@NonNull Bundle outState) {
+        super.onSaveInstanceState(outState);
+        outState.putInt(STATE_TAB, tab);
+    }
+
+    private void showTab() {
+        View view = getView();
+        if (view == null || hasFriends == null) return;
+        view.findViewById(R.id.friends_empty).setVisibility(hasFriends ? View.GONE : View.VISIBLE);
+        view.findViewById(R.id.friends_today)
+                .setVisibility(hasFriends && tab == TAB_TODAY ? View.VISIBLE : View.GONE);
+        view.findViewById(R.id.friends_content)
+                .setVisibility(hasFriends && tab == TAB_PEOPLE ? View.VISIBLE : View.GONE);
+    }
+
+    private void loadFeed() {
+        ApiClient.get(requireContext()).receivedChecks().enqueue(new ApiCallback<>(requireActivity()) {
+            @Override
+            protected void onSuccess(@Nullable List<ReceivedCheckDto> checks) {
+                View view = getView();
+                if (checks == null || view == null) return;
+                view.findViewById(R.id.friends_today_empty)
+                        .setVisibility(checks.isEmpty() ? View.VISIBLE : View.GONE);
+                Runnable mark = () -> {
+                    if (getActivity() instanceof MainActivity main) main.showUnrated(checks);
+                };
+                ReceivedCards.show(requireActivity(), view.findViewById(R.id.friends_feed), checks, mark);
+                mark.run();
+            }
+
+            @Override
+            protected void onError(@Nullable String code, @NonNull String message) {
+                if (getContext() != null) Toast.makeText(getContext(), message, Toast.LENGTH_SHORT).show();
+            }
+        });
+    }
+
     /** Also called after an invitation link has added someone. */
     void load() {
+        loadFeed();
         ApiClient.get(requireContext()).friends().enqueue(new ApiCallback<>(requireActivity()) {
             @Override
             protected void onSuccess(@Nullable FriendsDto friends) {
@@ -66,9 +141,8 @@ public class FriendsFragment extends Fragment {
         ((MixynLogoHeader) view.findViewById(R.id.friends_header)).setActionDot(!friends.requests.isEmpty());
         ((MainActivity) requireActivity()).showFriendRequests(!friends.requests.isEmpty());
 
-        boolean empty = friends.friends.isEmpty();
-        view.findViewById(R.id.friends_empty).setVisibility(empty ? View.VISIBLE : View.GONE);
-        view.findViewById(R.id.friends_content).setVisibility(empty ? View.GONE : View.VISIBLE);
+        hasFriends = !friends.friends.isEmpty();
+        showTab();
         ViewGroup groups = view.findViewById(R.id.friends_groups);
         groups.removeAllViews();
         groups.setVisibility(friends.groups.isEmpty() ? View.GONE : View.VISIBLE);

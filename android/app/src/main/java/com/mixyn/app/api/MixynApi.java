@@ -7,7 +7,9 @@ import com.mixyn.app.api.dto.ChatReply;
 import com.mixyn.app.api.dto.CityDto;
 import com.mixyn.app.api.dto.ColorDto;
 import com.mixyn.app.api.dto.ForecastDto;
+import com.mixyn.app.api.dto.CheckDto;
 import com.mixyn.app.api.dto.FriendsDto;
+import com.mixyn.app.api.dto.ReceivedCheckDto;
 import com.mixyn.app.api.dto.GroupDto;
 import com.mixyn.app.api.dto.GenerateResult;
 import com.mixyn.app.api.dto.ImportDto;
@@ -212,4 +214,34 @@ public interface MixynApi {
     /** The fixed list of clothing types (Blazer, Jeans…). */
     @GET("api/item-types")
     Call<List<ItemTypeDto>> itemTypes();
+
+    /** A new OutfitCHECK photo; date is the phone's today, e.g. 2026-12-08. */
+    @Multipart
+    @POST("api/me/checks")
+    Call<CheckDto> createCheck(@Part MultipartBody.Part photo, @Query("date") String date);
+
+    /** The user's own OutfitCHECKs from one day to another, oldest first. */
+    @GET("api/me/checks")
+    Call<List<CheckDto>> checks(@Query("from") String from, @Query("to") String to);
+
+    @GET("api/me/checks/{id}")
+    Call<CheckDto> check(@Path("id") long id);
+
+    /** Any of {tags, seasons}. */
+    @PATCH("api/me/checks/{id}")
+    Call<CheckDto> changeCheck(@Path("id") long id, @Body Map<String, Object> change);
+
+    @DELETE("api/me/checks/{id}")
+    Call<Void> deleteCheck(@Path("id") long id);
+
+    /** {friendIds} */
+    @POST("api/me/checks/{id}/send")
+    Call<CheckDto> sendCheck(@Path("id") long id, @Body Map<String, Object> friends);
+
+    @GET("api/me/checks/received")
+    Call<List<ReceivedCheckDto>> receivedChecks();
+
+    /** {stars}: 1 to 5. */
+    @PUT("api/checks/{id}/rating")
+    Call<ReceivedCheckDto> rateCheck(@Path("id") long id, @Body Map<String, Integer> stars);
 }

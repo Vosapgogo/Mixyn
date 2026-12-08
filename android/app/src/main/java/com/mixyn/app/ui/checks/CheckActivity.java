@@ -1,0 +1,130 @@
+package com.mixyn.app.ui.checks;
+
+import android.content.Context;
+import android.content.Intent;
+import android.os.Bundle;
+import android.view.View;
+import android.widget.TextView;
+import android.widget.Toast;
+
+import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
+
+import com.mixyn.app.R;
+import com.mixyn.app.api.ApiCallback;
+import com.mixyn.app.api.ApiClient;
+import com.mixyn.app.api.MixynApi;
+import com.mixyn.app.api.dto.CheckDto;
+import com.mixyn.app.ui.base.BaseActivity;
+
+import java.util.Collections;
+
+/**
+ * A fresh OutfitCHECK. It is already in the calendar; here it gets its categories and season,
+ * which friends see under the photo, and is sent to them. Retake throws it away.
+ */
+public class CheckActivity extends BaseActivity {
+
+    private static final String EXTRA_ID = "check_id";
+    private static final String KEY_CATEGORY = "check_category";
+    private static final String KEY_SEASON = "check_season";
+
+    private MixynApi api;
+    private long checkId;
+    private TextView category;
+    private TextView season;
+    private View retake;
+    @Nullable
+    private CheckDto check;
+
+    public static Intent of(Context context, long checkId) {
+        return new Intent(context, CheckActivity.class).putExtra(EXTRA_ID, checkId);
+    }
+
+    @Override
+    protected void onCreate(@Nullable Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        setContentView(R.layout.activity_check);
+        api = ApiClient.get(this);
+        checkId = getIntent().getLongExtra(EXTRA_ID, 0);
+        category = findViewById(R.id.check_category);
+        season = findViewById(R.id.check_season);
+        retake = findViewById(R.id.check_retake);
+        ((TextView) findViewById(R.id.row_header_title)).setText(R.string.check_title);
+        findViewById(R.id.row_header_back).setOnClickListener(v -> finish());
+        CheckViews.photo(findViewById(R.id.check_photo), checkId);
+
+        category.setOnClickListener(v -> {
+            if (check != null) CheckViews.choose(this, KEY_CATEGORY, R.string.outfit_category_title, R.array.tag_names,
+                    R.array.tag_colors, check.tags);
+        });
+        season.setOnClickListener(v -> {
+            if (check != null) CheckViews.choose(this, KEY_SEASON, R.string.item_season_title, R.array.season_names, 0, check.seasons);
+        });
+        CheckViews.onChosen(this, KEY_CATEGORY, R.array.tag_names, values -> change("tags", values));
+        CheckViews.onChosen(this, KEY_SEASON, R.array.season_names, values -> change("seasons", values));
+        retake.setOnClickListener(v -> retake());
+        findViewById(R.id.check_send).setOnClickListener(v -> {
+            startActivity(SendToActivity.of(this, checkId));
+        });
+        load();
+    }
+
+    private void load() {
+        api.check(checkId).enqueue(new ApiCallback<>(this) {
+            @Override
+            protected void onSuccess(@Nullable CheckDto loaded) {
+                if (loaded == null) return;
+                show(loaded);
+            }
+
+            @Override
+            protected void onError(@Nullable String code, @NonNull String message) {
+                toast(message);
+            }
+        });
+    }
+
+    private void show(CheckDto loaded) {
+        check = loaded;
+        category.setText(loaded.tags.isEmpty()
+                ? getString(R.string.outfit_category_empty) : String.join(", ", loaded.tags));
+        season.setText(loaded.seasons.isEmpty()
+                ? getString(R.string.item_season_title) : String.join(", ", loaded.seasons));
+    }
+
+    private void change(String field, Object value) {
+        api.changeCheck(checkId, Collections.singletonMap(field, value)).enqueue(new ApiCallback<>(this) {
+            @Override
+            protected void onSuccess(@Nullable CheckDto changed) {
+                if (changed != null) show(changed);
+            }
+
+            @Override
+            protected void onError(@Nullable String code, @NonNull String message) {
+                toast(message);
+            }
+        });
+    }
+
+    private void retake() {
+        retake.setEnabled(false);
+        api.deleteCheck(checkId).enqueue(new ApiCallback<>(this) {
+            @Override
+            protected void onSuccess(@Nullable Void body) {
+                CheckCameraActivity.start(CheckActivity.this);
+                finish();
+            }
+
+            @Override
+            protected void onError(@Nullable String code, @NonNull String message) {
+                retake.setEnabled(true);
+                toast(message);
+            }
+        });
+    }
+
+    private void toast(String message) {
+        Toast.makeText(this, message, Toast.LENGTH_SHORT).show();
+    }
+}

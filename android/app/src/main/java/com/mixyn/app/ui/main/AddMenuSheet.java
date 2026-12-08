@@ -12,8 +12,9 @@ import com.google.android.material.bottomsheet.BottomSheetDialogFragment;
 import com.mixyn.app.R;
 import com.mixyn.app.ui.additem.AddItemActivity;
 import com.mixyn.app.ui.canvas.OutfitCanvasActivity;
+import com.mixyn.app.ui.checks.CheckCameraActivity;
 
-/** The central + menu: Add clothes and Create outfit. */
+/** The central + menu: Add clothes, Create outfit and OutfitCHECK. */
 public class AddMenuSheet extends BottomSheetDialogFragment {
 
     @Nullable
@@ -31,6 +32,10 @@ public class AddMenuSheet extends BottomSheetDialogFragment {
         });
         view.findViewById(R.id.menu_create_outfit).setOnClickListener(v -> {
             OutfitCanvasActivity.start(requireContext());
+            dismiss();
+        });
+        view.findViewById(R.id.menu_outfit_check).setOnClickListener(v -> {
+            CheckCameraActivity.start(requireContext());
             dismiss();
         });
     }

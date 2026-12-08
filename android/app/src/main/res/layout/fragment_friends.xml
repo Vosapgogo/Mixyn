@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Friends tab: the header with "add" and the profile button, then the friends, or an invitation to add some. -->
+<!-- Friends tab: the header with "add" and the profile button, then two tabs: what friends sent today, and
+     your people (groups and friends). Without friends, either tab invites to add some. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
@@ -17,6 +18,49 @@
         app:actionIcon="@drawable/ic_plus"
         app:headerTitle="@string/nav_friends"
         app:showAvatar="true" />
+
+    <com.google.android.material.tabs.TabLayout
+        android:id="@+id/friends_tabs"
+        style="@style/Widget.Mixyn.Tabs"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/space_xs" />
+
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="@dimen/stroke"
+        android:background="@color/line" />
+
+    <ScrollView
+        android:id="@+id/friends_today"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:visibility="gone">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:padding="@dimen/screen_margin">
+
+            <TextView
+                android:id="@+id/friends_today_empty"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_xxl"
+                android:gravity="center"
+                android:text="@string/friends_today_empty"
+                android:textAppearance="@style/TextAppearance.Mixyn.Body"
+                android:visibility="gone" />
+
+            <LinearLayout
+                android:id="@+id/friends_feed"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical" />
+        </LinearLayout>
+    </ScrollView>
 
     <LinearLayout
         android:id="@+id/friends_empty"

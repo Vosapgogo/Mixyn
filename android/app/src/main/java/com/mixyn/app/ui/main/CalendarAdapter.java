@@ -15,6 +15,7 @@ import com.bumptech.glide.Glide;
 import com.mixyn.app.R;
 import com.mixyn.app.api.ApiClient;
 import com.mixyn.app.api.dto.OutfitDto;
+import com.mixyn.app.ui.checks.CheckViews;
 
 import java.time.LocalDate;
 import java.time.YearMonth;
@@ -24,6 +25,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.function.Consumer;
 
 /**
  * The cells of one month, seven to a row, weeks starting on Monday. The first and the last week are
@@ -45,12 +47,16 @@ public class CalendarAdapter extends RecyclerView.Adapter<CalendarAdapter.Holder
     private YearMonth month = YearMonth.now();
     /** The outfit worn on a day, for the days that have one. */
     private Map<LocalDate, OutfitDto> worn = new HashMap<>();
+    /** The last OutfitCHECK of a day: it is shown instead of the outfit. */
+    private Map<LocalDate, Long> checks = new HashMap<>();
     private final OnOutfitClick onOutfitClick;
+    private final Consumer<LocalDate> onCheckClick;
     @Nullable
     private RecyclerView grid;
 
-    public CalendarAdapter(OnOutfitClick onOutfitClick) {
+    public CalendarAdapter(OnOutfitClick onOutfitClick, Consumer<LocalDate> onCheckClick) {
         this.onOutfitClick = onOutfitClick;
+        this.onCheckClick = onCheckClick;
     }
 
     @Override
@@ -68,6 +74,11 @@ public class CalendarAdapter extends RecyclerView.Adapter<CalendarAdapter.Holder
         int minimum = cell.getResources().getDimensionPixelSize(R.dimen.calendar_day_min_height);
         int weeks = cells.size() / DAYS_IN_WEEK;
         return grid == null || weeks == 0 ? minimum : Math.max(minimum, grid.getHeight() / weeks);
+    }
+
+    public void showChecks(Map<LocalDate, Long> checksInMonth) {
+        checks = checksInMonth;
+        notifyDataSetChanged();
     }
 
     public void show(YearMonth shown, Map<LocalDate, OutfitDto> wornInMonth) {
@@ -106,7 +117,16 @@ public class CalendarAdapter extends RecyclerView.Adapter<CalendarAdapter.Holder
                 : day.equals(today) ? R.color.olive : R.color.ink;
         holder.number.setTextColor(ContextCompat.getColor(holder.number.getContext(), numberColor));
 
-        bindOutfit(holder, day, inMonth ? worn.get(day) : null);
+        Long check = inMonth ? checks.get(day) : null;
+        holder.checkMark.setVisibility(check == null ? View.GONE : View.VISIBLE);
+        if (check == null) {
+            bindOutfit(holder, day, inMonth ? worn.get(day) : null);
+            return;
+        }
+        CheckViews.cutout(holder.outfit, check);
+        holder.outfit.setContentDescription(holder.outfit.getContext()
+                .getString(R.string.calendar_day_check, day.format(SPOKEN_DAY)));
+        holder.cell.setOnClickListener(v -> onCheckClick.accept(day));
     }
 
     private void bindOutfit(Holder holder, LocalDate day, @Nullable OutfitDto outfit) {
@@ -132,12 +152,14 @@ public class CalendarAdapter extends RecyclerView.Adapter<CalendarAdapter.Holder
         final View cell;
         final TextView number;
         final ImageView outfit;
+        final View checkMark;
 
         Holder(View view) {
             super(view);
             cell = view.findViewById(R.id.day_cell);
             number = view.findViewById(R.id.day_number);
             outfit = view.findViewById(R.id.day_outfit);
+            checkMark = view.findViewById(R.id.day_check_mark);
         }
     }
 }

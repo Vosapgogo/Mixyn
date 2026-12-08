@@ -14,12 +14,14 @@ import com.mixyn.app.api.ApiCallback;
 import com.mixyn.app.api.ApiClient;
 import com.mixyn.app.api.dto.AddFriendDto;
 import com.mixyn.app.api.dto.FriendsDto;
+import com.mixyn.app.api.dto.ReceivedCheckDto;
 import com.mixyn.app.session.InviteStore;
 import com.mixyn.app.session.SessionStore;
 import com.mixyn.app.ui.base.BaseActivity;
 import com.mixyn.app.ui.components.MixynBottomBar;
 import com.mixyn.app.ui.stylist.StylistChatActivity;
 
+import java.util.List;
 import java.util.Map;
 
 /** Hosts the tabs: Home (wardrobe), Calendar and Friends. Stylist opens the stylist chat over them. */
@@ -29,6 +31,8 @@ public class MainActivity extends BaseActivity implements MixynBottomBar.Listene
     private static final String EXTRA_OUTFITS = "outfits";
 
     private MixynBottomBar bottomBar;
+    private boolean requestsWaiting;
+    private boolean photosUnrated;
 
     @Override
     protected void onCreate(@Nullable Bundle savedInstanceState) {
@@ -89,6 +93,17 @@ public class MainActivity extends BaseActivity implements MixynBottomBar.Listene
 
     /** The dot on the Friends tab while someone waits for an answer. */
     private void checkFriendRequests() {
+        ApiClient.get(this).receivedChecks().enqueue(new ApiCallback<>(this) {
+            @Override
+            protected void onSuccess(@Nullable List<ReceivedCheckDto> checks) {
+                if (checks != null) showUnrated(checks);
+            }
+
+            @Override
+            protected void onError(@Nullable String code, @NonNull String message) {
+                // A hint only, like the requests below.
+            }
+        });
         ApiClient.get(this).friends().enqueue(new ApiCallback<>(this) {
             @Override
             protected void onSuccess(@Nullable FriendsDto friends) {
@@ -103,7 +118,14 @@ public class MainActivity extends BaseActivity implements MixynBottomBar.Listene
     }
 
     void showFriendRequests(boolean waiting) {
-        bottomBar.setFriendsDot(waiting);
+        requestsWaiting = waiting;
+        bottomBar.setFriendsDot(requestsWaiting || photosUnrated);
+    }
+
+    /** The dot also stays while a friend's photo waits for your stars. */
+    void showUnrated(List<ReceivedCheckDto> checks) {
+        photosUnrated = checks.stream().anyMatch(check -> check.myStars == 0 && check.canRate);
+        bottomBar.setFriendsDot(requestsWaiting || photosUnrated);
     }
 
     private void toast(String message) {

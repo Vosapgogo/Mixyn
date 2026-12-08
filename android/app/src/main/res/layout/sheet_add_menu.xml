@@ -31,4 +31,13 @@
         android:text="@string/menu_create_outfit"
         app:drawableEndCompat="@drawable/ic_chevron_right"
         app:drawableStartCompat="@drawable/ic_outfit" />
+
+    <TextView
+        android:id="@+id/menu_outfit_check"
+        style="@style/Widget.Mixyn.ListRow"
+        android:paddingStart="@dimen/space_m"
+        android:paddingEnd="@dimen/space_m"
+        android:text="@string/menu_outfit_check"
+        app:drawableEndCompat="@drawable/ic_chevron_right"
+        app:drawableStartCompat="@drawable/ic_camera" />
 </LinearLayout>

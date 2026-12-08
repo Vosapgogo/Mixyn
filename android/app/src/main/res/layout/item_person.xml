@@ -65,6 +65,14 @@
         android:minHeight="0dp"
         android:visibility="gone" />
 
+    <LinearLayout
+        android:id="@+id/person_stars"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginEnd="@dimen/space_xs"
+        android:orientation="horizontal"
+        android:visibility="gone" />
+
     <ImageButton
         android:id="@+id/person_accept"
         android:layout_width="@dimen/icon_button_size"
