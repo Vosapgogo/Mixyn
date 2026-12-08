@@ -5,6 +5,7 @@ import java.util.List;
 import com.mixyn.user.User;
 
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 
 public final class FriendDtos {
@@ -20,8 +21,20 @@ public final class FriendDtos {
         }
     }
 
-    /** The user's own code, their friends, and who is waiting for their answer. */
-    public record FriendsResponse(String code, List<Person> friends, List<Person> requests) {
+    /** The user's own code, their friends, who is waiting for their answer, and their groups. */
+    public record FriendsResponse(String code, List<Person> friends, List<Person> requests, List<Group> groups) {
+    }
+
+    /** One of the user's own groups: its name and which friends are in it. */
+    public record Group(Long id, String name, List<Long> memberIds) {
+        static Group from(FriendGroup group) {
+            return new Group(group.getId(), group.getName(), List.copyOf(group.getMemberIds()));
+        }
+    }
+
+    /** A new group, or a group's new name and members. */
+    public record GroupRequest(@NotBlank @Size(max = 40) String name,
+            @NotNull @Size(max = 200) List<Long> memberIds) {
     }
 
     /** Someone's code, typed or from their link. */

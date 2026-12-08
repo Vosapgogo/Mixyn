@@ -2,8 +2,11 @@ package com.mixyn.friend;
 
 import java.security.SecureRandom;
 import java.util.ArrayList;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
+import java.util.Set;
+import java.util.stream.Collectors;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -12,6 +15,7 @@ import org.springframework.transaction.annotation.Transactional;
 import com.mixyn.common.ApiException;
 import com.mixyn.friend.FriendDtos.AddResult;
 import com.mixyn.friend.FriendDtos.FriendsResponse;
+import com.mixyn.friend.FriendDtos.Group;
 import com.mixyn.friend.FriendDtos.Person;
 import com.mixyn.user.User;
 import com.mixyn.user.UserRepository;
@@ -27,12 +31,16 @@ public class FriendService {
     static final String CODE_ALPHABET = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
     static final int CODE_LENGTH = 10;
 
+    static final int MAX_GROUPS = 50;
+
     private final FriendshipRepository friendships;
+    private final FriendGroupRepository groups;
     private final UserRepository users;
     private final SecureRandom random = new SecureRandom();
 
-    public FriendService(FriendshipRepository friendships, UserRepository users) {
+    public FriendService(FriendshipRepository friendships, FriendGroupRepository groups, UserRepository users) {
         this.friendships = friendships;
+        this.groups = groups;
         this.users = users;
     }
 
@@ -48,7 +56,8 @@ public class FriendService {
             users.findById(friendship.other(userId)).map(Person::from)
                     .ifPresent(person -> (friendship.isAccepted() ? friends : requests).add(person));
         }
-        return new FriendsResponse(codeOf(userId), friends, requests);
+        return new FriendsResponse(codeOf(userId), friends, requests,
+                groups.findByOwnerIdOrderByCreatedAt(userId).stream().map(Group::from).toList());
     }
 
     /** A typed code: asks to be friends. If that person had already asked, the two are friends now. */
@@ -87,13 +96,59 @@ public class FriendService {
         friendship.accept();
     }
 
-    /** Declines a request or ends a friendship. */
+    /** Declines a request or ends a friendship; the two also leave each other's groups. */
     @Transactional
     public void remove(Long userId, Long otherId) {
         Friendship friendship = between(userId, otherId);
         if (friendship != null) {
             friendships.delete(friendship);
+            groups.findByOwnerIdOrderByCreatedAt(userId).forEach(group -> group.getMemberIds().remove(otherId));
+            groups.findByOwnerIdOrderByCreatedAt(otherId).forEach(group -> group.getMemberIds().remove(userId));
         }
+    }
+
+    /** The ids of the user's accepted friends. */
+    @Transactional(readOnly = true)
+    public Set<Long> friendIds(Long userId) {
+        return friendships.findAllOf(userId).stream().filter(Friendship::isAccepted)
+                .map(friendship -> friendship.other(userId))
+                .collect(Collectors.toCollection(LinkedHashSet::new));
+    }
+
+    @Transactional
+    public Group createGroup(Long userId, String name, List<Long> memberIds) {
+        if (groups.findByOwnerIdOrderByCreatedAt(userId).size() >= MAX_GROUPS) {
+            throw new ApiException(HttpStatus.BAD_REQUEST, "too_many_groups", "That's too many groups");
+        }
+        FriendGroup group = new FriendGroup(userId);
+        group.change(name.trim(), onlyFriends(userId, memberIds));
+        return Group.from(groups.save(group));
+    }
+
+    @Transactional
+    public Group changeGroup(Long userId, Long groupId, String name, List<Long> memberIds) {
+        FriendGroup group = ownGroup(userId, groupId);
+        group.change(name.trim(), onlyFriends(userId, memberIds));
+        return Group.from(group);
+    }
+
+    @Transactional
+    public void deleteGroup(Long userId, Long groupId) {
+        groups.delete(ownGroup(userId, groupId));
+    }
+
+    private FriendGroup ownGroup(Long userId, Long groupId) {
+        return groups.findById(groupId).filter(group -> group.getOwnerId().equals(userId))
+                .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "not_found", "There is no such group"));
+    }
+
+    private Set<Long> onlyFriends(Long userId, List<Long> memberIds) {
+        Set<Long> friends = friendIds(userId);
+        Set<Long> members = new LinkedHashSet<>(memberIds);
+        if (!friends.containsAll(members)) {
+            throw new ApiException(HttpStatus.BAD_REQUEST, "not_friends", "Only friends can be in a group");
+        }
+        return members;
     }
 
     private Friendship between(Long a, Long b) {

@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.doAnswer;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
@@ -25,7 +26,8 @@ class FriendServiceTest {
 
     private final UserRepository users = mock(UserRepository.class);
     private final FriendshipRepository friendships = mock(FriendshipRepository.class);
-    private final FriendService friends = new FriendService(friendships, users);
+    private final FriendGroupRepository groups = mock(FriendGroupRepository.class);
+    private final FriendService friends = new FriendService(friendships, groups, users);
     private final List<Friendship> rows = new ArrayList<>();
 
     @BeforeEach
@@ -39,6 +41,7 @@ class FriendServiceTest {
         when(friendships.findByUserLowAndUserHigh(any(), any())).thenAnswer(call -> rows.stream()
                 .filter(f -> f.other(call.getArgument(0)).equals(call.getArgument(1))).findFirst());
         when(friendships.findAllOf(any())).thenReturn(rows);
+        doAnswer(call -> rows.remove((Friendship) call.getArgument(0))).when(friendships).delete(any(Friendship.class));
     }
 
     @Test
@@ -92,6 +95,28 @@ class FriendServiceTest {
         assertTrue(code.chars().allMatch(c -> FriendService.CODE_ALPHABET.indexOf(c) >= 0));
         assertEquals(code, friends.list(3L).code());
         assertEquals(code, fresh.getFriendCode());
+    }
+
+    @Test
+    void aGroupHoldsOnlyFriendsAndOnlyItsOwnerTouchesIt() {
+        when(groups.save(any())).thenAnswer(call -> {
+            FriendGroup group = call.getArgument(0);
+            ReflectionTestUtils.setField(group, "id", 7L);
+            when(groups.findById(7L)).thenReturn(Optional.of(group));
+            when(groups.findByOwnerIdOrderByCreatedAt(1L)).thenReturn(List.of(group));
+            return group;
+        });
+        assertEquals("not_friends", assertThrows(ApiException.class,
+                () -> friends.createGroup(1L, "Uni", List.of(2L))).getCode());
+
+        friends.invited(2L, "AAAAAAAAAA");
+        assertEquals(List.of(2L), friends.createGroup(1L, " Uni ", List.of(2L, 2L)).memberIds());
+        assertEquals("Uni", friends.list(1L).groups().get(0).name());
+        assertThrows(ApiException.class, () -> friends.changeGroup(2L, 7L, "Mine", List.of()));
+        assertThrows(ApiException.class, () -> friends.deleteGroup(2L, 7L));
+
+        friends.remove(2L, 1L); // ending the friendship also empties the group
+        assertEquals(List.of(), friends.list(1L).groups().get(0).memberIds());
     }
 
     private User person(Long id, String name, String code) {
