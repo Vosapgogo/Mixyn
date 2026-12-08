@@ -72,5 +72,12 @@
             android:name=".ui.additem.AddItemActivity"
             android:screenOrientation="portrait"
             android:theme="@style/Theme.Mixyn.Charcoal" />
+        <activity
+            android:name=".ui.additem.ImportActivity"
+            android:screenOrientation="portrait"
+            android:theme="@style/Theme.Mixyn.Charcoal" />
+        <activity
+            android:name=".ui.additem.ImportReviewActivity"
+            android:screenOrientation="portrait" />
     </application>
 </manifest>

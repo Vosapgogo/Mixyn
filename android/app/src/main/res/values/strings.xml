@@ -117,6 +117,34 @@
     <string name="add_item_error_title">We couldn\'t process this photo</string>
     <string name="add_item_retry">Try again</string>
     <string name="add_item_cancel">Cancel</string>
+    <!-- Several photos at once -->
+    <string name="import_processing">Looking for your clothes…</string>
+    <string name="import_progress">%1$d of %2$d photos done</string>
+    <string name="import_error_title">We couldn\'t finish these photos</string>
+    <plurals name="import_found">
+        <item quantity="one">%1$d piece found</item>
+        <item quantity="other">%1$d pieces found</item>
+    </plurals>
+    <string name="import_found_hint">Tap a piece to leave it out</string>
+    <string name="import_none_title">No pieces found</string>
+    <plurals name="import_skipped">
+        <item quantity="one">%1$d photo skipped</item>
+        <item quantity="other">%1$d photos skipped</item>
+    </plurals>
+    <plurals name="import_add">
+        <item quantity="one">Add %1$d piece</item>
+        <item quantity="other">Add %1$d pieces</item>
+    </plurals>
+    <string name="import_add_none">Choose a piece</string>
+    <string name="import_choose_others">Choose other photos</string>
+    <plurals name="import_added">
+        <item quantity="one">%1$d piece added to your wardrobe</item>
+        <item quantity="other">%1$d pieces added to your wardrobe</item>
+    </plurals>
+    <string name="import_discard_title">Discard these pieces?</string>
+    <string name="import_discard_body">None of them will be added to your wardrobe.</string>
+    <string name="import_discard">Discard</string>
+    <string name="import_keep">Keep</string>
     <string name="add_item_limit_title">One photo at a time</string>
     <string name="add_item_limit_body">You can add a maximum of 1 photo to your wardrobe at once. Choose one and we\'ll clean it up.</string>
     <string name="add_item_choose_one">Choose one photo</string>

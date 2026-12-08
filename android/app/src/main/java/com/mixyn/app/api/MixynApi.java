@@ -7,6 +7,7 @@ import com.mixyn.app.api.dto.CityDto;
 import com.mixyn.app.api.dto.ColorDto;
 import com.mixyn.app.api.dto.ForecastDto;
 import com.mixyn.app.api.dto.GenerateResult;
+import com.mixyn.app.api.dto.ImportDto;
 import com.mixyn.app.api.dto.ItemDto;
 import com.mixyn.app.api.dto.ItemTypeDto;
 import com.mixyn.app.api.dto.ItemUseDto;
@@ -72,6 +73,25 @@ public interface MixynApi {
     @Multipart
     @POST("api/users/{userId}/items")
     Call<ItemDto> uploadItem(@Path("userId") long userId, @Part MultipartBody.Part photo);
+
+    /** Starts a batch of several photos; an unfinished older one is thrown out. */
+    @POST("api/users/{userId}/imports")
+    Call<ImportDto> startImport(@Path("userId") long userId);
+
+    /** Queues one photo of the batch. The answer comes at once; the processing goes on. */
+    @Multipart
+    @POST("api/imports/{importId}/photos")
+    Call<ImportDto> addImportPhoto(@Path("importId") long importId, @Part MultipartBody.Part photo);
+
+    @GET("api/imports/{importId}")
+    Call<ImportDto> getImport(@Path("importId") long importId);
+
+    /** {"draftIds": [...]}: those pieces go into the wardrobe, the rest of the batch is thrown out. */
+    @POST("api/imports/{importId}/accept")
+    Call<List<ItemDto>> acceptImport(@Path("importId") long importId, @Body Map<String, Object> choice);
+
+    @DELETE("api/imports/{importId}")
+    Call<Void> discardImport(@Path("importId") long importId);
 
     @GET("api/users/{userId}/items")
     Call<List<ItemDto>> items(@Path("userId") long userId);

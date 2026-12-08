@@ -40,13 +40,14 @@ import okhttp3.RequestBody;
 /**
  * Add clothes: pick a photo from the gallery → upload → the backend removes the background and
  * tags it → "Background removed · 1/1 completed" → View item. Errors offer Try again.
+ * Several photos at once go to {@link ImportActivity} instead.
  * A screen that sends the user here for one missing piece (the outfit canvas) gets it back as the
  * result as soon as it is added, without the "View item" step.
  */
 public class AddItemActivity extends BaseActivity {
 
     /** Long side of the uploaded photo: plenty for a clean cutout, and far smaller than a camera original. */
-    private static final int MAX_UPLOAD_SIDE = 1600;
+    static final int MAX_UPLOAD_SIDE = 1600;
 
     private final ExecutorService background = Executors.newSingleThreadExecutor();
     private ImageView photo;
@@ -61,8 +62,8 @@ public class AddItemActivity extends BaseActivity {
     public static final String RESULT_ITEM_ID = "itemId";
     private static final String EXTRA_FOR_RESULT = "forResult";
 
-    /** How many photos the gallery lets the user tick; we accept only one and explain that if they pick more. */
-    private static final int PICKER_MAX = 10;
+    /** How many photos can be added in one go (the backend's limit). */
+    private static final int PICKER_MAX = 20;
 
     private final ActivityResultLauncher<PickVisualMediaRequest> picker =
             registerForActivityResult(new ActivityResultContracts.PickMultipleVisualMedia(PICKER_MAX), uris -> {
@@ -72,7 +73,12 @@ public class AddItemActivity extends BaseActivity {
                     return;
                 }
                 if (uris.size() > 1) {
-                    showOnePhotoLimit();
+                    if (getIntent().getBooleanExtra(EXTRA_FOR_RESULT, false)) {
+                        showOnePhotoLimit(); // the canvas asked for one missing piece
+                    } else {
+                        ImportActivity.start(this, uris);
+                        finish();
+                    }
                     return;
                 }
                 pickedUri = uris.get(0);
