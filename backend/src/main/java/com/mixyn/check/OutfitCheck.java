@@ -25,9 +25,15 @@ public class OutfitCheck {
     @Column(name = "taken_on", nullable = false)
     private LocalDate takenOn;
 
-    /** A file in the private folder (PrivatePhotos), never among the open item pictures. */
+    // Both are files in the private folder (PrivatePhotos), never among the open item pictures.
+
+    /** The photo as taken, background and all: what friends see. */
+    @Column(name = "photo_file", nullable = false, length = 60)
+    private String photoFile;
+
+    /** The person cut out of it: what the author's calendar shows. */
     @Column(name = "image_file", nullable = false, length = 60)
-    private String imageFile;
+    private String cutoutFile;
 
     private String tags;
 
@@ -43,10 +49,11 @@ public class OutfitCheck {
     protected OutfitCheck() {
     }
 
-    OutfitCheck(Long userId, LocalDate takenOn, String imageFile, Instant createdAt) {
+    OutfitCheck(Long userId, LocalDate takenOn, String photoFile, String cutoutFile, Instant createdAt) {
         this.userId = userId;
         this.takenOn = takenOn;
-        this.imageFile = imageFile;
+        this.photoFile = photoFile;
+        this.cutoutFile = cutoutFile;
         this.createdAt = createdAt;
     }
 
@@ -62,8 +69,12 @@ public class OutfitCheck {
         return takenOn;
     }
 
-    String getImageFile() {
-        return imageFile;
+    String getPhotoFile() {
+        return photoFile;
+    }
+
+    String getCutoutFile() {
+        return cutoutFile;
     }
 
     String getTags() {

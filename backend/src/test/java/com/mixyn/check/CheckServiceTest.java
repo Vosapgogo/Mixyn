@@ -45,7 +45,7 @@ class CheckServiceTest {
     private final UserRepository users = mock(UserRepository.class);
     private final List<CheckRating> given = new ArrayList<>();
     private final CheckService service = serviceAt("2026-12-08T12:00:00Z");
-    private final OutfitCheck check = new OutfitCheck(KOKO, LocalDate.of(2026, 12, 8), "a.png", Instant.now());
+    private final OutfitCheck check = new OutfitCheck(KOKO, LocalDate.of(2026, 12, 8), "a.jpg", "a.png", Instant.now());
 
     private CheckService serviceAt(String now) {
         return new CheckService(checks, sends, ratings, photos, mock(CutoutService.class), mock(ImageStorage.class),
@@ -56,7 +56,8 @@ class CheckServiceTest {
     void setUp() {
         ReflectionTestUtils.setField(check, "id", 10L);
         when(checks.findById(10L)).thenReturn(Optional.of(check));
-        when(photos.read("a.png")).thenReturn(new byte[] {1});
+        when(photos.read("a.jpg")).thenReturn(new byte[] {1});
+        when(photos.read("a.png")).thenReturn(new byte[] {2});
         for (long id : new long[] {KOKO, MIRA, STRANGER}) {
             User user = new User("U" + id, id + "@example.com", "hash", "Kyiv", "Ukraine", 50.45, 30.52);
             ReflectionTestUtils.setField(user, "id", id);
@@ -79,6 +80,9 @@ class CheckServiceTest {
         assertArrayEquals(new byte[] {1}, service.photo(KOKO, 10L));
         assertArrayEquals(new byte[] {1}, service.photo(MIRA, 10L));
         assertEquals("not_found", assertThrows(ApiException.class, () -> service.photo(STRANGER, 10L)).getCode());
+        // The cut-out is the author's calendar picture: even the friend it was sent to doesn't get it.
+        assertArrayEquals(new byte[] {2}, service.cutout(KOKO, 10L));
+        assertThrows(ApiException.class, () -> service.cutout(MIRA, 10L));
 
         when(friends.friendIds(MIRA)).thenReturn(Set.of()); // no longer friends
         assertThrows(ApiException.class, () -> service.photo(MIRA, 10L));
@@ -116,6 +120,7 @@ class CheckServiceTest {
         service.delete(KOKO, 10L);
 
         verify(checks).delete(check);
+        verify(photos).delete("a.jpg");
         verify(photos).delete("a.png");
     }
 }

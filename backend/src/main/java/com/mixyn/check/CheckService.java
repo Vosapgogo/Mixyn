@@ -29,13 +29,15 @@ import com.mixyn.user.UserRepository;
 
 /**
  * OutfitCHECK. Who sees one: its author, and a friend it was sent to for as long as the two are friends.
- * Everyone else is told there is no such photo. The photo is only cut out by our own rembg; it is never
- * sent to the AI service.
+ * Everyone else is told there is no such photo. Friends see the photo as taken; the cut-out of the person
+ * is for the author's calendar alone. The cutting is done by our own rembg: the photo is never sent to the
+ * AI service.
  */
 @Service
 public class CheckService {
 
     static final int MAX_PER_DAY = 20;
+    static final int PHOTO_MAX_SIDE = 1600;
     /** How long a sent photo stays on the Today tab. */
     static final Duration FEED = Duration.ofHours(24);
     /** The month closes, and its ratings freeze, by this clock. */
@@ -73,7 +75,7 @@ public class CheckService {
     }
 
     /**
-     * A new photo: the person is cut out of it and it goes into the calendar.
+     * A new photo: it is kept as it is, for friends, and the person cut out of it, for the calendar.
      *
      * @param date the phone's own today; a date further off than a time zone can explain is not believed
      */
@@ -85,8 +87,10 @@ public class CheckService {
             throw new ApiException(HttpStatus.TOO_MANY_REQUESTS, "too_many_checks", "That's enough photos for today");
         }
         // Not in a transaction: cutting takes seconds, and no database connection should wait for it.
-        String file = photos.save(cutOut(photo));
-        return own(checks.save(new OutfitCheck(userId, takenOn, file, clock.instant())));
+        byte[] kept = images.asJpeg(photo, PHOTO_MAX_SIDE);
+        byte[] cutout = cutOut(kept);
+        return own(checks.save(new OutfitCheck(userId, takenOn, photos.save(kept, "jpg"),
+                photos.save(cutout, "png"), clock.instant())));
     }
 
     private byte[] cutOut(byte[] photo) {
@@ -130,7 +134,7 @@ public class CheckService {
     public void delete(Long userId, Long checkId) {
         OutfitCheck check = mine(userId, checkId);
         checks.delete(check); // the database takes the sends and ratings along
-        photos.delete(check.getImageFile());
+        deleteFiles(check);
     }
 
     /** For deleting an account. */
@@ -138,7 +142,7 @@ public class CheckService {
     public void deleteAll(Long userId) {
         for (OutfitCheck check : checks.findByUserId(userId)) {
             checks.delete(check);
-            photos.delete(check.getImageFile());
+            deleteFiles(check);
         }
     }
 
@@ -192,10 +196,21 @@ public class CheckService {
         return received(userId, check, check.getCreatedAt());
     }
 
-    /** The photo itself, for whoever may see this OutfitCHECK. */
+    /** The photo with its background, for whoever may see this OutfitCHECK. */
     @Transactional(readOnly = true)
     public byte[] photo(Long userId, Long checkId) {
-        return photos.read(visible(userId, checkId).getImageFile());
+        return photos.read(visible(userId, checkId).getPhotoFile());
+    }
+
+    /** The cut-out, for the author's calendar. */
+    @Transactional(readOnly = true)
+    public byte[] cutout(Long userId, Long checkId) {
+        return photos.read(mine(userId, checkId).getCutoutFile());
+    }
+
+    private void deleteFiles(OutfitCheck check) {
+        photos.delete(check.getPhotoFile());
+        photos.delete(check.getCutoutFile());
     }
 
     private OutfitCheck visible(Long userId, Long checkId) {

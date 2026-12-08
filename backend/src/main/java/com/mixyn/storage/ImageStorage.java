@@ -150,6 +150,32 @@ public class ImageStorage {
         }
     }
 
+    /**
+     * A photo ready to keep and show to friends: at most maxSide pixels long, as JPEG. Writing it anew
+     * also drops what the file carried besides the picture, such as where it was taken.
+     */
+    public byte[] asJpeg(byte[] photo, int maxSide) {
+        try {
+            BufferedImage image = ImageIO.read(new ByteArrayInputStream(photo));
+            if (image == null) {
+                throw notAPhoto();
+            }
+            double scale = Math.min(1.0, (double) maxSide / Math.max(image.getWidth(), image.getHeight()));
+            int w = Math.max(1, (int) Math.round(image.getWidth() * scale));
+            int h = Math.max(1, (int) Math.round(image.getHeight() * scale));
+            BufferedImage out = new BufferedImage(w, h, BufferedImage.TYPE_INT_RGB);
+            Graphics2D g = out.createGraphics();
+            g.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_BICUBIC);
+            g.drawImage(image, 0, 0, w, h, null);
+            g.dispose();
+            ByteArrayOutputStream bytes = new ByteArrayOutputStream();
+            ImageIO.write(out, "jpg", bytes);
+            return bytes.toByteArray();
+        } catch (IOException e) {
+            throw notAPhoto();
+        }
+    }
+
     private static ApiException notAPhoto() {
         return new ApiException(HttpStatus.BAD_REQUEST, "invalid_image", "This file isn't a photo we can read");
     }

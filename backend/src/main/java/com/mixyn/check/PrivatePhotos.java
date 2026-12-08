@@ -28,10 +28,11 @@ public class PrivatePhotos {
         }
     }
 
-    String save(byte[] png) {
-        String fileName = UUID.randomUUID() + ".png";
+    /** @param extension "jpg" for a photo, "png" for a cut-out */
+    String save(byte[] picture, String extension) {
+        String fileName = UUID.randomUUID() + "." + extension;
         try {
-            Files.write(dir.resolve(fileName), png);
+            Files.write(dir.resolve(fileName), picture);
         } catch (IOException e) {
             throw new UncheckedIOException("Can't save photo " + fileName, e);
         }

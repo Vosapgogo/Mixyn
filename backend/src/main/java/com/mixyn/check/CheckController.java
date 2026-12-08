@@ -93,12 +93,19 @@ public class CheckController {
         return checks.rate(userId, checkId, body.stars());
     }
 
-    @GetMapping("/api/checks/{checkId}/image")
-    public ResponseEntity<byte[]> image(@RequestAttribute(AuthInterceptor.USER_ID) Long userId,
+    @GetMapping("/api/checks/{checkId}/photo")
+    public ResponseEntity<byte[]> photo(@RequestAttribute(AuthInterceptor.USER_ID) Long userId,
             @PathVariable Long checkId) {
-        return ResponseEntity.ok()
-                .contentType(MediaType.IMAGE_PNG)
-                .cacheControl(CacheControl.noStore())
-                .body(checks.photo(userId, checkId));
+        return picture(MediaType.IMAGE_JPEG, checks.photo(userId, checkId));
+    }
+
+    @GetMapping("/api/checks/{checkId}/cutout")
+    public ResponseEntity<byte[]> cutout(@RequestAttribute(AuthInterceptor.USER_ID) Long userId,
+            @PathVariable Long checkId) {
+        return picture(MediaType.IMAGE_PNG, checks.cutout(userId, checkId));
+    }
+
+    private static ResponseEntity<byte[]> picture(MediaType type, byte[] bytes) {
+        return ResponseEntity.ok().contentType(type).cacheControl(CacheControl.noStore()).body(bytes);
     }
 }
