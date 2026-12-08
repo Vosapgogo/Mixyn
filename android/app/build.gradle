@@ -22,6 +22,9 @@ android {
 
     buildTypes {
         release {
+            // Signed with this computer's debug key: enough for handing the APK to friends. Updates install over
+            // the old app only when built on the same computer; the wardrobe itself lives on the server.
+            signingConfig = signingConfigs.debug
             // The server friends reach from anywhere: ./gradlew assembleRelease -PserverUrl=https://…/
             def serverUrl = project.findProperty('serverUrl') ?: 'https://server-not-set.invalid/'
             buildConfigField 'String', 'API_BASE_URL', "\"${serverUrl}\""
