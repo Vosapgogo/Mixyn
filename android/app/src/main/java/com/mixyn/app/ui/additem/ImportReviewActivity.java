@@ -92,6 +92,9 @@ public class ImportReviewActivity extends BaseActivity {
         List<ImportDto.Draft> drafts = result.drafts == null ? new ArrayList<>() : result.drafts;
         found = !drafts.isEmpty();
         adapter.show(drafts);
+        boolean partial = false;
+        for (ImportDto.Draft draft : drafts) partial |= draft.partial;
+        findViewById(R.id.import_partial_hint).setVisibility(partial ? View.VISIBLE : View.GONE);
 
         List<String> problems = new ArrayList<>(result.problems == null ? new ArrayList<>() : result.problems);
         for (int i = 0; i < getIntent().getIntExtra(EXTRA_UNREADABLE, 0); i++) {

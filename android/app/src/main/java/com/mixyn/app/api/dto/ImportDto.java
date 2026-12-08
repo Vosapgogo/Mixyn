@@ -19,5 +19,7 @@ public class ImportDto {
         public String imageUrl;
         /** "Blazer", or null when the AI couldn't tell. */
         public String typeLabel;
+        /** Partly hidden in its photo, so its picture may be incomplete. */
+        public boolean partial;
     }
 }

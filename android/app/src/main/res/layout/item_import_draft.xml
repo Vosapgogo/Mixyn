@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- One found piece on the review screen: the cutout and its tick. -->
+<!-- One found piece on the review screen: the cutout, its tick, and a note if it was partly hidden. -->
 <androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
@@ -29,4 +29,18 @@
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintTop_toTopOf="parent"
         app:tint="@color/check_mark" />
+
+    <TextView
+        android:id="@+id/draft_partial"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/space_xxs"
+        android:gravity="center_horizontal"
+        android:text="@string/import_partial"
+        android:textAppearance="@style/TextAppearance.Mixyn.Label"
+        android:textColor="@color/ink_muted"
+        android:visibility="gone"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/draft_image" />
 </androidx.constraintlayout.widget.ConstraintLayout>

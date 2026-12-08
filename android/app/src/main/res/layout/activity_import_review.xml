@@ -24,6 +24,17 @@
         android:textColor="@color/ink_muted"
         android:visibility="gone" />
 
+    <!-- Shown only when a piece was partly hidden in its photo (under another piece, behind an arm). -->
+    <TextView
+        android:id="@+id/import_partial_hint"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/space_s"
+        android:text="@string/import_partial_hint"
+        android:textAppearance="@style/TextAppearance.Mixyn.Label"
+        android:textColor="@color/ink_muted"
+        android:visibility="gone" />
+
     <androidx.recyclerview.widget.RecyclerView
         android:id="@+id/import_grid"
         android:layout_width="match_parent"

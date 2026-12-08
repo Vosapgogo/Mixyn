@@ -126,6 +126,8 @@
         <item quantity="other">%1$d pieces found</item>
     </plurals>
     <string name="import_found_hint">Tap a piece to leave it out</string>
+    <string name="import_partial">May be incomplete</string>
+    <string name="import_partial_hint">Some pieces are partly hidden in the photo. For a full picture of one, photograph it on its own.</string>
     <string name="import_none_title">No pieces found</string>
     <plurals name="import_skipped">
         <item quantity="one">%1$d photo skipped</item>

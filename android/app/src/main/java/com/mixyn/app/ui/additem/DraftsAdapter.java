@@ -4,6 +4,7 @@ import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.ImageView;
+import android.widget.TextView;
 
 import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.RecyclerView;
@@ -18,7 +19,10 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
-/** The found pieces, each with a tick: chosen ones in full, left-out ones faded. */
+/**
+ * The found pieces, each with a tick: chosen ones in full, left-out ones faded. A piece that was partly
+ * hidden in its photo says it may be incomplete.
+ */
 class DraftsAdapter extends RecyclerView.Adapter<DraftsAdapter.Holder> {
 
     private static final float LEFT_OUT_ALPHA = 0.3f;
@@ -59,6 +63,7 @@ class DraftsAdapter extends RecyclerView.Adapter<DraftsAdapter.Holder> {
         Glide.with(holder.image).load(ApiClient.imageUrl(draft.imageUrl)).into(holder.image);
         holder.image.setContentDescription(draft.typeLabel != null ? draft.typeLabel
                 : holder.image.getContext().getString(R.string.item_photo));
+        holder.partial.setVisibility(draft.partial ? View.VISIBLE : View.GONE);
         bindChoice(holder, !leftOut.contains(draft.id));
         holder.itemView.setOnClickListener(v -> {
             boolean wasLeftOut = leftOut.remove(draft.id);
@@ -83,11 +88,13 @@ class DraftsAdapter extends RecyclerView.Adapter<DraftsAdapter.Holder> {
     static class Holder extends RecyclerView.ViewHolder {
         final ImageView image;
         final ImageView check;
+        final TextView partial;
 
         Holder(View view) {
             super(view);
             image = view.findViewById(R.id.draft_image);
             check = view.findViewById(R.id.draft_check);
+            partial = view.findViewById(R.id.draft_partial);
         }
     }
 }
