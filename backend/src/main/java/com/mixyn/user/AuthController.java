@@ -31,7 +31,7 @@ public class AuthController {
     @PostMapping("/api/auth/register")
     @ResponseStatus(HttpStatus.CREATED)
     public AuthResponse register(@Valid @RequestBody RegisterRequest request, HttpServletRequest http) {
-        return limiter.guard(http.getRemoteAddr(), null, () -> authService.register(request));
+        return limiter.signUp(http.getRemoteAddr(), () -> authService.register(request));
     }
 
     @PostMapping("/api/auth/login")

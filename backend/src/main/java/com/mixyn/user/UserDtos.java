@@ -18,7 +18,6 @@ public final class UserDtos {
             @Size(max = 80) String country,
             @NotNull Double latitude,
             @NotNull Double longitude,
-            @Size(max = 64) String inviteCode,
             Boolean adult) {
         // Trim before validation: phone keyboards often add a trailing space.
         public RegisterRequest {

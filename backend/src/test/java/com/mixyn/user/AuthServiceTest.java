@@ -31,7 +31,7 @@ class AuthServiceTest {
 
     private final UserRepository users = mock(UserRepository.class);
     private final SessionRepository sessions = mock(SessionRepository.class);
-    private final AuthService auth = new AuthService(users, sessions, "");
+    private final AuthService auth = new AuthService(users, sessions);
 
     @Test
     void countsBytesNotCharacters() {
@@ -43,7 +43,7 @@ class AuthServiceTest {
     @Test
     void signUpRefusesAPasswordTooLongToSave() {
         ApiException refused = assertThrows(ApiException.class, () -> auth.register(new RegisterRequest(
-                "Koko", "koko@example.com", LONG_CYRILLIC, "Kyiv", "Ukraine", 50.45, 30.52, null, null)));
+                "Koko", "koko@example.com", LONG_CYRILLIC, "Kyiv", "Ukraine", 50.45, 30.52, true)));
 
         assertEquals(HttpStatus.BAD_REQUEST, refused.getStatus());
         assertEquals("validation_failed", refused.getCode());

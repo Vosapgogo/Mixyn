@@ -21,30 +21,45 @@ import org.springframework.http.HttpStatus;
 import com.mixyn.common.ApiException;
 import com.mixyn.user.UserDtos.RegisterRequest;
 
-/** What keeps strangers out of a server reachable from the internet. */
+/** What protects a server reachable from the internet. */
 class ProtectionTest {
 
     private final UserRepository users = mock(UserRepository.class);
     private final SessionRepository sessions = mock(SessionRepository.class);
-    private final AuthService auth = new AuthService(users, sessions, "OLIVE-42");
+    private final AuthService auth = new AuthService(users, sessions);
     private final AtomicLong now = new AtomicLong(1_000_000);
     private final AttemptLimiter limiter = new AttemptLimiter(now::get);
 
     @Test
-    void signUpNeedsTheInviteCodeAndAnAdult() {
-        assertEquals("invalid_invite", refusal(() -> auth.register(request("wrong", true))));
-        assertEquals("invalid_invite", refusal(() -> auth.register(request(null, true))));
-        assertEquals("validation_failed", refusal(() -> auth.register(request("OLIVE-42", false))));
+    void signUpNeedsAnAdult() {
+        assertEquals("validation_failed", refusal(() -> auth.register(request(false))));
         verify(users, never()).save(any());
+
+        when(users.save(any())).thenAnswer(call -> call.getArgument(0));
+        auth.register(request(true));
+        verify(users).save(any());
     }
 
     @Test
-    void theCodeIsNotCaseSensitive() {
-        when(users.save(any())).thenAnswer(call -> call.getArgument(0));
+    void oneAddressGetsOnlyAFewNewAccountsADay() {
+        for (int i = 0; i < AttemptLimiter.NEW_ACCOUNTS; i++) {
+            assertEquals("made", limiter.signUp("1.2.3.4", () -> "made"));
+        }
+        assertEquals("too_many_attempts", refusal(() -> limiter.signUp("1.2.3.4", () -> "made")));
+        assertEquals("made", limiter.signUp("5.6.7.8", () -> "made"));
 
-        auth.register(request(" olive-42 ", true));
+        now.addAndGet(AttemptLimiter.DAY_MS);
+        assertEquals("made", limiter.signUp("1.2.3.4", () -> "made"));
+    }
 
-        verify(users).save(any());
+    @Test
+    void aRefusedSignUpDoesNotUseUpTheDaysAccounts() {
+        for (int i = 0; i < AttemptLimiter.NEW_ACCOUNTS; i++) {
+            refusal(() -> limiter.signUp("1.2.3.4", () -> {
+                throw new ApiException(HttpStatus.CONFLICT, "email_taken", "no");
+            }));
+        }
+        assertEquals("made", limiter.signUp("1.2.3.4", () -> "made"));
     }
 
     @Test
@@ -99,8 +114,8 @@ class ProtectionTest {
         return assertThrows(ApiException.class, call).getCode();
     }
 
-    private static RegisterRequest request(String code, boolean adult) {
+    private static RegisterRequest request(boolean adult) {
         return new RegisterRequest("Friend", "friend@example.com", "password123", "Kyiv", "Ukraine",
-                50.45, 30.52, code, adult);
+                50.45, 30.52, adult);
     }
 }

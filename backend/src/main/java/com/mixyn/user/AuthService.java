@@ -1,7 +1,6 @@
 package com.mixyn.user;
 
 import java.nio.charset.StandardCharsets;
-import java.security.MessageDigest;
 import java.security.SecureRandom;
 import java.time.Duration;
 import java.time.Instant;
@@ -9,7 +8,6 @@ import java.util.Base64;
 import java.util.Locale;
 import java.util.Optional;
 
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -28,14 +26,9 @@ public class AuthService {
     private final BCryptPasswordEncoder passwordEncoder = new BCryptPasswordEncoder();
     private final SecureRandom random = new SecureRandom();
 
-    /** Sign-up needs this code; empty means anyone may sign up (a server only this computer can reach). */
-    private final String inviteCode;
-
-    public AuthService(UserRepository users, SessionRepository sessions,
-            @Value("${mixyn.invite-code}") String inviteCode) {
+    public AuthService(UserRepository users, SessionRepository sessions) {
         this.users = users;
         this.sessions = sessions;
-        this.inviteCode = inviteCode.trim();
     }
 
     /** A session not used for this long stops working. */
@@ -58,7 +51,9 @@ public class AuthService {
 
     @Transactional
     public AuthResponse register(RegisterRequest request) {
-        checkInvite(request);
+        if (!Boolean.TRUE.equals(request.adult())) { // the free AI's terms
+            throw new ApiException(HttpStatus.BAD_REQUEST, "validation_failed", "Mixyn is for people 18 or older");
+        }
         if (tooLong(request.password())) {
             throw passwordTooLong();
         }
@@ -70,24 +65,6 @@ public class AuthService {
         User user = users.save(new User(request.name(), email, passwordEncoder.encode(request.password()),
                 request.city(), request.country(), request.latitude(), request.longitude()));
         return new AuthResponse(UserResponse.from(user), createSession(user));
-    }
-
-    /**
-     * A server open to the internet takes only people who were given the code, and only adults (the free
-     * AI's terms). Checked first, so nobody without the code learns which emails have accounts.
-     */
-    private void checkInvite(RegisterRequest request) {
-        if (inviteCode.isEmpty()) {
-            return;
-        }
-        String given = request.inviteCode() == null ? "" : request.inviteCode().trim();
-        if (!MessageDigest.isEqual(given.toUpperCase(Locale.ROOT).getBytes(StandardCharsets.UTF_8),
-                inviteCode.toUpperCase(Locale.ROOT).getBytes(StandardCharsets.UTF_8))) {
-            throw new ApiException(HttpStatus.FORBIDDEN, "invalid_invite", "This invite code isn't right");
-        }
-        if (!Boolean.TRUE.equals(request.adult())) {
-            throw new ApiException(HttpStatus.BAD_REQUEST, "validation_failed", "Mixyn is for people 18 or older");
-        }
     }
 
     @Transactional

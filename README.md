@@ -95,8 +95,7 @@ tier.
 There are two ways to run it. Both use the same database and the same pictures folder
 (`backend/data/images`), so you can switch between them. All ports listen on this computer only.
 
-`MIXYN_INVITE_CODE` in `.env` is the code people type when they sign up. Set it before the server is
-reachable by anyone else; while it is empty, anyone who can reach the server can sign up.
+Anyone who can reach the server can create an account (adults only; one network address gets 5 new accounts a day).
 
 ### Option A: everything in Docker
 
