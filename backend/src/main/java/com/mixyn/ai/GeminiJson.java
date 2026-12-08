@@ -76,8 +76,11 @@ public class GeminiJson {
     });
     private final JsonMapper json = JsonMapper.builder().build();
 
+    private final AiBudget budget;
+
     public GeminiJson(@Value("${mixyn.gemini.api-key}") String apiKey,
-            @Value("${mixyn.gemini.model}") String model) {
+            @Value("${mixyn.gemini.model}") String model, AiBudget budget) {
+        this.budget = budget;
         // Free-tier answers usually take 2-6 s; a model that needs more than 12 s is treated as down.
         this.client = apiKey.isBlank() ? null : Client.builder()
                 .apiKey(apiKey)
@@ -128,6 +131,10 @@ public class GeminiJson {
     private Optional<JsonNode> generate(String prompt, byte[] jpeg, Schema responseSchema, boolean think,
             boolean hedge, int modelTimeoutMs, long budgetMs) {
         if (client == null) {
+            return Optional.empty();
+        }
+        if (!budget.spend()) {
+            log.info("A user has used up today's AI requests");
             return Optional.empty();
         }
         List<Part> parts = new ArrayList<>();

@@ -1,9 +1,13 @@
+# Everything listens on this computer only (127.0.0.1): nothing is open to the local network. The emulator
+# still reaches it (10.0.2.2 is this loopback), and friends come in through Tailscale Funnel, which
+# forwards to the backend alone.
 services:
   db:
     image: postgres:16
+    restart: unless-stopped
     env_file: .env
     ports:
-      - "5432:5432"
+      - "127.0.0.1:5432:5432"
     volumes:
       - pgdata:/var/lib/postgresql/data
     healthcheck:
@@ -15,20 +19,23 @@ services:
   # Background removal. Host port 7010 because macOS already uses 7000 (AirPlay Receiver).
   rembg:
     build: ./rembg
+    restart: unless-stopped
     ports:
-      - "7010:7000"
+      - "127.0.0.1:7010:7000"
 
   backend:
     build: ./backend
+    restart: unless-stopped
     env_file: .env
     environment:
       DB_HOST: db
       REMBG_URL: http://rembg:7000
       IMAGE_DIR: /data/images
     ports:
-      - "8080:8080"
+      - "127.0.0.1:8080:8080"
     volumes:
-      - images:/data/images
+      # The same folder a local run uses, so both show the same pictures.
+      - ./backend/data/images:/data/images
     depends_on:
       db:
         condition: service_healthy
@@ -37,4 +44,3 @@ services:
 
 volumes:
   pgdata:
-  images:

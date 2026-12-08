@@ -22,6 +22,10 @@ public class Session {
     @Column(name = "created_at", nullable = false)
     private Instant createdAt = Instant.now();
 
+    /** When the app last used the token, to the day. */
+    @Column(name = "last_used_at", nullable = false)
+    private Instant lastUsedAt = Instant.now();
+
     protected Session() {
     }
 
@@ -36,5 +40,13 @@ public class Session {
 
     public Long getUserId() {
         return userId;
+    }
+
+    public Instant getLastUsedAt() {
+        return lastUsedAt;
+    }
+
+    public void used(Instant when) {
+        this.lastUsedAt = when;
     }
 }

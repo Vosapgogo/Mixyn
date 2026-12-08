@@ -14,6 +14,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.mixyn.ai.AiBudget;
 import com.mixyn.ai.CutoutService;
 import com.mixyn.ai.CutoutService.ClothMasks;
 import com.mixyn.ai.PieceFinder;
@@ -44,15 +45,17 @@ public class ItemService {
     private final TaggingService tagging;
     private final OutfitService outfits;
     private final PieceFinder pieceFinder;
+    private final AiBudget aiBudget;
 
     public ItemService(ItemRepository items, CutoutService cutouts, ImageStorage storage, TaggingService tagging,
-            OutfitService outfits, PieceFinder pieceFinder) {
+            OutfitService outfits, PieceFinder pieceFinder, AiBudget aiBudget) {
         this.items = items;
         this.cutouts = cutouts;
         this.storage = storage;
         this.tagging = tagging;
         this.outfits = outfits;
         this.pieceFinder = pieceFinder;
+        this.aiBudget = aiBudget;
     }
 
     /**
@@ -99,6 +102,15 @@ public class ItemService {
      * nobody would notice that one "piece" is really a whole outfit among twenty photos.
      */
     List<Prepared> prepareAll(Long userId, byte[] photo, boolean hedge) {
+        aiBudget.forUser(userId); // the import queue's thread serves no request, so it says whose photo this is
+        try {
+            return findPieces(userId, photo, hedge);
+        } finally {
+            aiBudget.forUser(null);
+        }
+    }
+
+    private List<Prepared> findPieces(Long userId, byte[] photo, boolean hedge) {
         if (!looksLikeImage(photo)) {
             throw new ApiException(HttpStatus.BAD_REQUEST, "invalid_image", "This file isn't a photo we can read");
         }

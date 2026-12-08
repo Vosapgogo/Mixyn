@@ -8,6 +8,7 @@ import org.springframework.stereotype.Component;
 import org.springframework.web.servlet.HandlerInterceptor;
 import org.springframework.web.servlet.HandlerMapping;
 
+import com.mixyn.ai.AiBudget;
 import com.mixyn.common.ApiException;
 
 import jakarta.servlet.http.HttpServletRequest;
@@ -25,8 +26,11 @@ public class AuthInterceptor implements HandlerInterceptor {
 
     private final AuthService authService;
 
-    public AuthInterceptor(AuthService authService) {
+    private final AiBudget aiBudget;
+
+    public AuthInterceptor(AuthService authService, AiBudget aiBudget) {
         this.authService = authService;
+        this.aiBudget = aiBudget;
     }
 
     @Override
@@ -47,6 +51,14 @@ public class AuthInterceptor implements HandlerInterceptor {
 
         request.setAttribute(USER_ID, userId);
         request.setAttribute(TOKEN, token);
+        aiBudget.forUser(userId);
         return true;
+    }
+
+    /** The thread goes back to the pool: its next request is someone else's. */
+    @Override
+    public void afterCompletion(HttpServletRequest request, HttpServletResponse response, Object handler,
+            Exception e) {
+        aiBudget.forUser(null);
     }
 }

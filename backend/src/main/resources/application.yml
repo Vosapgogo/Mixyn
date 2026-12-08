@@ -25,9 +25,15 @@ mixyn:
   # Where cleaned item photos are stored (a Docker volume in Compose, a local folder with bootRun).
   image-dir: ${IMAGE_DIR:./data/images}
   rembg-url: ${REMBG_URL:http://localhost:7010}
+  # Needed once the server is reachable from the internet: sign-up then asks for this code.
+  invite-code: ${MIXYN_INVITE_CODE:}
+  # AI requests one user may make in a day (the free quota is shared); 0 for no limit.
+  ai-daily-limit: ${MIXYN_AI_DAILY_LIMIT:40}
   gemini:
     api-key: ${GEMINI_API_KEY:}
     model: ${GEMINI_MODEL:}
 
 server:
   port: 8080
+  # Behind Tailscale Funnel the caller's address is in X-Forwarded-For; trusted only from this machine's networks.
+  forward-headers-strategy: native

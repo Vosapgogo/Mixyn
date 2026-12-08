@@ -13,6 +13,7 @@ import com.mixyn.user.UserDtos.LoginRequest;
 import com.mixyn.user.UserDtos.RegisterRequest;
 import com.mixyn.user.UserDtos.UserResponse;
 
+import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 
 @RestController
@@ -20,19 +21,23 @@ public class AuthController {
 
     private final AuthService authService;
 
-    public AuthController(AuthService authService) {
+    private final AttemptLimiter limiter;
+
+    public AuthController(AuthService authService, AttemptLimiter limiter) {
         this.authService = authService;
+        this.limiter = limiter;
     }
 
     @PostMapping("/api/auth/register")
     @ResponseStatus(HttpStatus.CREATED)
-    public AuthResponse register(@Valid @RequestBody RegisterRequest request) {
-        return authService.register(request);
+    public AuthResponse register(@Valid @RequestBody RegisterRequest request, HttpServletRequest http) {
+        return limiter.guard(http.getRemoteAddr(), null, () -> authService.register(request));
     }
 
     @PostMapping("/api/auth/login")
-    public AuthResponse login(@Valid @RequestBody LoginRequest request) {
-        return authService.login(request.email(), request.password());
+    public AuthResponse login(@Valid @RequestBody LoginRequest request, HttpServletRequest http) {
+        return limiter.guard(http.getRemoteAddr(), request.email(),
+                () -> authService.login(request.email(), request.password()));
     }
 
     @PostMapping("/api/auth/logout")
