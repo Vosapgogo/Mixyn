@@ -368,6 +368,7 @@ public class CutoutService {
         int by1 = clamp(h * box.bottom() / Box.SCALE + h * KEEP_MARGIN_PERCENT / 100, h) - cy0;
 
         int[] alpha = null;
+        boolean byClothes = false;
         if (clothes != null) {
             alpha = new int[cw * ch];
             for (int y = 0; y < ch; y++) {
@@ -377,6 +378,8 @@ public class CutoutService {
             long boxArea = (long) (bx1 - bx0) * (by1 - by0);
             if (visible(alpha) * 100 < boxArea * MIN_MASK_PERCENT) {
                 alpha = null; // the clothing model didn't see this piece: fall back to background removal
+            } else {
+                byClothes = true;
             }
         }
         BufferedImage part = photo.getSubimage(cx0, cy0, cw, ch);
@@ -404,10 +407,14 @@ public class CutoutService {
                 if (visible(without) * 100 >= boxArea * MIN_MASK_PERCENT) {
                     alpha = without; // otherwise the clothing model took the piece itself for clothes
                 }
+                snipStems(alpha, cw, ch, Math.max(2, (bx1 - bx0) / 80));
             }
             keepPiece(alpha, cw, ch, bx0, by0, bx1, by1);
         }
         int[] pixels = part.getRGB(0, 0, cw, ch, null, 0, cw);
+        if (byClothes) {
+            tidyNeckline(alpha, pixels, cw, ch, bx0, by0, bx1, by1);
+        }
         for (int i = 0; i < pixels.length; i++) {
             pixels[i] = (alpha[i] << 24) | (pixels[i] & 0xFFFFFF);
         }
@@ -419,6 +426,111 @@ public class CutoutService {
             return bytes.toByteArray();
         } catch (IOException e) {
             throw failed();
+        }
+    }
+
+    /** The top of a worn piece, where the head covers it: this share of the box's height is tidied. */
+    static final int NECK_BAND_PERCENT = 35;
+    /** A gap at the top counts as the neck if it is at most this share of the box's width wide… */
+    static final int NECK_BRIDGE_PERCENT = 60;
+    /** …and the edge of skin and hair is looked for this close to it (share of the box's width). */
+    static final int NECK_SMOOTH_PERCENT = 3;
+    /** Skin and hair at the edge of the gap: pixels this far (RGB distance) from the piece's own color. */
+    static final int FOREIGN_COLOR = 50;
+
+    /**
+     * A person's head and hair hide the collar of what they wear, and the clothing model leaves a gap
+     * there with a ragged edge of skin and hair. Along that gap (not the ones between an arm and the
+     * body) pixels of another color than the piece are dropped, so the piece
+     * has a clean neckline. Changes alpha in place.
+     */
+    static void tidyNeckline(int[] alpha, int[] pixels, int w, int h, int x0, int y0, int x1, int y1) {
+        int band = y0 + (y1 - y0) * NECK_BAND_PERCENT / 100;
+        int[] solid = new int[alpha.length];
+        for (int i = 0; i < alpha.length; i++) {
+            solid[i] = alpha[i] > BARELY ? 255 : 0;
+        }
+        int bridge = Math.max(2, (x1 - x0) * NECK_BRIDGE_PERCENT / 200);
+        int[] closed = spread(spread(solid, w, h, bridge, true), w, h, bridge, false);
+        int[] hole = new int[alpha.length];
+        long holeArea = 0;
+        for (int y = Math.max(0, y0); y < Math.min(h, band); y++) {
+            for (int x = Math.max(0, x0); x < Math.min(w, x1); x++) {
+                int i = y * w + x;
+                if (closed[i] != 0 && solid[i] == 0) {
+                    hole[i] = 255;
+                    holeArea++;
+                }
+            }
+        }
+        if (holeArea * 1000 < (long) (x1 - x0) * (y1 - y0)) {
+            return; // no gap at the top
+        }
+        // The piece's own color: the median of what it has below the neck.
+        int[] red = new int[alpha.length];
+        int[] green = new int[alpha.length];
+        int[] blue = new int[alpha.length];
+        int n = 0;
+        for (int y = band; y < Math.min(h, y1); y++) {
+            for (int x = Math.max(0, x0); x < Math.min(w, x1); x++) {
+                int i = y * w + x;
+                if (solid[i] != 0) {
+                    red[n] = pixels[i] >> 16 & 255;
+                    green[n] = pixels[i] >> 8 & 255;
+                    blue[n++] = pixels[i] & 255;
+                }
+            }
+        }
+        if (n == 0) {
+            return;
+        }
+        int mr = median(red, n);
+        int mg = median(green, n);
+        int mb = median(blue, n);
+        int[] near = spread(hole, w, h, Math.max(3, (x1 - x0) * NECK_SMOOTH_PERCENT / 100), true);
+        for (int i = 0; i < solid.length; i++) {
+            if (near[i] != 0 && solid[i] != 0 && foreign(pixels[i], mr, mg, mb)) {
+                solid[i] = 0;
+            }
+        }
+        // The ragged rim goes too: shrink and grow back by a few pixels, along the gap only.
+        int rim = Math.max(2, (x1 - x0) / 100);
+        int[] opened = spread(spread(solid, w, h, rim, false), w, h, rim, true);
+        for (int i = 0; i < alpha.length; i++) {
+            if (solid[i] == 0 || near[i] != 0 && opened[i] == 0) {
+                alpha[i] = 0;
+            }
+        }
+        dropBlobs(alpha, w, h, PIECE_BLOB_PERCENT, 0);
+    }
+
+    private static boolean foreign(int pixel, int r, int g, int b) {
+        int dr = (pixel >> 16 & 255) - r;
+        int dg = (pixel >> 8 & 255) - g;
+        int db = (pixel & 255) - b;
+        return dr * dr + dg * dg + db * db > FOREIGN_COLOR * FOREIGN_COLOR;
+    }
+
+    private static int median(int[] values, int n) {
+        int[] copy = Arrays.copyOf(values, n);
+        Arrays.sort(copy);
+        return copy[n / 2];
+    }
+
+    /**
+     * Cuts the thin stalks off a piece, in place: the shape is shrunk by reach pixels and grown back, and
+     * what does not come back was a faint streak (the floor seen between two shoes), not the piece.
+     */
+    static void snipStems(int[] alpha, int w, int h, int reach) {
+        int[] solid = new int[alpha.length];
+        for (int i = 0; i < alpha.length; i++) {
+            solid[i] = alpha[i] >= HIGH * 2 ? 255 : 0;
+        }
+        int[] opened = spread(spread(solid, w, h, reach, false), w, h, reach + 1, true);
+        for (int i = 0; i < alpha.length; i++) {
+            if (opened[i] == 0) {
+                alpha[i] = 0;
+            }
         }
     }
 

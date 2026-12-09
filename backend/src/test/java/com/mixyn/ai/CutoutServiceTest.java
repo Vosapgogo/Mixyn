@@ -109,4 +109,63 @@ class CutoutServiceTest {
             }
         }
     }
+
+    @Test
+    void snipsAFaintStalkBetweenTwoShoesButKeepsBothShoes() {
+        // 40 x 20: two solid shoes at the bottom, a thin streak running up between them.
+        int width = 40;
+        int height = 20;
+        int[] alpha = new int[width * height];
+        for (int y = 10; y < height; y++) {
+            for (int x = 2; x < 18; x++) alpha[y * width + x] = 255;
+            for (int x = 22; x < 38; x++) alpha[y * width + x] = 255;
+        }
+        for (int y = 0; y < 10; y++) alpha[y * width + 20] = 255; // the stalk
+        alpha[10 * width + 19] = 255;
+        alpha[10 * width + 20] = 255;
+        alpha[10 * width + 21] = 255;
+
+        CutoutService.snipStems(alpha, width, height, 2);
+
+        assertEquals(0, alpha[3 * width + 20]);
+        assertEquals(255, alpha[15 * width + 10]);
+        assertEquals(255, alpha[15 * width + 30]);
+    }
+
+    @Test
+    void dropsSkinAndHairAlongTheGapAtTheTopOfAWornPiece() {
+        // 30 x 30 piece, grey; a gap at the top middle whose edge on the left is brown hair.
+        int width = 30;
+        int height = 30;
+        int[] alpha = new int[width * height];
+        int[] pixels = new int[width * height];
+        for (int y = 0; y < height; y++) {
+            for (int x = 0; x < width; x++) {
+                boolean gap = y < 6 && x >= 12 && x < 20;
+                alpha[y * width + x] = gap ? 0 : 255;
+                pixels[y * width + x] = 0x808080;
+            }
+        }
+        for (int y = 0; y < 6; y++) pixels[y * width + 11] = 0x8a5a2b; // hair, next to the gap
+
+        CutoutService.tidyNeckline(alpha, pixels, width, height, 0, 0, width, height);
+
+        assertEquals(0, alpha[2 * width + 11]);
+        assertEquals(255, alpha[20 * width + 11]);
+        assertEquals(255, alpha[2 * width + 5]);
+    }
+
+    @Test
+    void leavesAPieceWithoutAGapAlone() {
+        int width = 30;
+        int height = 30;
+        int[] alpha = new int[width * height];
+        java.util.Arrays.fill(alpha, 255);
+        int[] pixels = new int[width * height];
+        java.util.Arrays.fill(pixels, 0x808080);
+
+        CutoutService.tidyNeckline(alpha, pixels, width, height, 0, 0, width, height);
+
+        for (int a : alpha) assertEquals(255, a);
+    }
 }
