@@ -130,7 +130,13 @@
     <string name="check_star">%1$d stars</string>
     <string name="check_stars_given">%1$d stars of 5</string>
     <string name="friends_tab_today">Today</string>
+    <string name="friends_tab_recap">Recap</string>
     <string name="friends_tab_people">My people</string>
+    <string name="recap_title">%1$s recap</string>
+    <string name="recap_people">Most stylish</string>
+    <string name="recap_photos">Favourite outfits</string>
+    <string name="recap_you">You</string>
+    <string name="recap_empty">No stars to count in %1$s. A new recap appears on the 1st of each month.</string>
     <string name="friends_today_empty">Nothing yet today. Photos friends send you show up here for a day.</string>
     <string name="calendar_day_check">Your OutfitCHECK from %1$s</string>
     <string name="menu_outfit_check">OutfitCHECK</string>

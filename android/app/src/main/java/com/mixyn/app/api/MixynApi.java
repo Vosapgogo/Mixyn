@@ -9,6 +9,7 @@ import com.mixyn.app.api.dto.ColorDto;
 import com.mixyn.app.api.dto.ForecastDto;
 import com.mixyn.app.api.dto.CheckDto;
 import com.mixyn.app.api.dto.FriendsDto;
+import com.mixyn.app.api.dto.RecapDto;
 import com.mixyn.app.api.dto.ReceivedCheckDto;
 import com.mixyn.app.api.dto.GroupDto;
 import com.mixyn.app.api.dto.GenerateResult;
@@ -237,6 +238,10 @@ public interface MixynApi {
     /** {friendIds} */
     @POST("api/me/checks/{id}/send")
     Call<CheckDto> sendCheck(@Path("id") long id, @Body Map<String, Object> friends);
+
+    /** The last finished month of the user and their friends. */
+    @GET("api/me/recap")
+    Call<RecapDto> recap();
 
     @GET("api/me/checks/received")
     Call<List<ReceivedCheckDto>> receivedChecks();

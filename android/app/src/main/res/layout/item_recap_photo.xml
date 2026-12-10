@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A favourite outfit of the month: the photo, whose it is and its stars. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="0dp"
+    android:layout_height="wrap_content"
+    android:layout_weight="1"
+    android:background="@drawable/bg_podium"
+    android:gravity="center_horizontal"
+    android:orientation="vertical"
+    android:padding="@dimen/space_xs">
+
+    <ImageView
+        android:id="@+id/recap_photo"
+        android:layout_width="match_parent"
+        android:layout_height="@dimen/recap_photo_height"
+        android:contentDescription="@string/check_photo" />
+
+    <TextView
+        android:id="@+id/recap_name"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/space_xxs"
+        android:ellipsize="end"
+        android:maxLines="1"
+        android:textAppearance="@style/TextAppearance.Mixyn.Caption"
+        android:textColor="@color/ink" />
+
+    <TextView
+        android:id="@+id/recap_stars"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:textAppearance="@style/TextAppearance.Mixyn.Caption" />
+</LinearLayout>

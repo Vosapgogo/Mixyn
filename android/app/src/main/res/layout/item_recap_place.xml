@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- One step of the Recap podium: who, and their place and stars on a block whose height shows the place. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="0dp"
+    android:layout_height="wrap_content"
+    android:layout_weight="1"
+    android:gravity="center_horizontal"
+    android:orientation="vertical">
+
+    <com.mixyn.app.ui.components.MixynAvatar
+        android:id="@+id/place_avatar"
+        android:layout_width="@dimen/avatar_small_size"
+        android:layout_height="@dimen/avatar_small_size"
+        android:importantForAccessibility="no"
+        android:padding="@dimen/space_xs" />
+
+    <TextView
+        android:id="@+id/place_name"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/space_xxs"
+        android:ellipsize="end"
+        android:maxLines="1"
+        android:textAppearance="@style/TextAppearance.Mixyn.Caption"
+        android:textColor="@color/ink" />
+
+    <LinearLayout
+        android:id="@+id/place_step"
+        android:layout_width="match_parent"
+        android:layout_height="@dimen/podium_third_height"
+        android:layout_marginTop="@dimen/space_xxs"
+        android:gravity="center"
+        android:orientation="vertical">
+
+        <TextView
+            android:id="@+id/place_number"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:includeFontPadding="false"
+            android:textAppearance="@style/TextAppearance.Mixyn.Heading" />
+
+        <TextView
+            android:id="@+id/place_stars"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:textAppearance="@style/TextAppearance.Mixyn.Caption" />
+    </LinearLayout>
+</LinearLayout>

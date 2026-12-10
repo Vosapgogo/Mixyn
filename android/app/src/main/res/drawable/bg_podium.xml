@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The other steps of the Recap podium. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android">
+    <solid android:color="@color/soft" />
+    <corners android:radius="@dimen/radius_field" />
+</shape>
