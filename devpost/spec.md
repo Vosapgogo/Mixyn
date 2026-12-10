@@ -435,6 +435,12 @@ The Docker services listen on `127.0.0.1` only. Friends reach the backend throug
 - `POST/GET /api/me/checks`, `GET /api/me/checks/received`, `GET/PATCH/DELETE /api/me/checks/{id}`, `POST …/{id}/send`, `PUT /api/checks/{id}/rating`, `GET /api/checks/{id}/photo` (author and recipients who are still friends), `GET /api/checks/{id}/cutout` (author only).
 - At most 20 a day; a friend rates once and may change once; only the author sees who gave what; a past month is frozen (Kyiv time). The server still accepts a caption; the app no longer asks for one.
 
+## Monthly recap (built 2026-12-10)
+
+- `GET /api/me/recap[?month=YYYY-MM]` → `{month, people: [{person, me, stars}], photos: [{checkId, person, me, stars}]}`, three of each at most. Without `month`: the last finished month by Kyiv time; an unfinished one is refused. Computed on request, no new table (`RecapService`).
+- A photo scores the sum of its stars; a day the average of that day's sent photos (one kept only for the calendar does not count); a month the sum of its days. Photos listed are the user's own or sent to them, with at least one star.
+- The app shows the photos as they were sent, background and all.
+
 ## After the PoC: Friends
 
 The next step (learner decision; see `scope.md > Next Step` and `prd.md > Possible Later Enhancements`), not built in the PoC. Private and friends-only:

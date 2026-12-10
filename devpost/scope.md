@@ -58,7 +58,7 @@ As built (the build grew in agreed steps; each change is recorded in `checklist.
 - Search and filters for clothes and outfits
 
 ## Next Step: Friends
-After the hackathon (2026-12-07) the work goes on in this order: a calmer white-and-olive redesign (done), adding many pieces at once and from a video, a server friends can reach, friends and groups, OutfitCHECK with star ratings, and a monthly recap. By 2026-12-08 everything up to the ratings is built; the recap is next.
+After the hackathon (2026-12-07) the work goes on in this order: a calmer white-and-olive redesign (done), adding many pieces at once and from a video, a server friends can reach, friends and groups, OutfitCHECK with star ratings, and a monthly recap. By 2026-12-08 everything up to the ratings is built; the monthly recap followed on 2026-12-10.
 
 The first thing after the PoC (learner decision; left out of the PoC only for time, see `prd.md > Possible Later Enhancements`):
 - **Add friends** — a private circle, never a public feed.
