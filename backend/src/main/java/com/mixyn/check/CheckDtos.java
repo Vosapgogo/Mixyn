@@ -43,4 +43,15 @@ public final class CheckDtos {
 
     public record StarsRequest(@Min(1) @Max(5) int stars) {
     }
+
+    /** A finished month: the best of the user and their friends, best first; either list may be empty. */
+    public record Recap(String month, List<RecapPerson> people, List<RecapPhoto> photos) {
+    }
+
+    public record RecapPerson(Person person, boolean me, int stars) {
+    }
+
+    /** One of the month's most starred photos, among the user's own and those sent to them. */
+    public record RecapPhoto(Long checkId, Person person, boolean me, int stars) {
+    }
 }

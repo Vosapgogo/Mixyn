@@ -2,6 +2,7 @@ package com.mixyn.check;
 
 import java.io.IOException;
 import java.time.LocalDate;
+import java.time.YearMonth;
 import java.util.List;
 
 import org.springframework.format.annotation.DateTimeFormat;
@@ -25,6 +26,7 @@ import org.springframework.web.multipart.MultipartFile;
 
 import com.mixyn.check.CheckDtos.Change;
 import com.mixyn.check.CheckDtos.OwnCheck;
+import com.mixyn.check.CheckDtos.Recap;
 import com.mixyn.check.CheckDtos.Received;
 import com.mixyn.check.CheckDtos.SendRequest;
 import com.mixyn.check.CheckDtos.StarsRequest;
@@ -38,8 +40,18 @@ public class CheckController {
 
     private final CheckService checks;
 
-    public CheckController(CheckService checks) {
+    private final RecapService recaps;
+
+    public CheckController(CheckService checks, RecapService recaps) {
         this.checks = checks;
+        this.recaps = recaps;
+    }
+
+    /** The last finished month, or the one asked for (YYYY-MM). */
+    @GetMapping("/api/me/recap")
+    public Recap recap(@RequestAttribute(AuthInterceptor.USER_ID) Long userId,
+            @RequestParam(required = false) @DateTimeFormat(pattern = "yyyy-MM") YearMonth month) {
+        return recaps.recap(userId, month);
     }
 
     @PostMapping("/api/me/checks")
