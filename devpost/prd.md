@@ -15,7 +15,7 @@ Source: `scope.md > The Core Loop`, `scope.md > What "Working" Looks Like`.
 2. **First visit:** the Welcome screen shows three snapshots, "Wear what you already love", a short description, and **Create account** / **I already have an account**.
 3. **Create Account:** enter Name, Email, Password, City, and tick that you are 18 or older (added 2026-12-08) → the account is created in the database → a welcome/success message → land on the main screen.
 4. **Empty wardrobe:** the Clothes tab shows the empty-wardrobe illustration, "Your closet is empty," and **+ Add clothes**.
-5. **Add clothes:** tap the central **+** → **Add clothes** → pick a photo from the gallery → processing screen shows "Background removed · 1/1 completed" → **View item**.
+5. **Add clothes:** tap the central **+** → **Add clothes** → **Camera** or **Gallery** → take or pick a photo → processing screen shows "Background removed · 1/1 completed" → **View item**.
 6. **Item card:** the item on a clean light background. The AI has filled in its **type** (which sets the category) and up to three **colors**; the user can correct them and optionally add a name, tags, and seasons.
 7. Repeat until the wardrobe has tops, bottoms, shoes (and optionally outerwear, bags and accessories).
 8. **Create outfit:** tap **+** → **Create outfit**. A random outfit from the wardrobe is already on the canvas.
@@ -41,7 +41,7 @@ Success = step 11: an outfit the user likes, built from their own clothes, saved
 - **Weather page** — the city's weather now, advice for today, the next hours and the next 7 days.
 - **Stylist** — a chat with the AI stylist, with suggested questions to start.
 - **+ menu** — Add clothes and Create outfit.
-- **Add clothes flow** — gallery picker → processing screen → **View item**.
+- **Add clothes flow** — a sheet with **Camera** and **Gallery** → processing screen → **View item**.
 - **Item card** — large item image; name ("Add a name…" + pencil) and **Edit** for the photo; Type with its category (e.g. "Blazer · Outerwear >"); Tags (Casual, Night out, Streetwear, Date night, Work, Favorites, Sports, Cozy); Colors (dots + names, e.g. "Khaki, Brown"); Seasons; Open / Closed front for tops and outerwear; **Remove from wardrobe**.
 - **Create outfit (canvas)** — pieces stacked vertically like a silhouette: Top, Bottom, Shoes, with layers around them (a piece under the top, outerwear over its left half, a bag, accessories in their places). The header has back, a filter, the weather chip and **Next**; the bottom panel has the tiles **Under layer**, **Outerwear**, **Bag**, **Accessories** and the round **Ask AI** button. **Next** leads to the outfit card.
 - **Outfit card** — "Your fit for today" with the date and weather; the look on a white card with the "mixyn" mark; then, like the item card, the clothes in the outfit (names), its colors, its category and its seasons; **Save** and **Wear it today**. A saved outfit opens as the same card, with **Delete outfit**.
@@ -83,7 +83,7 @@ Source: `scope.md > The POC Boundary` ("Upload clothes with AI background remova
 - [ ] Empty Clothes tab shows the wardrobe illustration, "Your closet is empty," "Add your first piece. Snap a photo and we'll clean up the background for you," and **+ Add clothes**.
 - [ ] Central **+** opens a menu containing **Add clothes** and **Create outfit**.
 - [ ] **Stylist** in the bottom nav opens the Stylist chat; **Friends** shows your friends.
-- [ ] Add clothes lets the user pick a photo from the gallery (camera not required for the PoC).
+- [ ] Add clothes asks **Camera** or **Gallery** (camera added 2026-12-10). The camera is the phone's own; after each shot the app shows how many photos there are, with **Done** and **Take another** (up to 20). One shot is added like one gallery photo, several are processed like several gallery photos. Without the camera permission the app offers the gallery.
 - [ ] A processing screen shows progress, then "Background removed · 1/1 completed" and a **View item** button.
 - [ ] The item card shows the photo with its original background fully removed, on a clean light background.
 - [ ] The item appears in the Clothes tab grid afterward and is saved to the user's account in the database.
@@ -199,7 +199,7 @@ Source: learner request while checking saved outfits.
 
 ## Deferred From the POC
 - **Password reset, email verification, Google/Apple sign-in** — nice to have; email + password is enough to prove real accounts.
-- **Camera capture** — gallery upload is enough for the demo.
+- **Adding clothes from a video** — not built yet; camera and gallery photos are enough for now.
 - **Streaks, weather and OutfitCHECK photos in the calendar** — the calendar shows only the outfits worn.
 - **Collections** (Work, Casual, Date night) on saved outfits — saving to the Outfits tab proves the loop. The Home tab for them was removed from the PoC (learner decision); they are planned for later.
 - **Friends, sharing, ratings, the monthly top** — the social layer; the next step after the PoC (see Possible Later Enhancements). OutfitCHECK photos are later too.

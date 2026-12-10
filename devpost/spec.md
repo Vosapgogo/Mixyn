@@ -32,7 +32,7 @@ PRD ref: `prd.md > The Core Journey`.
    **Log In** → `POST /api/auth/login {email, password}` → same result on success; "Email or password is incorrect" otherwise.
    **Log out** → Profile → `POST /api/auth/logout` → token deleted, `SessionStore` cleared → `WelcomeActivity`. *(PRD step 13.)*
 3. **Empty wardrobe** → `ClothesFragment` calls `GET /api/users/{id}/items` → empty list → shows the empty-closet illustration and **+ Add clothes**.
-4. **Add clothes** → central **+** opens `AddMenuSheet` → Add clothes → Android photo picker → `AddItemActivity` shows the processing state and sends `POST /api/users/{id}/items` (multipart photo).
+4. **Add clothes** → central **+** opens `AddMenuSheet` → Add clothes → `AddSourceSheet` (Camera or Gallery) → the phone's camera (`TakePicture`, shots kept in `cache/shots` and shared through a `FileProvider`) or the Android photo picker → `AddItemActivity` shows the processing state and sends `POST /api/users/{id}/items` (multipart photo).
    Backend, in one request:
    a. `CutoutService` has `RembgClient` send the photo to the rembg container → a transparent PNG (repaired with a second model's mask when the first was unsure about much of the piece).
    b. `ImageStorage` crops it to the piece and scales it to at most 1024 px.
