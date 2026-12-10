@@ -187,7 +187,8 @@ public class ItemService {
             try {
                 int[] mask = clothMask(piece, clothes);
                 byte[] png = storage.cropToItem(
-                        cutouts.cutPiece(image, piece.box(), mask, mask == null ? worn : null));
+                        cutouts.cutPiece(image, piece.box(), mask, mask == null ? worn : null,
+                                piece.category() == Category.SHOES));
                 Item item = new Item(userId, storage.save(png), piece.type(), piece.category(), piece.colors());
                 pieces.add(new Prepared(item, piece.covered()));
             } catch (RuntimeException e) {

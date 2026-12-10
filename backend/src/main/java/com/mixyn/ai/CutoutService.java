@@ -348,8 +348,9 @@ public class CutoutService {
      *                cut out of its part of the photo by background removal
      * @param worn    for a piece the clothing model doesn't know (shoes, a bag) on a person: all the
      *                clothes it found, which are not part of this piece; else null
+     * @param footwear whether the piece is shoes, which on feet drag a streak of the hem or floor with them
      */
-    public byte[] cutPiece(BufferedImage photo, Box box, int[] clothes, int[] worn) {
+    public byte[] cutPiece(BufferedImage photo, Box box, int[] clothes, int[] worn, boolean footwear) {
         int w = photo.getWidth();
         int h = photo.getHeight();
         int cx0 = clamp(w * box.left() / Box.SCALE - w * CROP_MARGIN_PERCENT / 100, w);
@@ -407,7 +408,9 @@ public class CutoutService {
                 if (visible(without) * 100 >= boxArea * MIN_MASK_PERCENT) {
                     alpha = without; // otherwise the clothing model took the piece itself for clothes
                 }
-                snipStems(alpha, cw, ch, Math.max(2, (bx1 - bx0) / 80));
+                if (footwear) { // not on bags and accessories: their straps and chains are thin too
+                    snipStems(alpha, cw, ch, Math.max(2, (bx1 - bx0) / 30));
+                }
             }
             keepPiece(alpha, cw, ch, bx0, by0, bx1, by1);
         }
