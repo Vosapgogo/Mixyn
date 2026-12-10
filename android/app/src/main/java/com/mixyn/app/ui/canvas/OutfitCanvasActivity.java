@@ -38,6 +38,7 @@ import com.mixyn.app.api.dto.OutfitDto;
 import com.mixyn.app.api.dto.WeatherDto;
 import com.mixyn.app.session.SessionStore;
 import com.mixyn.app.ui.additem.AddItemActivity;
+import com.mixyn.app.ui.additem.AddSourceSheet;
 import com.mixyn.app.ui.base.BaseActivity;
 import com.mixyn.app.ui.components.Categories;
 import com.mixyn.app.ui.components.FilterSheet;
@@ -269,7 +270,7 @@ public class OutfitCanvasActivity extends BaseActivity {
                 return;
             }
             wantedLayer = null;
-            addPiece.launch(AddItemActivity.forResult(this));
+            AddSourceSheet.showForResult(getSupportFragmentManager());
         }));
 
         under = new Layer(findViewById(R.id.canvas_under), true, null);
@@ -329,6 +330,8 @@ public class OutfitCanvasActivity extends BaseActivity {
                 R.string.canvas_focus_bag, R.string.missing_bag_title, R.string.missing_bag_body,
                 R.string.canvas_no_match_bag));
         findViewById(R.id.canvas_accessory_button).setOnClickListener(v -> chooseAccessoryTypes());
+        getSupportFragmentManager().setFragmentResultListener(AddSourceSheet.REQUEST_KEY, this, (key, result) ->
+                addPiece.launch(AddItemActivity.forResult(this, result.getBoolean(AddSourceSheet.RESULT_CAMERA))));
         getSupportFragmentManager().setFragmentResultListener(KEY_ACCESSORIES, this, (key, result) ->
                 wear(result.getStringArrayList(OptionsSheet.RESULT_VALUES)));
         findViewById(R.id.canvas_focus_done).setOnClickListener(v -> leaveFocus());
@@ -435,7 +438,7 @@ public class OutfitCanvasActivity extends BaseActivity {
             dialog.setMessage(getString(R.string.canvas_incomplete_body, pieceNames(missing, false)))
                     .setPositiveButton(R.string.missing_add, (d, which) -> {
                         wantedLayer = null;
-                        addPiece.launch(AddItemActivity.forResult(this));
+                        AddSourceSheet.showForResult(getSupportFragmentManager());
                     });
         }
         dialog.show();
@@ -1089,7 +1092,7 @@ public class OutfitCanvasActivity extends BaseActivity {
                 .setNegativeButton(R.string.missing_skip, null)
                 .setPositiveButton(R.string.missing_add, (dialog, which) -> {
                     wantedLayer = wanted;
-                    addPiece.launch(AddItemActivity.forResult(this));
+                    AddSourceSheet.showForResult(getSupportFragmentManager());
                 })
                 .show();
     }

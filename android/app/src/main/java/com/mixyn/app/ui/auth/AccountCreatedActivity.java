@@ -9,7 +9,6 @@ import androidx.annotation.Nullable;
 
 import com.mixyn.app.R;
 import com.mixyn.app.session.SessionStore;
-import com.mixyn.app.ui.additem.AddItemActivity;
 import com.mixyn.app.ui.base.BaseActivity;
 import com.mixyn.app.ui.main.MainActivity;
 
@@ -25,23 +24,20 @@ public class AccountCreatedActivity extends BaseActivity {
         ((TextView) findViewById(R.id.created_title)).setText(getString(R.string.account_created_title, name));
 
         // "Let's go" opens the wardrobe with Add clothes on top of it; the other link just looks around.
-        findViewById(R.id.created_go).setOnClickListener(v -> {
-            openWardrobe();
-            AddItemActivity.start(this);
-        });
-        findViewById(R.id.created_later).setOnClickListener(v -> openWardrobe());
+        findViewById(R.id.created_go).setOnClickListener(v -> openWardrobe(MainActivity.addingClothes(this)));
+        findViewById(R.id.created_later).setOnClickListener(v -> openWardrobe(new Intent(this, MainActivity.class)));
 
         // The account already exists, so Back also continues to the wardrobe instead of the form.
         getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
             @Override
             public void handleOnBackPressed() {
-                openWardrobe();
+                openWardrobe(new Intent(AccountCreatedActivity.this, MainActivity.class));
             }
         });
     }
 
-    private void openWardrobe() {
-        startActivity(new Intent(this, MainActivity.class)
+    private void openWardrobe(Intent wardrobe) {
+        startActivity(wardrobe
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK));
     }
 }

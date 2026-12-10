@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:paddingTop="@dimen/space_s"
+    android:paddingBottom="@dimen/space_l">
+
+    <View
+        android:layout_width="@dimen/space_xxl"
+        android:layout_height="@dimen/space_xxs"
+        android:layout_gravity="center_horizontal"
+        android:layout_marginBottom="@dimen/space_m"
+        android:background="@drawable/bg_sheet_handle" />
+
+    <TextView
+        android:id="@+id/source_camera"
+        style="@style/Widget.Mixyn.ListRow"
+        android:paddingStart="@dimen/space_m"
+        android:paddingTop="@dimen/space_xs"
+        android:paddingEnd="@dimen/space_m"
+        android:paddingBottom="@dimen/space_xs"
+        app:drawableEndCompat="@drawable/ic_chevron_right"
+        app:drawableStartCompat="@drawable/ic_camera" />
+
+    <TextView
+        android:id="@+id/source_gallery"
+        style="@style/Widget.Mixyn.ListRow"
+        android:paddingStart="@dimen/space_m"
+        android:paddingTop="@dimen/space_xs"
+        android:paddingEnd="@dimen/space_m"
+        android:paddingBottom="@dimen/space_xs"
+        app:drawableEndCompat="@drawable/ic_chevron_right"
+        app:drawableStartCompat="@drawable/ic_image" />
+</LinearLayout>

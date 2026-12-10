@@ -17,6 +17,7 @@ import com.mixyn.app.api.dto.FriendsDto;
 import com.mixyn.app.api.dto.ReceivedCheckDto;
 import com.mixyn.app.session.InviteStore;
 import com.mixyn.app.session.SessionStore;
+import com.mixyn.app.ui.additem.AddSourceSheet;
 import com.mixyn.app.ui.base.BaseActivity;
 import com.mixyn.app.ui.components.MixynBottomBar;
 import com.mixyn.app.ui.stylist.StylistChatActivity;
@@ -27,6 +28,7 @@ import java.util.Map;
 /** Hosts the tabs: Home (wardrobe), Calendar and Friends. Stylist opens the stylist chat over them. */
 public class MainActivity extends BaseActivity implements MixynBottomBar.Listener {
 
+    private static final String EXTRA_ADD_CLOTHES = "addClothes";
     private static final String EXTRA_TAB = "tab";
     private static final String EXTRA_OUTFITS = "outfits";
 
@@ -42,6 +44,14 @@ public class MainActivity extends BaseActivity implements MixynBottomBar.Listene
         bottomBar.setListener(this);
         if (savedInstanceState == null) show(new WardrobeFragment(), MixynBottomBar.Tab.HOME);
         openRequestedTab(getIntent());
+        if (savedInstanceState == null && getIntent().getBooleanExtra(EXTRA_ADD_CLOTHES, false)) {
+            AddSourceSheet.show(getSupportFragmentManager());
+        }
+    }
+
+    /** The wardrobe with the Add clothes choice already open (a new account's first visit). */
+    public static Intent addingClothes(Context context) {
+        return new Intent(context, MainActivity.class).putExtra(EXTRA_ADD_CLOTHES, true);
     }
 
     /** Other screens with a bottom bar jump here with the tab they want. */

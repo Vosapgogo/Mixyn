@@ -15,7 +15,7 @@ import com.mixyn.app.api.ApiCallback;
 import com.mixyn.app.api.ApiClient;
 import com.mixyn.app.api.dto.ItemDto;
 import com.mixyn.app.session.SessionStore;
-import com.mixyn.app.ui.additem.AddItemActivity;
+import com.mixyn.app.ui.additem.AddSourceSheet;
 import com.mixyn.app.ui.components.FilterSheet;
 import com.mixyn.app.ui.item.ItemDetailActivity;
 
@@ -56,7 +56,7 @@ public class ClothesFragment extends Fragment implements WardrobeFragment.Tab {
         adapter = new ClothesAdapter(item -> ItemDetailActivity.start(requireContext(), item));
         grid.setLayoutManager(new GridLayoutManager(requireContext(), COLUMNS));
         grid.setAdapter(adapter);
-        view.findViewById(R.id.clothes_add).setOnClickListener(v -> AddItemActivity.start(requireContext()));
+        view.findViewById(R.id.clothes_add).setOnClickListener(v -> AddSourceSheet.show(getParentFragmentManager()));
         view.findViewById(R.id.clothes_clear_filters).setOnClickListener(v -> home().clearFilters());
         // The filter sheet answers here with what was ticked.
         getChildFragmentManager().setFragmentResultListener(KEY_FILTER, getViewLifecycleOwner(), (key, result) -> {

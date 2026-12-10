@@ -10,7 +10,7 @@ import androidx.annotation.Nullable;
 
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment;
 import com.mixyn.app.R;
-import com.mixyn.app.ui.additem.AddItemActivity;
+import com.mixyn.app.ui.additem.AddSourceSheet;
 import com.mixyn.app.ui.canvas.OutfitCanvasActivity;
 import com.mixyn.app.ui.checks.CheckCameraActivity;
 
@@ -27,7 +27,7 @@ public class AddMenuSheet extends BottomSheetDialogFragment {
     @Override
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         view.findViewById(R.id.menu_add_clothes).setOnClickListener(v -> {
-            AddItemActivity.start(requireContext());
+            AddSourceSheet.show(getParentFragmentManager());
             dismiss();
         });
         view.findViewById(R.id.menu_create_outfit).setOnClickListener(v -> {

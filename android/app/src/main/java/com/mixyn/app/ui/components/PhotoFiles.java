@@ -2,15 +2,16 @@ package com.mixyn.app.ui.components;
 
 import android.content.Context;
 import android.graphics.Bitmap;
-import android.graphics.BitmapFactory;
 import android.graphics.ImageDecoder;
 import android.net.Uri;
 import android.os.Build;
 
 import androidx.annotation.Nullable;
 
+import com.bumptech.glide.Glide;
+import com.bumptech.glide.load.engine.DiskCacheStrategy;
+
 import java.io.ByteArrayOutputStream;
-import java.io.InputStream;
 
 /** Gallery photos made ready to upload: any format the phone can open, scaled down, as JPEG. */
 public final class PhotoFiles {
@@ -38,9 +39,10 @@ public final class PhotoFiles {
                             }
                         });
             } else {
-                try (InputStream in = context.getContentResolver().openInputStream(uri)) {
-                    bitmap = BitmapFactory.decodeStream(in);
-                }
+                // Older phones: Glide turns a camera photo upright, which BitmapFactory doesn't.
+                bitmap = Glide.with(context).asBitmap().load(uri)
+                        .diskCacheStrategy(DiskCacheStrategy.NONE).skipMemoryCache(true)
+                        .centerInside().submit(maxSide, maxSide).get();
             }
             if (bitmap == null) return null;
             ByteArrayOutputStream out = new ByteArrayOutputStream();

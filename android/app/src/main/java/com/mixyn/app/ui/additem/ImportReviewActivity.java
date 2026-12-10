@@ -119,7 +119,7 @@ public class ImportReviewActivity extends BaseActivity {
             add.setEnabled(true);
             add.setOnClickListener(v -> {
                 // A new batch throws this empty one out on the backend.
-                AddItemActivity.start(this);
+                AddItemActivity.start(this, false);
                 finish();
             });
         }

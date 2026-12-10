@@ -189,6 +189,21 @@
     <string name="empty_outfits_body">Create an outfit and save it — it will show up here.</string>
 
     <!-- Add clothes -->
+    <string name="add_source_camera">Camera</string>
+    <string name="add_source_camera_hint">take one photo or several</string>
+    <string name="add_source_gallery">Gallery</string>
+    <string name="add_source_gallery_hint">photos, as many as you like</string>
+    <plurals name="add_series_count">
+        <item quantity="one">%d photo</item>
+        <item quantity="other">%d photos</item>
+    </plurals>
+    <string name="add_series_hint">Take the next piece, or finish</string>
+    <string name="add_series_full">That\'s as many as one go can take</string>
+    <string name="add_series_done">Done</string>
+    <string name="add_series_more">Take another</string>
+    <string name="add_item_camera_title">Mixyn needs the camera</string>
+    <string name="add_item_camera_body">Allow the camera to photograph your clothes, or pick them from the gallery.</string>
+    <string name="add_item_use_gallery">Choose from gallery</string>
     <string name="add_item_processing">Removing background…</string>
     <string name="add_item_processing_hint">This takes a few seconds</string>
     <string name="add_item_done">Background removed</string>
