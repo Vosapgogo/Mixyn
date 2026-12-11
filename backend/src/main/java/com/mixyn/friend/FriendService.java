@@ -12,6 +12,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.mixyn.storage.ImageStorage;
 import com.mixyn.common.ApiException;
 import com.mixyn.friend.FriendDtos.AddResult;
 import com.mixyn.friend.FriendDtos.FriendsResponse;
@@ -36,12 +37,15 @@ public class FriendService {
     private final FriendshipRepository friendships;
     private final FriendGroupRepository groups;
     private final UserRepository users;
+    private final ImageStorage storage;
     private final SecureRandom random = new SecureRandom();
 
-    public FriendService(FriendshipRepository friendships, FriendGroupRepository groups, UserRepository users) {
+    public FriendService(FriendshipRepository friendships, FriendGroupRepository groups, UserRepository users,
+            ImageStorage storage) {
         this.friendships = friendships;
         this.groups = groups;
         this.users = users;
+        this.storage = storage;
     }
 
     @Transactional
@@ -132,9 +136,34 @@ public class FriendService {
         return Group.from(group);
     }
 
+    /** The group's picture, cut square like a profile photo; the one before it is removed. */
+    @Transactional
+    public Group setGroupPhoto(Long userId, Long groupId, byte[] photo) {
+        FriendGroup group = ownGroup(userId, groupId);
+        String old = group.getAvatarFile();
+        group.setAvatarFile(storage.save(storage.squareAvatar(photo)));
+        if (old != null) {
+            storage.delete(old);
+        }
+        return Group.from(group);
+    }
+
     @Transactional
     public void deleteGroup(Long userId, Long groupId) {
-        groups.delete(ownGroup(userId, groupId));
+        delete(ownGroup(userId, groupId));
+    }
+
+    /** All of the user's groups with their pictures, when the account is deleted. */
+    @Transactional
+    public void deleteGroups(Long userId) {
+        groups.findByOwnerIdOrderByCreatedAt(userId).forEach(this::delete);
+    }
+
+    private void delete(FriendGroup group) {
+        groups.delete(group);
+        if (group.getAvatarFile() != null) {
+            storage.delete(group.getAvatarFile());
+        }
     }
 
     private FriendGroup ownGroup(Long userId, Long groupId) {

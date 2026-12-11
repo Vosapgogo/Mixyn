@@ -26,9 +26,10 @@ public final class FriendDtos {
     }
 
     /** One of the user's own groups: its name and which friends are in it. */
-    public record Group(Long id, String name, List<Long> memberIds) {
+    public record Group(Long id, String name, List<Long> memberIds, String avatarUrl) {
         static Group from(FriendGroup group) {
-            return new Group(group.getId(), group.getName(), List.copyOf(group.getMemberIds()));
+            return new Group(group.getId(), group.getName(), List.copyOf(group.getMemberIds()),
+                    group.getAvatarFile() == null ? null : "/images/" + group.getAvatarFile());
         }
     }
 

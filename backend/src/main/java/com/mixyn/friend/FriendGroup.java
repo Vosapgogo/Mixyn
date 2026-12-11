@@ -30,6 +30,9 @@ public class FriendGroup {
     @Column(nullable = false, length = 40)
     private String name;
 
+    @Column(name = "avatar_file")
+    private String avatarFile;
+
     @ElementCollection(fetch = FetchType.EAGER)
     @CollectionTable(name = "friend_group_members", joinColumns = @JoinColumn(name = "group_id"))
     @Column(name = "user_id", nullable = false)
@@ -55,6 +58,14 @@ public class FriendGroup {
 
     String getName() {
         return name;
+    }
+
+    String getAvatarFile() {
+        return avatarFile;
+    }
+
+    void setAvatarFile(String avatarFile) {
+        this.avatarFile = avatarFile;
     }
 
     Set<Long> getMemberIds() {

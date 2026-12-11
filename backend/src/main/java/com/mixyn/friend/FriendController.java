@@ -1,5 +1,7 @@
 package com.mixyn.friend;
 
+import java.io.IOException;
+
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -9,8 +11,10 @@ import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestAttribute;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.multipart.MultipartFile;
 
 import com.mixyn.friend.FriendDtos.AddResult;
 import com.mixyn.friend.FriendDtos.CodeRequest;
@@ -71,6 +75,12 @@ public class FriendController {
     public Group changeGroup(@RequestAttribute(AuthInterceptor.USER_ID) Long userId, @PathVariable Long groupId,
             @Valid @RequestBody GroupRequest body) {
         return friends.changeGroup(userId, groupId, body.name(), body.memberIds());
+    }
+
+    @PostMapping("/groups/{groupId}/photo")
+    public Group setGroupPhoto(@RequestAttribute(AuthInterceptor.USER_ID) Long userId, @PathVariable Long groupId,
+            @RequestParam("photo") MultipartFile photo) throws IOException {
+        return friends.setGroupPhoto(userId, groupId, photo.getBytes());
     }
 
     @DeleteMapping("/groups/{groupId}")

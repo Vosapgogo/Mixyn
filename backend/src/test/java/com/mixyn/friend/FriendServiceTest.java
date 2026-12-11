@@ -17,6 +17,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.test.util.ReflectionTestUtils;
 
+import com.mixyn.storage.ImageStorage;
 import com.mixyn.common.ApiException;
 import com.mixyn.user.User;
 import com.mixyn.user.UserRepository;
@@ -27,7 +28,8 @@ class FriendServiceTest {
     private final UserRepository users = mock(UserRepository.class);
     private final FriendshipRepository friendships = mock(FriendshipRepository.class);
     private final FriendGroupRepository groups = mock(FriendGroupRepository.class);
-    private final FriendService friends = new FriendService(friendships, groups, users);
+    private final FriendService friends = new FriendService(friendships, groups, users,
+            mock(ImageStorage.class));
     private final List<Friendship> rows = new ArrayList<>();
 
     @BeforeEach

@@ -8,6 +8,7 @@ import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.mixyn.friend.FriendService;
 import com.mixyn.check.CheckService;
 import com.mixyn.common.ApiException;
 import com.mixyn.item.Item;
@@ -39,11 +40,12 @@ public class ProfileService {
     private final ImageStorage storage;
     private final ImportService imports;
     private final CheckService checks;
+    private final FriendService friendLists;
     private final BCryptPasswordEncoder passwordEncoder = new BCryptPasswordEncoder();
 
     public ProfileService(UserRepository users, SessionRepository sessions, ItemRepository items,
             OutfitRepository outfits, WearRepository wears, ImageStorage storage, ImportService imports,
-            CheckService checks) {
+            CheckService checks, FriendService friendLists) {
         this.users = users;
         this.sessions = sessions;
         this.items = items;
@@ -52,6 +54,7 @@ public class ProfileService {
         this.storage = storage;
         this.imports = imports;
         this.checks = checks;
+        this.friendLists = friendLists;
     }
 
     @Transactional
@@ -110,6 +113,7 @@ public class ProfileService {
         User user = user(userId);
         imports.discardAll(userId);
         checks.deleteAll(userId);
+        friendLists.deleteGroups(userId);
         wears.deleteAll(wears.findByUserIdOrderByWornOn(userId));
         for (Outfit outfit : outfits.findByUserIdOrderByCreatedAtDesc(userId)) {
             outfits.delete(outfit);

@@ -18,6 +18,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 
+import com.mixyn.friend.FriendService;
 import com.mixyn.check.CheckService;
 import com.mixyn.common.ApiException;
 import com.mixyn.item.Item;
@@ -51,7 +52,8 @@ class ProfileServiceTest {
     private final ImportService imports = mock(ImportService.class);
     private final CheckService checks = mock(CheckService.class);
     private final ProfileService profiles =
-            new ProfileService(users, sessions, items, outfits, wears, storage, imports, checks);
+            new ProfileService(users, sessions, items, outfits, wears, storage, imports, checks,
+                    mock(FriendService.class));
     private User user;
 
     @BeforeEach
