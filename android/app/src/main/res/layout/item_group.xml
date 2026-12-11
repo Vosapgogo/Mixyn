@@ -21,11 +21,11 @@
             android:id="@+id/group_letter"
             android:layout_width="@dimen/avatar_small_size"
             android:layout_height="@dimen/avatar_small_size"
-            android:background="@drawable/bg_group_letter"
+            android:background="@drawable/bg_avatar"
             android:fontFamily="@font/instrument_serif"
             android:gravity="center"
             android:importantForAccessibility="no"
-            android:textColor="@color/on_dark"
+            android:textColor="@color/ink"
             android:textSize="@dimen/text_watermark" />
 
         <ImageView

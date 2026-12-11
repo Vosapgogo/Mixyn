@@ -74,6 +74,7 @@
     <string name="friends_empty_title">No friends yet</string>
     <string name="friends_empty_body">Send your people a link, and they will show up here.</string>
     <string name="friends_add_title">Add a friend</string>
+    <string name="friends_add_subtitle">Share your code or enter a friend’s.</string>
     <string name="friends_your_code">Your code</string>
     <string name="friends_copy">Copy</string>
     <string name="friends_copied">Code copied</string>
@@ -141,7 +142,8 @@
     <string name="calendar_day_check">Your OutfitCHECK from %1$s</string>
     <string name="menu_outfit_check">OutfitCHECK</string>
     <string name="group_new">New group</string>
-    <string name="group_edit">Group</string>
+    <string name="group_edit">Edit group</string>
+    <string name="group_subtitle">Only you see your groups.</string>
     <string name="group_name_label">Name</string>
     <string name="group_name_hint">For example, Uni girls</string>
     <string name="group_name_missing">Give the group a name</string>

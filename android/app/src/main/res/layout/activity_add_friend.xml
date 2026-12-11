@@ -17,6 +17,7 @@
         <com.mixyn.app.ui.components.MixynBackHeader
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            app:subtitle="@string/friends_add_subtitle"
             app:title="@string/friends_add_title" />
 
         <LinearLayout

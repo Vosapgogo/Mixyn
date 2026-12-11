@@ -91,7 +91,9 @@ public class GroupActivity extends BaseActivity {
         save = findViewById(R.id.group_save);
         delete = findViewById(R.id.group_delete);
         if (groupId != NEW_GROUP) {
-            ((MixynBackHeader) findViewById(R.id.group_header)).setTexts(getString(R.string.group_edit), null);
+            ((MixynBackHeader) findViewById(R.id.group_header)).setTexts(getString(R.string.group_edit),
+                    getString(R.string.group_subtitle));
+            ((TextView) save).setText(R.string.action_save_changes);
         }
         long[] kept = savedInstanceState == null ? null : savedInstanceState.getLongArray(STATE_MEMBERS);
         if (kept != null) {
@@ -148,6 +150,7 @@ public class GroupActivity extends BaseActivity {
             delete.setVisibility(View.VISIBLE);
             String first = group.name.substring(0, group.name.offsetByCodePoints(0, 1));
             ((TextView) findViewById(R.id.group_letter)).setText(first.toUpperCase(Locale.getDefault()));
+            findViewById(R.id.group_icon).setVisibility(View.GONE); // the letter stands in now
             if (picked == null && group.avatarUrl != null) showPhoto(ApiClient.imageUrl(group.avatarUrl));
         }
         list.removeAllViews();
@@ -196,6 +199,7 @@ public class GroupActivity extends BaseActivity {
     private void showPhoto(Object source) {
         ImageView photo = findViewById(R.id.group_photo);
         photo.setVisibility(View.VISIBLE);
+        findViewById(R.id.group_icon).setVisibility(View.GONE);
         Glide.with(this).load(source).circleCrop().into(photo);
     }
 
