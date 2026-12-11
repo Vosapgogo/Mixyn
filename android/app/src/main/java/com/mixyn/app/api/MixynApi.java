@@ -99,6 +99,10 @@ public interface MixynApi {
     @PUT("api/me/friends/groups/{id}")
     Call<GroupDto> changeGroup(@Path("id") long id, @Body Map<String, Object> group);
 
+    @Multipart
+    @POST("api/me/friends/groups/{id}/photo")
+    Call<GroupDto> uploadGroupPhoto(@Path("id") long id, @Part MultipartBody.Part photo);
+
     @DELETE("api/me/friends/groups/{id}")
     Call<Void> deleteGroup(@Path("id") long id);
 

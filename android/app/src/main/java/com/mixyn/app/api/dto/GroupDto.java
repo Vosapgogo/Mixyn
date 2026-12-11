@@ -7,4 +7,6 @@ public class GroupDto {
     public long id;
     public String name;
     public List<Long> memberIds;
+    /** Null without a picture: the first letter of the name stands in. */
+    public String avatarUrl;
 }

@@ -145,6 +145,7 @@
     <string name="group_name_label">Name</string>
     <string name="group_name_hint">For example, Uni girls</string>
     <string name="group_name_missing">Give the group a name</string>
+    <string name="group_photo">Group photo</string>
     <string name="group_delete">Delete group</string>
     <string name="group_delete_message">Your friends stay your friends. Only the group goes.</string>
     <plurals name="group_people">

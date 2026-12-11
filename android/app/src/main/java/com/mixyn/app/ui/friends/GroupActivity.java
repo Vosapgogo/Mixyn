@@ -2,14 +2,21 @@ package com.mixyn.app.ui.friends;
 
 import android.content.Context;
 import android.content.Intent;
+import android.net.Uri;
 import android.os.Bundle;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.CheckBox;
+import android.widget.TextView;
+import android.widget.ImageView;
 import android.widget.Toast;
+import androidx.activity.result.contract.ActivityResultContracts;
+import androidx.activity.result.PickVisualMediaRequest;
+import androidx.activity.result.ActivityResultLauncher;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import com.bumptech.glide.Glide;
 
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.mixyn.app.R;
@@ -22,17 +29,26 @@ import com.mixyn.app.api.dto.PersonDto;
 import com.mixyn.app.ui.base.BaseActivity;
 import com.mixyn.app.ui.components.MixynBackHeader;
 import com.mixyn.app.ui.components.MixynTextField;
+import com.mixyn.app.ui.components.PhotoFiles;
 
 import java.util.ArrayList;
 import java.util.HashSet;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
+import okhttp3.RequestBody;
+import okhttp3.MultipartBody;
+import okhttp3.MediaType;
+import java.util.concurrent.Executors;
+import java.util.concurrent.ExecutorService;
 
-/** A new group, or one being changed: its name and which friends are in it. */
+/** A new group, or one being changed: its picture, its name and which friends are in it. */
 public class GroupActivity extends BaseActivity {
 
     private static final String EXTRA_ID = "group_id";
     private static final String STATE_MEMBERS = "members";
+    private static final String STATE_PICKED = "picked";
+    private static final int PHOTO_UPLOAD_SIDE = 1024;
     private static final long NEW_GROUP = 0;
 
     private MixynApi api;
@@ -43,6 +59,18 @@ public class GroupActivity extends BaseActivity {
     private long groupId;
     private final Set<Long> members = new HashSet<>();
     private boolean restored;
+    /** The picture chosen on this visit; sent with Save. */
+    @Nullable
+    private Uri picked;
+
+    private final ExecutorService background = Executors.newSingleThreadExecutor();
+
+    private final ActivityResultLauncher<PickVisualMediaRequest> picker =
+            registerForActivityResult(new ActivityResultContracts.PickVisualMedia(), uri -> {
+                if (uri == null) return;
+                picked = uri;
+                showPhoto(uri);
+            });
 
     public static Intent newGroup(Context context) {
         return new Intent(context, GroupActivity.class);
@@ -70,6 +98,14 @@ public class GroupActivity extends BaseActivity {
             restored = true;
             for (long id : kept) members.add(id);
         }
+        findViewById(R.id.group_change_photo).setOnClickListener(v -> picker.launch(new PickVisualMediaRequest.Builder()
+                .setMediaType(ActivityResultContracts.PickVisualMedia.ImageOnly.INSTANCE)
+                .build()));
+        String chosen = savedInstanceState == null ? null : savedInstanceState.getString(STATE_PICKED);
+        if (chosen != null) {
+            picked = Uri.parse(chosen);
+            showPhoto(picked);
+        }
         save.setOnClickListener(v -> save());
         delete.setOnClickListener(v -> confirmDelete());
         load();
@@ -78,6 +114,7 @@ public class GroupActivity extends BaseActivity {
     @Override
     protected void onSaveInstanceState(@NonNull Bundle outState) {
         super.onSaveInstanceState(outState);
+        if (picked != null) outState.putString(STATE_PICKED, picked.toString());
         if (!save.isEnabled()) return; // the friends aren't here yet: there is nothing chosen to keep
         outState.putLongArray(STATE_MEMBERS, members.stream().mapToLong(Long::longValue).toArray());
     }
@@ -109,6 +146,9 @@ public class GroupActivity extends BaseActivity {
                 members.addAll(group.memberIds);
             }
             delete.setVisibility(View.VISIBLE);
+            String first = group.name.substring(0, group.name.offsetByCodePoints(0, 1));
+            ((TextView) findViewById(R.id.group_letter)).setText(first.toUpperCase(Locale.getDefault()));
+            if (picked == null && group.avatarUrl != null) showPhoto(ApiClient.imageUrl(group.avatarUrl));
         }
         list.removeAllViews();
         for (PersonDto person : friends.friends) {
@@ -137,6 +177,45 @@ public class GroupActivity extends BaseActivity {
                 .enqueue(new ApiCallback<>(this) {
                     @Override
                     protected void onSuccess(@Nullable GroupDto group) {
+                        if (picked == null || group == null) {
+                            finish();
+                            return;
+                        }
+                        groupId = group.id; // a second Save, after a failed picture, must not make a second group
+                        uploadPhoto();
+                    }
+
+                    @Override
+                    protected void onError(@Nullable String code, @NonNull String message) {
+                        save.setEnabled(true);
+                        toast(message);
+                    }
+                });
+    }
+
+    private void showPhoto(Object source) {
+        ImageView photo = findViewById(R.id.group_photo);
+        photo.setVisibility(View.VISIBLE);
+        Glide.with(this).load(source).circleCrop().into(photo);
+    }
+
+    private void uploadPhoto() {
+        Uri uri = picked;
+        // Reading and shrinking the photo is slow work, so it stays off the main (UI) thread.
+        background.execute(() -> {
+            byte[] jpeg = PhotoFiles.readAsJpeg(this, uri, PHOTO_UPLOAD_SIDE);
+            runOnUiThread(() -> {
+                if (isFinishing() || isDestroyed()) return;
+                if (jpeg == null) {
+                    save.setEnabled(true);
+                    toast(getString(R.string.error_photo_unreadable));
+                    return;
+                }
+                MultipartBody.Part part = MultipartBody.Part.createFormData("photo", "photo.jpg",
+                        RequestBody.create(MediaType.parse("image/jpeg"), jpeg));
+                api.uploadGroupPhoto(groupId, part).enqueue(new ApiCallback<>(this) {
+                    @Override
+                    protected void onSuccess(@Nullable GroupDto group) {
                         finish();
                     }
 
@@ -146,6 +225,14 @@ public class GroupActivity extends BaseActivity {
                         toast(message);
                     }
                 });
+            });
+        });
+    }
+
+    @Override
+    protected void onDestroy() {
+        background.shutdown();
+        super.onDestroy();
     }
 
     private void confirmDelete() {

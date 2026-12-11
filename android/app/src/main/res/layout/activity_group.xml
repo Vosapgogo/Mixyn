@@ -15,13 +15,56 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical"
-            android:padding="@dimen/screen_margin">
+            android:paddingStart="@dimen/screen_margin"
+            android:paddingTop="@dimen/space_xs"
+            android:paddingEnd="@dimen/screen_margin"
+            android:paddingBottom="@dimen/screen_margin">
 
             <com.mixyn.app.ui.components.MixynBackHeader
                 android:id="@+id/group_header"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 app:title="@string/group_new" />
+
+            <!-- The group's picture, as on Edit profile; until there is one, its first letter -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_l"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <FrameLayout
+                    android:layout_width="@dimen/avatar_size"
+                    android:layout_height="@dimen/avatar_size">
+
+                    <TextView
+                        android:id="@+id/group_letter"
+                        android:layout_width="match_parent"
+                        android:layout_height="match_parent"
+                        android:background="@drawable/bg_group_letter"
+                        android:fontFamily="@font/instrument_serif"
+                        android:gravity="center"
+                        android:importantForAccessibility="no"
+                        android:textColor="@color/on_dark"
+                        android:textSize="@dimen/text_title" />
+
+                    <ImageView
+                        android:id="@+id/group_photo"
+                        android:layout_width="match_parent"
+                        android:layout_height="match_parent"
+                        android:contentDescription="@string/group_photo"
+                        android:visibility="gone" />
+                </FrameLayout>
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/group_change_photo"
+                    style="@style/Widget.Mixyn.Button.Outline"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="@dimen/space_m"
+                    android:text="@string/edit_profile_photo" />
+            </LinearLayout>
 
             <com.mixyn.app.ui.components.MixynTextField
                 android:id="@+id/group_name_field"

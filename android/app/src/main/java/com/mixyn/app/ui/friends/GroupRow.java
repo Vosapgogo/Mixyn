@@ -3,14 +3,17 @@ package com.mixyn.app.ui.friends;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.ImageView;
 import android.widget.TextView;
 
+import com.bumptech.glide.Glide;
 import com.mixyn.app.R;
+import com.mixyn.app.api.ApiClient;
 import com.mixyn.app.api.dto.GroupDto;
 
 import java.util.Locale;
 
-/** One group in a list: its first letter, name and a line under it. */
+/** One group in a list: its picture (or first letter), name and a line under it. */
 public final class GroupRow {
 
     private GroupRow() {
@@ -24,6 +27,11 @@ public final class GroupRow {
         ((TextView) row.findViewById(R.id.group_letter)).setText(letter.toUpperCase(Locale.getDefault()));
         ((TextView) row.findViewById(R.id.group_name)).setText(group.name);
         ((TextView) row.findViewById(R.id.group_line)).setText(line);
+        if (group.avatarUrl != null) {
+            ImageView photo = row.findViewById(R.id.group_photo);
+            photo.setVisibility(View.VISIBLE);
+            Glide.with(photo).load(ApiClient.imageUrl(group.avatarUrl)).circleCrop().into(photo);
+        }
         list.addView(row);
         return row;
     }

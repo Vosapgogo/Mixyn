@@ -13,16 +13,28 @@
     android:paddingEnd="@dimen/space_s"
     android:paddingBottom="@dimen/space_s">
 
-    <TextView
-        android:id="@+id/group_letter"
+    <FrameLayout
         android:layout_width="@dimen/avatar_small_size"
-        android:layout_height="@dimen/avatar_small_size"
-        android:background="@drawable/bg_group_letter"
-        android:fontFamily="@font/instrument_serif"
-        android:gravity="center"
-        android:importantForAccessibility="no"
-        android:textColor="@color/on_dark"
-        android:textSize="@dimen/text_watermark" />
+        android:layout_height="@dimen/avatar_small_size">
+
+        <TextView
+            android:id="@+id/group_letter"
+            android:layout_width="@dimen/avatar_small_size"
+            android:layout_height="@dimen/avatar_small_size"
+            android:background="@drawable/bg_group_letter"
+            android:fontFamily="@font/instrument_serif"
+            android:gravity="center"
+            android:importantForAccessibility="no"
+            android:textColor="@color/on_dark"
+            android:textSize="@dimen/text_watermark" />
+
+        <ImageView
+            android:id="@+id/group_photo"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:importantForAccessibility="no"
+            android:visibility="gone" />
+    </FrameLayout>
 
     <LinearLayout
         android:layout_width="0dp"
