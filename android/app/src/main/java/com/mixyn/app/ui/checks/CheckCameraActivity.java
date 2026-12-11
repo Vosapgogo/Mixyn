@@ -236,6 +236,8 @@ public class CheckCameraActivity extends BaseActivity {
         busy.setVisibility(View.VISIBLE);
         background.execute(() -> {
             byte[] jpeg = PhotoFiles.readAsJpeg(getApplicationContext(), photo, MAX_SIDE);
+            // The AI that recognizes the clothes gets its own copy, with the face covered; none if that fails.
+            byte[] covered = PhotoFiles.readClothesAsJpeg(getApplicationContext(), photo, MAX_SIDE);
             if (temporary != null) temporary.delete();
             runOnUiThread(() -> {
                 if (isDestroyed()) return;
@@ -250,8 +252,7 @@ public class CheckCameraActivity extends BaseActivity {
                             @Override
                             protected void onSuccess(@Nullable CheckDto check) {
                                 if (check == null) return;
-                                startActivity(CheckActivity.of(CheckCameraActivity.this, check.id));
-                                finish();
+                                recognize(check.id, covered);
                             }
 
                             @Override
@@ -261,6 +262,32 @@ public class CheckCameraActivity extends BaseActivity {
                         });
             });
         });
+    }
+
+    /** Sends the covered copy for recognition, then opens the card; the card works without it too. */
+    private void recognize(long checkId, @Nullable byte[] covered) {
+        if (covered == null) {
+            open(checkId);
+            return;
+        }
+        MultipartBody.Part part = MultipartBody.Part.createFormData("photo", "check.jpg",
+                RequestBody.create(MediaType.parse("image/jpeg"), covered));
+        ApiClient.get(this).recognizeCheck(checkId, part).enqueue(new ApiCallback<>(this) {
+            @Override
+            protected void onSuccess(@Nullable CheckDto check) {
+                open(checkId);
+            }
+
+            @Override
+            protected void onError(@Nullable String code, @NonNull String message) {
+                open(checkId);
+            }
+        });
+    }
+
+    private void open(long checkId) {
+        startActivity(CheckActivity.of(this, checkId));
+        finish();
     }
 
     private void failed(String message) {

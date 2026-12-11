@@ -226,6 +226,15 @@ public interface MixynApi {
     Call<CheckDto> createCheck(@Part MultipartBody.Part photo, @Query("date") String date);
 
     /** The user's own OutfitCHECKs from one day to another, oldest first. */
+    /** "photo" is the check's photo with the face covered; the pieces appear on the check a little later. */
+    @Multipart
+    @POST("api/me/checks/{id}/recognize")
+    Call<CheckDto> recognizeCheck(@Path("id") long id, @Part MultipartBody.Part photo);
+
+    /** The pieces as the user ticked them: {"itemIds": [3, 8]}. */
+    @PUT("api/me/checks/{id}/pieces")
+    Call<CheckDto> setCheckPieces(@Path("id") long id, @Body Map<String, Object> pieces);
+
     @GET("api/me/checks")
     Call<List<CheckDto>> checks(@Query("from") String from, @Query("to") String to);
 

@@ -574,4 +574,12 @@
     <!-- Shared -->
     <string name="coming_soon">Coming soon</string>
     <string name="back">Back</string>
+    <string name="check_pieces_change">Change clothes</string>
+    <string name="check_pieces_looking">Looking for your clothes…</string>
+    <string name="check_pieces_partial">Some pieces couldn’t be recognized. Add them yourself.</string>
+    <string name="check_pieces_failed">We couldn’t recognize your clothes. Add them yourself.</string>
+    <string name="check_pieces_none">No clothes added yet.</string>
+    <string name="pick_pieces_title">What you wore</string>
+    <string name="pick_pieces_subtitle">Tick the pieces you had on.</string>
+    <string name="pick_pieces_empty">Your wardrobe is empty. Add clothes first.</string>
 </resources>

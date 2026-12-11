@@ -91,6 +91,9 @@
             android:name=".ui.checks.SendToActivity"
             android:screenOrientation="portrait" />
         <activity
+            android:name=".ui.checks.PickPiecesActivity"
+            android:screenOrientation="portrait" />
+        <activity
             android:name=".ui.checks.MyCheckActivity"
             android:screenOrientation="portrait" />
         <activity

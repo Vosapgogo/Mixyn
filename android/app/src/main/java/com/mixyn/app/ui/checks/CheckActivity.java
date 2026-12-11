@@ -42,6 +42,11 @@ public class CheckActivity extends BaseActivity {
     private View retake;
     @Nullable
     private CheckDto check;
+    private int asked;
+    private final Runnable askAgain = () -> {
+        asked++;
+        load();
+    };
 
     public static Intent of(Context context, long checkId) {
         return new Intent(context, CheckActivity.class).putExtra(EXTRA_ID, checkId);
@@ -74,7 +79,19 @@ public class CheckActivity extends BaseActivity {
         CheckViews.onChosen(this, KEY_SEASON, R.array.season_names, values -> change("seasons", values));
         retake.setOnClickListener(v -> retake());
         findViewById(R.id.check_send).setOnClickListener(v -> startActivity(SendToActivity.of(this, checkId)));
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        asked = 0;
         load();
+    }
+
+    @Override
+    protected void onPause() {
+        category.removeCallbacks(askAgain);
+        super.onPause();
     }
 
     /** "Tuesday, 29 September · 4° cloudy"; just the day while, or if, the weather isn't known. */
@@ -103,6 +120,10 @@ public class CheckActivity extends BaseActivity {
             protected void onSuccess(@Nullable CheckDto loaded) {
                 if (loaded == null) return;
                 show(loaded);
+                category.removeCallbacks(askAgain);
+                if (CheckPieces.pending(loaded) && asked < CheckPieces.ASK_AGAIN_TIMES) {
+                    category.postDelayed(askAgain, CheckPieces.ASK_AGAIN_MS);
+                }
             }
 
             @Override
@@ -114,6 +135,7 @@ public class CheckActivity extends BaseActivity {
 
     private void show(CheckDto loaded) {
         check = loaded;
+        CheckPieces.show(this, loaded, asked >= CheckPieces.ASK_AGAIN_TIMES);
         category.setText(loaded.tags.isEmpty()
                 ? getString(R.string.outfit_category_empty) : String.join(getString(R.string.tags_joined_separator), loaded.tags));
         season.setText(loaded.seasons.isEmpty()

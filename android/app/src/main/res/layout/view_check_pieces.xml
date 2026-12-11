@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The wardrobe pieces worn on an OutfitCHECK, listed as on an outfit's card (CheckPieces fills it in). -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/check_pieces_block"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginStart="@dimen/screen_margin"
+    android:layout_marginTop="@dimen/space_l"
+    android:layout_marginEnd="@dimen/screen_margin"
+    android:orientation="vertical">
+
+    <TextView
+        style="@style/Widget.Mixyn.CardLabel"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="@string/outfit_pieces_label" />
+
+    <TextView
+        android:id="@+id/check_pieces_note"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/space_xs"
+        android:textAppearance="@style/TextAppearance.Mixyn.Body" />
+
+    <LinearLayout
+        android:id="@+id/check_pieces"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/space_xs"
+        android:background="@drawable/bg_card"
+        android:clipToOutline="true"
+        android:orientation="vertical" />
+
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/check_pieces_change"
+        style="@style/Widget.Mixyn.Button.Outline"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/space_xs"
+        android:text="@string/check_pieces_change" />
+</LinearLayout>

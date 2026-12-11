@@ -126,6 +126,8 @@
                     android:visibility="gone" />
             </HorizontalScrollView>
 
+            <include layout="@layout/view_check_pieces" />
+
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"

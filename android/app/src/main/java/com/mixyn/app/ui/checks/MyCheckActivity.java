@@ -46,6 +46,11 @@ public class MyCheckActivity extends BaseActivity {
     private long shownId;
     @Nullable
     private CheckDto shownCheck;
+    private int asked;
+    private final Runnable askAgain = () -> {
+        asked++;
+        load();
+    };
 
     public static Intent of(Context context, LocalDate date) {
         return new Intent(context, MyCheckActivity.class).putExtra(EXTRA_DATE, date.toString());
@@ -80,7 +85,14 @@ public class MyCheckActivity extends BaseActivity {
     @Override
     protected void onResume() {
         super.onResume();
+        asked = 0;
         load();
+    }
+
+    @Override
+    protected void onPause() {
+        findViewById(R.id.my_check_title).removeCallbacks(askAgain);
+        super.onPause();
     }
 
     @Override
@@ -102,6 +114,11 @@ public class MyCheckActivity extends BaseActivity {
                 for (CheckDto check : checks) if (check.id == shownId) shown = check;
                 showOthers(checks);
                 show(shown);
+                View ticker = findViewById(R.id.my_check_title);
+                ticker.removeCallbacks(askAgain);
+                if (CheckPieces.pending(shown) && asked < CheckPieces.ASK_AGAIN_TIMES) {
+                    ticker.postDelayed(askAgain, CheckPieces.ASK_AGAIN_MS);
+                }
             }
 
             @Override
@@ -135,6 +152,7 @@ public class MyCheckActivity extends BaseActivity {
     private void show(CheckDto check) {
         shownId = check.id;
         shownCheck = check;
+        CheckPieces.show(this, check, asked >= CheckPieces.ASK_AGAIN_TIMES);
         CheckViews.cutout(findViewById(R.id.my_check_photo), check.id);
         LinearLayout others = findViewById(R.id.my_check_others);
         for (int i = 0; i < others.getChildCount(); i++) {
