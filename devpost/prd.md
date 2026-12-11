@@ -84,6 +84,7 @@ Source: `scope.md > The POC Boundary` ("Upload clothes with AI background remova
 - [ ] Central **+** opens a menu containing **Add clothes** and **Create outfit**.
 - [ ] **Stylist** in the bottom nav opens the Stylist chat; **Friends** shows your friends.
 - [ ] Add clothes asks **Camera** or **Gallery** (camera added 2026-12-10). The camera is the phone's own; after each shot the app shows how many photos there are, with **Done** and **Take another** (up to 20). One shot is added like one gallery photo, several are processed like several gallery photos. Without the camera permission the app offers the gallery. One photo that shows several pieces or an outfit on a person is split the same way (added 2026-12-11), except when the outfit canvas asked for one piece.
+- [ ] Before a photo of clothes leaves the phone, any face in it is covered with a mosaic (added 2026-12-11), so neither the server nor the AI receives it. OutfitCHECK photos and avatars are not changed: friends are meant to see them.
 - [ ] A processing screen shows progress, then "Background removed · 1/1 completed" and a **View item** button.
 - [ ] The item card shows the photo with its original background fully removed, on a clean light background.
 - [ ] The item appears in the Clothes tab grid afterward and is saved to the user's account in the database.

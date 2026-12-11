@@ -165,3 +165,4 @@ Activity mode: [live app and editor, explicit static fallback, focused alternati
 - Monthly recap (2026-12-10, plan phase 5): the Recap tab on Friends, as on the prototype. Checked on the emulator with two test accounts and photos moved back to November, including an empty month.
 - Camera for adding clothes (2026-12-10, plan phase 1.2): Add clothes now asks Camera or Gallery, as in the approved prototype, and the camera takes a series of photos. Checked on the emulator with its virtual camera, not on a real phone. Video is still not built.
 - One photo with several pieces (2026-12-11, learner decision): instead of "Only one item, please" it now goes through the import and is split. Such a photo costs three AI requests instead of one.
+- Faces hidden on the phone (2026-12-11, plan phase 1.4): ML Kit face detection inside the app; the face is covered rather than cropped away, so hats and scarves stay. Checked on the emulator with the learner's own outfit photos.
