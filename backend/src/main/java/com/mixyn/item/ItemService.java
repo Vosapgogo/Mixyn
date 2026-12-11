@@ -295,7 +295,8 @@ public class ItemService {
 
     /**
      * A wardrobe item is one piece. If the AI saw a whole outfit on a person, several separate pieces or
-     * something that isn't clothing, nothing is saved and the app explains what to upload instead.
+     * something that isn't clothing, nothing is saved. The code "several_pieces" tells the app that the
+     * same photo can go through an import, which splits it; anything else is "not_single_item".
      * When the AI gave no answer (subject == null) the upload is accepted: an outage must not block adding clothes.
      */
     private static void rejectIfNotOneItem(Subject subject) {
@@ -307,7 +308,9 @@ public class ItemService {
             case MULTIPLE_ITEMS -> "There are several pieces in this photo. Add one piece per photo.";
             default -> "We couldn't find a clothing item in this photo. Add a photo of just one item.";
         };
-        throw new ApiException(HttpStatus.BAD_REQUEST, "not_single_item", message);
+        String code = subject == Subject.PERSON || subject == Subject.MULTIPLE_ITEMS
+                ? "several_pieces" : "not_single_item";
+        throw new ApiException(HttpStatus.BAD_REQUEST, code, message);
     }
 
     /** Only tops and outerwear have a front that can be worn open. */
