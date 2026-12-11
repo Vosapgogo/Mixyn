@@ -10,7 +10,10 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical"
-        android:padding="@dimen/screen_margin">
+        android:paddingStart="@dimen/screen_margin"
+            android:paddingTop="@dimen/space_xs"
+            android:paddingEnd="@dimen/screen_margin"
+            android:paddingBottom="@dimen/screen_margin">
 
         <com.mixyn.app.ui.components.MixynBackHeader
             android:layout_width="match_parent"

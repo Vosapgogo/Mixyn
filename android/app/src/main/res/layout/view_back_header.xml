@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- MixynBackHeader: the plain back arrow (as on the item card), serif title, optional subtitle. -->
+<!-- MixynBackHeader: the plain back arrow (as on the item card), serif title below it, optional
+     subtitle. The screen around it pads space_xs at the top, so the arrow sits as on an outfit's card. -->
 <merge xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
@@ -22,13 +23,13 @@
         android:id="@+id/header_title"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="@dimen/space_l"
+        android:layout_marginTop="@dimen/space_xs"
         android:textAppearance="@style/TextAppearance.Mixyn.Title" />
 
     <TextView
         android:id="@+id/header_subtitle"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="@dimen/space_xs"
+        android:layout_marginTop="@dimen/space_xxs"
         android:textAppearance="@style/TextAppearance.Mixyn.Body" />
 </merge>
