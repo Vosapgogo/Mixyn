@@ -434,7 +434,7 @@ The Docker services listen on `127.0.0.1` only. Friends reach the backend throug
 ## Groups and OutfitCHECK (built 2026-12-08)
 
 - A group is the user's own list of friends for sending (`V7__friend_groups.sql`): `POST/PUT/DELETE /api/me/friends/groups[/{id}]`; `GET /api/me/friends` also returns `groups`.
-- OutfitCHECK (`com.mixyn.check`, `V8`, `V9`): photos are private files in `backend/data/checks`, not under `/images/**`, never sent to Gemini, saved without EXIF. The cut-out uses rembg `u2net_human_seg`.
+- OutfitCHECK (`com.mixyn.check`, `V8`, `V9`): photos are private files in `backend/data/checks`, not under `/images/**`, saved without EXIF. Gemini sees only the face-covered copy the phone sends to `POST /api/me/checks/{id}/recognize`, together with 256px pictures of the wardrobe (`ai/PieceMatcher`, one request, on a background thread). The result is `recognition` (PENDING, DONE, PARTIAL, FAILED) and `outfit_check_pieces` (`V11`); the app asks again every 3 s while pending, and `PUT …/{id}/pieces` replaces the list with the user's ticks. The cut-out uses rembg `u2net_human_seg`.
 - `POST/GET /api/me/checks`, `GET /api/me/checks/received`, `GET/PATCH/DELETE /api/me/checks/{id}`, `POST …/{id}/send`, `PUT /api/checks/{id}/rating`, `GET /api/checks/{id}/photo` (author and recipients who are still friends), `GET /api/checks/{id}/cutout` (author only).
 - At most 20 a day; a friend rates once and may change once; only the author sees who gave what; a past month is frozen (Kyiv time). The server still accepts a caption; the app no longer asks for one.
 
