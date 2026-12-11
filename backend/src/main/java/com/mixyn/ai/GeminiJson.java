@@ -125,22 +125,42 @@ public class GeminiJson {
         return generate(prompt, jpeg, responseSchema, false, false, PATIENT_MODEL_TIMEOUT_MS, PATIENT_BUDGET_MS);
     }
 
+    /** A picture of a request with several, and the words that say what it is. */
+    record Picture(String label, byte[] jpeg) {
+    }
+
+    /** The same for a request with several pictures. */
+    Optional<JsonNode> generatePatiently(String prompt, List<Picture> pictures, Schema responseSchema) {
+        List<Part> parts = new ArrayList<>();
+        parts.add(Part.fromText(prompt));
+        for (Picture picture : pictures) {
+            parts.add(Part.fromText(picture.label()));
+            parts.add(Part.fromBytes(picture.jpeg(), "image/jpeg"));
+        }
+        return ask(parts, responseSchema, false, false, PATIENT_MODEL_TIMEOUT_MS, PATIENT_BUDGET_MS);
+    }
+
     private static final int PATIENT_MODEL_TIMEOUT_MS = 60_000;
     private static final long PATIENT_BUDGET_MS = 100_000;
 
     private Optional<JsonNode> generate(String prompt, byte[] jpeg, Schema responseSchema, boolean think,
             boolean hedge, int modelTimeoutMs, long budgetMs) {
+        List<Part> parts = new ArrayList<>();
+        parts.add(Part.fromText(prompt));
+        if (jpeg != null) {
+            parts.add(Part.fromBytes(jpeg, "image/jpeg"));
+        }
+        return ask(parts, responseSchema, think, hedge, modelTimeoutMs, budgetMs);
+    }
+
+    private Optional<JsonNode> ask(List<Part> parts, Schema responseSchema, boolean think, boolean hedge,
+            int modelTimeoutMs, long budgetMs) {
         if (client == null) {
             return Optional.empty();
         }
         if (!budget.spend()) {
             log.info("A user has used up today's AI requests");
             return Optional.empty();
-        }
-        List<Part> parts = new ArrayList<>();
-        parts.add(Part.fromText(prompt));
-        if (jpeg != null) {
-            parts.add(Part.fromBytes(jpeg, "image/jpeg"));
         }
         Content content = Content.fromParts(parts.toArray(Part[]::new));
         GenerateContentConfig.Builder builder = GenerateContentConfig.builder()

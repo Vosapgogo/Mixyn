@@ -6,23 +6,36 @@ import java.time.Instant;
 import java.time.LocalDate;
 import java.time.YearMonth;
 import java.time.ZoneId;
+import java.util.Comparator;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.Set;
+import java.util.concurrent.Executor;
+import java.util.concurrent.Executors;
+import java.util.stream.Collectors;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.mixyn.ai.CutoutService;
+import com.mixyn.ai.PieceMatcher;
+import com.mixyn.ai.PieceMatcher.Candidate;
+import com.mixyn.ai.PieceMatcher.Match;
 import com.mixyn.check.CheckDtos.OwnCheck;
 import com.mixyn.check.CheckDtos.Rating;
 import com.mixyn.check.CheckDtos.Received;
 import com.mixyn.common.ApiException;
 import com.mixyn.friend.FriendDtos.Person;
 import com.mixyn.friend.FriendService;
+import com.mixyn.item.Item;
+import com.mixyn.item.ItemDtos.ItemResponse;
+import com.mixyn.item.ItemRepository;
 import com.mixyn.item.Labels;
 import com.mixyn.storage.ImageStorage;
 import com.mixyn.user.UserRepository;
@@ -30,16 +43,20 @@ import com.mixyn.user.UserRepository;
 /**
  * OutfitCHECK. Who sees one: its author, and a friend it was sent to for as long as the two are friends.
  * Everyone else is told there is no such photo. Friends see the photo as taken; the cut-out of the person
- * is for the author's calendar alone. The cutting is done by our own rembg: the photo is never sent to the
- * AI service.
+ * is for the author's calendar alone. The cutting is done by our own rembg. The AI service gets only the
+ * separate copy the phone sends for recognizing the clothes, with the face already covered.
  */
 @Service
 public class CheckService {
 
+    private static final Logger log = LoggerFactory.getLogger(CheckService.class);
     static final int MAX_PER_DAY = 20;
     static final int PHOTO_MAX_SIDE = 1600;
     /** How long a sent photo stays on the Today tab. */
     static final Duration FEED = Duration.ofHours(24);
+    /** The AI is shown at most this many pieces, the newest first. */
+    private static final int MAX_CANDIDATES = 150;
+    private static final int CANDIDATE_SIDE = 256;
     /** The month closes, and its ratings freeze, by this clock. */
     private static final ZoneId ZONE = ZoneId.of("Europe/Kyiv");
 
@@ -51,18 +68,26 @@ public class CheckService {
     private final ImageStorage images;
     private final FriendService friends;
     private final UserRepository users;
+    private final ItemRepository items;
+    private final PieceMatcher matcher;
+    private final Executor recognizing;
     private final Clock clock;
 
     @Autowired
     public CheckService(OutfitCheckRepository checks, CheckSendRepository sends, CheckRatingRepository ratings,
             PrivatePhotos photos, CutoutService cutouts, ImageStorage images, FriendService friends,
-            UserRepository users) {
-        this(checks, sends, ratings, photos, cutouts, images, friends, users, Clock.system(ZONE));
+            UserRepository users, ItemRepository items, PieceMatcher matcher) {
+        this(checks, sends, ratings, photos, cutouts, images, friends, users, items, matcher,
+                Executors.newFixedThreadPool(2, task -> {
+                    Thread thread = new Thread(task, "recognize");
+                    thread.setDaemon(true);
+                    return thread;
+                }), Clock.system(ZONE));
     }
 
     CheckService(OutfitCheckRepository checks, CheckSendRepository sends, CheckRatingRepository ratings,
             PrivatePhotos photos, CutoutService cutouts, ImageStorage images, FriendService friends,
-            UserRepository users, Clock clock) {
+            UserRepository users, ItemRepository items, PieceMatcher matcher, Executor recognizing, Clock clock) {
         this.checks = checks;
         this.sends = sends;
         this.ratings = ratings;
@@ -71,6 +96,9 @@ public class CheckService {
         this.images = images;
         this.friends = friends;
         this.users = users;
+        this.items = items;
+        this.matcher = matcher;
+        this.recognizing = recognizing;
         this.clock = clock;
     }
 
@@ -101,6 +129,59 @@ public class CheckService {
             throw new ApiException(HttpStatus.BAD_REQUEST, "no_person",
                     "We couldn't see you in this photo. Step back so all of you is in the frame.");
         }
+    }
+
+    /**
+     * Starts looking for the user's own pieces on a photo; the answer is on the check later.
+     *
+     * @param covered the photo again, as the phone prepared it for the AI: with the face covered
+     */
+    public OwnCheck recognize(Long userId, Long checkId, byte[] covered) {
+        OutfitCheck check = mine(userId, checkId);
+        byte[] photo = images.asJpeg(covered, PHOTO_MAX_SIDE);
+        check.setRecognition("PENDING");
+        OwnCheck pending = own(checks.save(check));
+        recognizing.execute(() -> findPieces(userId, checkId, photo));
+        return pending;
+    }
+
+    private void findPieces(Long userId, Long checkId, byte[] photo) {
+        Optional<Match> match = Optional.empty();
+        try {
+            List<Candidate> wardrobe = items.findByUserIdOrderByCreatedAtDesc(userId).stream()
+                    .limit(MAX_CANDIDATES)
+                    .map(item -> new Candidate(item.getId(),
+                            item.getType() == null ? "unknown kind" : item.getType().getLabel(),
+                            images.thumbnail(item.getImageFile(), CANDIDATE_SIDE)))
+                    .toList();
+            match = wardrobe.isEmpty() ? Optional.of(new Match(Set.of(), true))
+                    : matcher.match(userId, photo, wardrobe);
+        } catch (RuntimeException e) {
+            log.warn("Could not recognize the pieces of check {}: {}", checkId, e.toString());
+        }
+        OutfitCheck check = checks.findById(checkId).orElse(null);
+        // Gone meanwhile, or the user has already ticked the pieces themselves.
+        if (check == null || !"PENDING".equals(check.getRecognition())) {
+            return;
+        }
+        match.ifPresent(found -> check.setItemIds(found.itemIds()));
+        check.setRecognition(match.map(found -> found.unmatched() || found.itemIds().isEmpty() ? "PARTIAL" : "DONE")
+                .orElse("FAILED"));
+        checks.save(check);
+    }
+
+    /** The pieces as the user ticked them. */
+    @Transactional
+    public OwnCheck setPieces(Long userId, Long checkId, List<Long> itemIds) {
+        OutfitCheck check = mine(userId, checkId);
+        Set<Long> wardrobe = items.findByUserIdOrderByCreatedAtDesc(userId).stream().map(Item::getId)
+                .collect(Collectors.toSet());
+        if (!wardrobe.containsAll(itemIds)) {
+            throw new ApiException(HttpStatus.BAD_REQUEST, "not_yours", "That piece isn't in your wardrobe");
+        }
+        check.setItemIds(new LinkedHashSet<>(itemIds));
+        check.setRecognition("DONE");
+        return own(check);
     }
 
     @Transactional(readOnly = true)
@@ -241,9 +322,15 @@ public class CheckService {
                         .orElse(null))
                 .filter(Objects::nonNull)
                 .toList();
+        List<ItemResponse> pieces = check.getItemIds().isEmpty() ? List.of()
+                : items.findAllById(check.getItemIds()).stream()
+                        .sorted(Comparator.comparing((Item item) -> item.getCategory() == null
+                                ? Integer.MAX_VALUE : item.getCategory().ordinal()).thenComparing(Item::getId))
+                        .map(ItemResponse::from).toList();
         return new OwnCheck(check.getId(), check.getTakenOn(), check.getCreatedAt(), Labels.split(check.getTags()),
                 Labels.split(check.getSeason()), check.getCaption(), sends.countByCheckId(check.getId()),
-                given.stream().mapToInt(Rating::stars).sum(), given);
+                given.stream().mapToInt(Rating::stars).sum(), given,
+                check.getRecognition(), pieces);
     }
 
     private Received received(Long userId, OutfitCheck check, Instant sentAt) {

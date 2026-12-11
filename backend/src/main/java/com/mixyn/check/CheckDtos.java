@@ -5,10 +5,12 @@ import java.time.LocalDate;
 import java.util.List;
 
 import com.mixyn.friend.FriendDtos.Person;
+import com.mixyn.item.ItemDtos.ItemResponse;
 
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotEmpty;
+import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 
 public final class CheckDtos {
@@ -16,9 +18,16 @@ public final class CheckDtos {
     private CheckDtos() {
     }
 
-    /** The user's own OutfitCHECK. Only here is it told who gave how many stars. */
+    /**
+     * The user's own OutfitCHECK. Only here is it told who gave how many stars, and which pieces of the
+     * wardrobe it shows ({@code recognition}: see V11).
+     */
     public record OwnCheck(Long id, LocalDate takenOn, Instant createdAt, List<String> tags, List<String> seasons,
-            String caption, long sentTo, int stars, List<Rating> ratings) {
+            String caption, long sentTo, int stars, List<Rating> ratings, String recognition, List<ItemResponse> pieces) {
+    }
+
+    /** The pieces the user says they wore; replaces what was there. */
+    public record PiecesRequest(@NotNull @Size(max = 20) List<Long> itemIds) {
     }
 
     public record Rating(Person person, int stars) {

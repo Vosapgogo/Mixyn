@@ -26,6 +26,7 @@ import org.springframework.web.multipart.MultipartFile;
 
 import com.mixyn.check.CheckDtos.Change;
 import com.mixyn.check.CheckDtos.OwnCheck;
+import com.mixyn.check.CheckDtos.PiecesRequest;
 import com.mixyn.check.CheckDtos.Recap;
 import com.mixyn.check.CheckDtos.Received;
 import com.mixyn.check.CheckDtos.SendRequest;
@@ -61,6 +62,20 @@ public class CheckController {
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate date)
             throws IOException {
         return checks.create(userId, photo.getBytes(), date);
+    }
+
+    /** "photo" is the same photo with the face covered, for the AI; the pieces appear on the check later. */
+    @PostMapping("/api/me/checks/{checkId}/recognize")
+    @ResponseStatus(HttpStatus.ACCEPTED)
+    public OwnCheck recognize(@RequestAttribute(AuthInterceptor.USER_ID) Long userId, @PathVariable Long checkId,
+            @RequestPart("photo") MultipartFile photo) throws IOException {
+        return checks.recognize(userId, checkId, photo.getBytes());
+    }
+
+    @PutMapping("/api/me/checks/{checkId}/pieces")
+    public OwnCheck pieces(@RequestAttribute(AuthInterceptor.USER_ID) Long userId, @PathVariable Long checkId,
+            @Valid @RequestBody PiecesRequest body) {
+        return checks.setPieces(userId, checkId, body.itemIds());
     }
 
     /** The user's own, for the calendar: both days included. */

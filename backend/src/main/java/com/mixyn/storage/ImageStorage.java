@@ -180,6 +180,31 @@ public class ImageStorage {
         return new ApiException(HttpStatus.BAD_REQUEST, "invalid_image", "This file isn't a photo we can read");
     }
 
+    /** A small JPEG of a stored cutout on white, for showing many pieces to the AI at once. */
+    public byte[] thumbnail(String fileName, int side) {
+        try {
+            BufferedImage image = ImageIO.read(dir.resolve(fileName).toFile());
+            if (image == null) {
+                throw invalidImage();
+            }
+            double scale = Math.min(1.0, (double) side / Math.max(image.getWidth(), image.getHeight()));
+            int w = Math.max(1, (int) Math.round(image.getWidth() * scale));
+            int h = Math.max(1, (int) Math.round(image.getHeight() * scale));
+            BufferedImage out = new BufferedImage(w, h, BufferedImage.TYPE_INT_RGB);
+            Graphics2D g = out.createGraphics();
+            g.setColor(java.awt.Color.WHITE);
+            g.fillRect(0, 0, w, h);
+            g.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_BILINEAR);
+            g.drawImage(image, 0, 0, w, h, null);
+            g.dispose();
+            ByteArrayOutputStream bytes = new ByteArrayOutputStream();
+            ImageIO.write(out, "jpg", bytes);
+            return bytes.toByteArray();
+        } catch (IOException e) {
+            throw invalidImage();
+        }
+    }
+
     /** Turns a PNG clockwise by 90, 180 or 270 degrees ("Edit photo" on the item card). */
     public byte[] rotate(byte[] png, int degrees) {
         if (degrees % 360 == 0) {

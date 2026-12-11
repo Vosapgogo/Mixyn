@@ -24,8 +24,13 @@ import org.junit.jupiter.api.Test;
 import org.springframework.test.util.ReflectionTestUtils;
 
 import com.mixyn.ai.CutoutService;
+import com.mixyn.ai.PieceMatcher;
+import com.mixyn.ai.PieceMatcher.Match;
 import com.mixyn.common.ApiException;
 import com.mixyn.friend.FriendService;
+import com.mixyn.item.Item;
+import com.mixyn.item.ItemRepository;
+import com.mixyn.item.ItemType;
 import com.mixyn.storage.ImageStorage;
 import com.mixyn.user.User;
 import com.mixyn.user.UserRepository;
@@ -43,13 +48,15 @@ class CheckServiceTest {
     private final PrivatePhotos photos = mock(PrivatePhotos.class);
     private final FriendService friends = mock(FriendService.class);
     private final UserRepository users = mock(UserRepository.class);
+    private final ItemRepository items = mock(ItemRepository.class);
+    private final PieceMatcher matcher = mock(PieceMatcher.class);
     private final List<CheckRating> given = new ArrayList<>();
     private final CheckService service = serviceAt("2026-12-08T12:00:00Z");
     private final OutfitCheck check = new OutfitCheck(KOKO, LocalDate.of(2026, 12, 8), "a.jpg", "a.png", Instant.now());
 
     private CheckService serviceAt(String now) {
         return new CheckService(checks, sends, ratings, photos, mock(CutoutService.class), mock(ImageStorage.class),
-                friends, users, Clock.fixed(Instant.parse(now), ZoneId.of("Europe/Kyiv")));
+                friends, users, items, matcher, Runnable::run, Clock.fixed(Instant.parse(now), ZoneId.of("Europe/Kyiv")));
     }
 
     @BeforeEach
@@ -73,6 +80,38 @@ class CheckServiceTest {
         when(ratings.findByCheckIdAndRaterId(any(), any())).thenAnswer(call -> given.stream()
                 .filter(rating -> rating.getRaterId().equals(call.getArgument(1))).findFirst());
         when(ratings.findByCheckIdOrderById(10L)).thenReturn(given);
+    }
+
+    @Test
+    void whatTheAiFindsIsOnTheCheckAndOnlyTheOwnersPiecesCanBeTicked() {
+        Item shirt = new Item(KOKO, "shirt.png", ItemType.SHIRT, null, List.of());
+        ReflectionTestUtils.setField(shirt, "id", 5L);
+        when(items.findByUserIdOrderByCreatedAtDesc(KOKO)).thenReturn(List.of(shirt));
+        when(items.findAllById(any())).thenReturn(List.of(shirt));
+        when(checks.save(check)).thenReturn(check);
+        when(matcher.match(any(), any(), any())).thenReturn(Optional.of(new Match(Set.of(5L), true)));
+
+        service.recognize(KOKO, 10L, new byte[] {3});
+        assertEquals("PARTIAL", service.get(KOKO, 10L).recognition()); // something she wears isn't there
+        assertEquals(5L, service.get(KOKO, 10L).pieces().get(0).id());
+
+        assertEquals("not_yours",
+                assertThrows(ApiException.class, () -> service.setPieces(KOKO, 10L, List.of(6L))).getCode());
+        assertEquals("DONE", service.setPieces(KOKO, 10L, List.of()).recognition());
+        assertThrows(ApiException.class, () -> service.recognize(MIRA, 10L, new byte[] {3}));
+    }
+
+    @Test
+    void whenTheAiGivesNoAnswerTheUserIsLeftToTickThePieces() {
+        when(checks.save(check)).thenReturn(check);
+        Item shirt = new Item(KOKO, "shirt.png", ItemType.SHIRT, null, List.of());
+        ReflectionTestUtils.setField(shirt, "id", 5L);
+        when(items.findByUserIdOrderByCreatedAtDesc(KOKO)).thenReturn(List.of(shirt));
+        when(matcher.match(any(), any(), any())).thenReturn(Optional.empty());
+
+        service.recognize(KOKO, 10L, new byte[] {3});
+
+        assertEquals("FAILED", service.get(KOKO, 10L).recognition());
     }
 
     @Test

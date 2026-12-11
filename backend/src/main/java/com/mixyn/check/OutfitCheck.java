@@ -2,12 +2,19 @@ package com.mixyn.check;
 
 import java.time.Instant;
 import java.time.LocalDate;
+import java.util.Collection;
+import java.util.LinkedHashSet;
+import java.util.Set;
 
+import jakarta.persistence.CollectionTable;
 import jakarta.persistence.Column;
+import jakarta.persistence.ElementCollection;
 import jakarta.persistence.Entity;
+import jakarta.persistence.FetchType;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
 import jakarta.persistence.Table;
 
 /** A photo of what the user wore on a day. */
@@ -45,6 +52,15 @@ public class OutfitCheck {
 
     @Column(name = "created_at", nullable = false)
     private Instant createdAt;
+
+    /** See V11: null, PENDING, DONE, PARTIAL or FAILED. */
+    @Column(length = 10)
+    private String recognition;
+
+    @ElementCollection(fetch = FetchType.EAGER)
+    @CollectionTable(name = "outfit_check_pieces", joinColumns = @JoinColumn(name = "check_id"))
+    @Column(name = "item_id", nullable = false)
+    private Set<Long> itemIds = new LinkedHashSet<>();
 
     protected OutfitCheck() {
     }
@@ -99,6 +115,23 @@ public class OutfitCheck {
 
     void setCaption(String caption) {
         this.caption = caption;
+    }
+
+    String getRecognition() {
+        return recognition;
+    }
+
+    void setRecognition(String recognition) {
+        this.recognition = recognition;
+    }
+
+    Set<Long> getItemIds() {
+        return itemIds;
+    }
+
+    void setItemIds(Collection<Long> ids) {
+        itemIds.clear();
+        itemIds.addAll(ids);
     }
 
     Instant getCreatedAt() {
