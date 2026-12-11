@@ -46,7 +46,8 @@ import okhttp3.RequestBody;
 /**
  * Add clothes: take or pick a photo → upload → the backend removes the background and
  * tags it → "Background removed · 1/1 completed" → View item. Errors offer Try again.
- * Several photos at once go to {@link ImportActivity} instead. The camera is the phone's own: after
+ * Several photos at once go to {@link ImportActivity} instead, and so does one photo that turns out to
+ * show several pieces or an outfit on a person. The camera is the phone's own: after
  * each shot the screen offers "Take another" or "Done".
  * A screen that sends the user here for one missing piece (the outfit canvas) gets it back as the
  * result as soon as it is added, without the "View item" step.
@@ -291,8 +292,13 @@ public class AddItemActivity extends BaseActivity {
 
                     @Override
                     protected void onError(@Nullable String code, @NonNull String message) {
-                        if ("not_single_item".equals(code)) {
-                            showNotSingleItem(message); // a person, several items, or not clothing
+                        boolean several = "several_pieces".equals(code);
+                        if (several && !getIntent().getBooleanExtra(EXTRA_FOR_RESULT, false)) {
+                            // Several pieces or an outfit on a person: the import splits the photo.
+                            ImportActivity.start(AddItemActivity.this, List.of(uri));
+                            finish();
+                        } else if (several || "not_single_item".equals(code)) {
+                            showNotSingleItem(message); // the canvas wants one piece, or it isn't clothing
                         } else {
                             showError(message);
                         }
