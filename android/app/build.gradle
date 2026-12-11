@@ -25,9 +25,18 @@ android {
             // Signed with this computer's debug key: enough for handing the APK to friends. Updates install over
             // the old app only when built on the same computer; the wardrobe itself lives on the server.
             signingConfig = signingConfigs.debug
+            // Phones only: the face model's native code for emulators would double the APK.
+            ndk { abiFilters 'arm64-v8a', 'armeabi-v7a' }
             // The server friends reach from anywhere: ./gradlew assembleRelease -PserverUrl=https://…/
             def serverUrl = project.findProperty('serverUrl') ?: 'https://server-not-set.invalid/'
             buildConfigField 'String', 'API_BASE_URL', "\"${serverUrl}\""
+        }
+    }
+
+    // The face model's native code is packed compressed: the APK is passed to friends as a file.
+    packaging {
+        jniLibs {
+            useLegacyPackaging = true
         }
     }
 
@@ -51,6 +60,9 @@ dependencies {
     implementation 'com.squareup.retrofit2:converter-gson:2.12.0'
     implementation 'androidx.recyclerview:recyclerview:1.4.0'
     implementation 'com.github.bumptech.glide:glide:5.0.9'
+    // Finds faces on the phone, so they are covered before a photo of clothes is sent (see FaceHider).
+    // The model is inside the app: it works at once and without Google Play services.
+    implementation 'com.google.mlkit:face-detection:16.1.7'
     // The OutfitCHECK camera, with its timer
     implementation 'androidx.camera:camera-camera2:1.4.2'
     implementation 'androidx.camera:camera-lifecycle:1.4.2'

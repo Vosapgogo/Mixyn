@@ -268,7 +268,7 @@ public class AddItemActivity extends BaseActivity {
         showProcessing(uri);
         // Reading and shrinking the photo is slow work, so it stays off the main (UI) thread.
         background.execute(() -> {
-            byte[] jpeg = PhotoFiles.readAsJpeg(this, uri, MAX_UPLOAD_SIDE);
+            byte[] jpeg = PhotoFiles.readClothesAsJpeg(this, uri, MAX_UPLOAD_SIDE);
             runOnUiThread(() -> {
                 if (isFinishing() || isDestroyed()) return;
                 if (jpeg == null) {

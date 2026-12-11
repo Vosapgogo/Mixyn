@@ -147,7 +147,7 @@ public class ImportActivity extends BaseActivity {
         Uri uri = photos.get(next);
         // Reading and shrinking the photo is slow work, so it stays off the main (UI) thread.
         background.execute(() -> {
-            byte[] jpeg = PhotoFiles.readAsJpeg(this, uri, AddItemActivity.MAX_UPLOAD_SIDE);
+            byte[] jpeg = PhotoFiles.readClothesAsJpeg(this, uri, AddItemActivity.MAX_UPLOAD_SIDE);
             runOnUiThread(() -> {
                 if (isFinishing() || isDestroyed()) return;
                 if (jpeg == null) {
