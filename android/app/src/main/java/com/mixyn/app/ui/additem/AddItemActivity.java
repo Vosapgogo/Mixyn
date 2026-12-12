@@ -90,6 +90,15 @@ public class AddItemActivity extends BaseActivity {
                     if (action.getVisibility() != View.VISIBLE) finish();
                     return;
                 }
+                if (uris.stream().anyMatch(this::isVideo)) { // the canvas's picker offers photos only
+                    if (uris.size() > 1) {
+                        showMixed();
+                    } else {
+                        VideoFramesActivity.start(this, uris.get(0));
+                        finish();
+                    }
+                    return;
+                }
                 if (uris.size() > 1) {
                     if (getIntent().getBooleanExtra(EXTRA_FOR_RESULT, false)) {
                         showOnePhotoLimit(); // the canvas asked for one missing piece
@@ -259,9 +268,31 @@ public class AddItemActivity extends BaseActivity {
     }
 
     private void openPicker() {
+        // The canvas waits for one piece back, which a video can't promise.
         picker.launch(new PickVisualMediaRequest.Builder()
-                .setMediaType(ActivityResultContracts.PickVisualMedia.ImageOnly.INSTANCE)
+                .setMediaType(getIntent().getBooleanExtra(EXTRA_FOR_RESULT, false)
+                        ? ActivityResultContracts.PickVisualMedia.ImageOnly.INSTANCE
+                        : ActivityResultContracts.PickVisualMedia.ImageAndVideo.INSTANCE)
                 .build());
+    }
+
+    private boolean isVideo(Uri uri) {
+        String type = getContentResolver().getType(uri);
+        return type != null && type.startsWith("video/");
+    }
+
+    /** A video was picked together with something else. */
+    private void showMixed() {
+        pickedUri = null;
+        photo.setImageDrawable(null);
+        title.setText(R.string.add_item_error_title);
+        title.setCompoundDrawablesRelativeWithIntrinsicBounds(0, 0, 0, 0);
+        subtitle.setText(R.string.video_alone);
+        progress.setVisibility(View.INVISIBLE);
+        action.setText(R.string.add_item_choose_another);
+        action.setVisibility(View.VISIBLE);
+        action.setOnClickListener(v -> openPicker());
+        showCancel();
     }
 
     private void upload(Uri uri) {

@@ -126,6 +126,9 @@
             android:screenOrientation="portrait"
             android:theme="@style/Theme.Mixyn.Charcoal" />
         <activity
+            android:name=".ui.additem.VideoFramesActivity"
+            android:screenOrientation="portrait" />
+        <activity
             android:name=".ui.additem.ImportActivity"
             android:screenOrientation="portrait"
             android:theme="@style/Theme.Mixyn.Charcoal" />

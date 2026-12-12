@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- The only folder another app (the camera) can be handed a file in. -->
+<!-- Files handed around as content links: camera shots, and the stills taken out of a video. -->
 <paths>
     <cache-path name="shots" path="shots/" />
+    <cache-path name="frames" path="frames/" />
 </paths>

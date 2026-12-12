@@ -195,7 +195,7 @@
     <string name="add_source_camera">Camera</string>
     <string name="add_source_camera_hint">take one photo or several</string>
     <string name="add_source_gallery">Gallery</string>
-    <string name="add_source_gallery_hint">photos, as many as you like</string>
+    <string name="add_source_gallery_hint">photos, or a video up to a minute</string>
     <plurals name="add_series_count">
         <item quantity="one">%d photo</item>
         <item quantity="other">%d photos</item>
@@ -582,4 +582,15 @@
     <string name="pick_pieces_title">What you wore</string>
     <string name="pick_pieces_subtitle">Tick the pieces you had on.</string>
     <string name="pick_pieces_empty">Your wardrobe is empty. Add clothes first.</string>
+    <string name="video_title">From your video</string>
+    <string name="video_subtitle">Tick the frames that show a piece.</string>
+    <string name="video_reading">Picking the sharpest frames…</string>
+    <string name="video_too_long">This video is longer than a minute. Choose a shorter one.</string>
+    <string name="video_unreadable">We couldn’t read this video.</string>
+    <string name="video_choose">Choose a frame</string>
+    <plurals name="video_add">
+        <item quantity="one">Add %d frame</item>
+        <item quantity="other">Add %d frames</item>
+    </plurals>
+    <string name="video_alone">Pick one video on its own, or only photos.</string>
 </resources>
