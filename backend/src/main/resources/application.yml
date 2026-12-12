@@ -29,6 +29,9 @@ mixyn:
   rembg-url: ${REMBG_URL:http://localhost:7010}
   # AI requests one user may make in a day (the free quota is shared); 0 for no limit.
   ai-daily-limit: ${MIXYN_AI_DAILY_LIMIT:40}
+  # SHA-256 of the certificate the APK is signed with (not a secret: every APK carries it). Another computer
+  # builds with another debug key and sets its own.
+  app-cert-sha256: ${APP_CERT_SHA256:49:78:FF:3C:50:40:70:9E:B6:9D:42:98:89:17:EC:85:03:CF:40:39:19:2B:CB:00:13:55:F5:AA:3E:E3:E3:98}
   gemini:
     api-key: ${GEMINI_API_KEY:}
     model: ${GEMINI_MODEL:}
