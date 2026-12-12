@@ -455,3 +455,7 @@ The next step (learner decision; see `scope.md > Next Step` and `prd.md > Possib
 ## Clothes from a video (built 2026-12-12)
 
 `AddItemActivity` picks `ImageAndVideo`; a single video opens `VideoFramesActivity`. `VideoFrames` splits the video (at most 60 s) into up to 12 stretches, keeps the sharpest of three moments in each (variance of the Laplacian), drops stills that look like an earlier one (16x16 difference) and writes them to `cache/frames`. The ticked ones go to `ImportActivity`, so faces are covered as on any photo. No backend change.
+
+## App Links (built 2026-12-12)
+
+`AppLinksController` serves `/.well-known/assetlinks.json` with `mixyn.app-cert-sha256` (env `APP_CERT_SHA256`, the debug key of the computer that builds the APK). The manifest has an `autoVerify` filter for `https://<host of serverUrl>/i/`; `InviteLinkActivity` takes the code from the path, as with `mixyn://invite/CODE`.
