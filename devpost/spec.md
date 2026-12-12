@@ -451,3 +451,7 @@ The next step (learner decision; see `scope.md > Next Step` and `prd.md > Possib
 - **Sharing:** a `shared_outfits` table (outfit, from, to, shared at); the Share button on the outfit card sends a saved outfit to friends, and the Friends tab lists what friends sent. The rules to test: never to yourself, only to accepted friends, only your own outfits.
 - **Ratings:** a score per friend per shared outfit (`outfit_ratings`).
 - **The month's best:** the top 3 outfits of the month by their scores, and the friend whose outfits collected the most points — the most stylish of the month — both read from the month's ratings, among friends only.
+
+## Clothes from a video (built 2026-12-12)
+
+`AddItemActivity` picks `ImageAndVideo`; a single video opens `VideoFramesActivity`. `VideoFrames` splits the video (at most 60 s) into up to 12 stretches, keeps the sharpest of three moments in each (variance of the Laplacian), drops stills that look like an earlier one (16x16 difference) and writes them to `cache/frames`. The ticked ones go to `ImportActivity`, so faces are covered as on any photo. No backend change.
