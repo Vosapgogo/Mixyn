@@ -18,6 +18,9 @@ android {
         // is run with -PapiPort=8081 (handy for testing against a second backend).
         def apiPort = project.findProperty('apiPort') ?: '8080'
         buildConfigField 'String', 'API_BASE_URL', "\"http://10.0.2.2:${apiPort}/\""
+        // The server whose invitation links (https://…/i/CODE) open the app straight away (see the manifest).
+        manifestPlaceholders = [linkHost: new URI(project.findProperty('serverUrl')
+                ?: 'https://server-not-set.invalid/').host]
     }
 
     buildTypes {

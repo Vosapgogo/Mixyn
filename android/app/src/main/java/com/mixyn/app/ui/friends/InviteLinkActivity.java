@@ -11,7 +11,7 @@ import com.mixyn.app.session.InviteStore;
 import com.mixyn.app.ui.splash.SplashActivity;
 
 /**
- * Receives an invitation link (mixyn://invite/CODE), keeps the code and starts the app afresh; the wardrobe
+ * Receives an invitation link (the server's /i/CODE, or mixyn://invite/CODE), keeps the code and starts the app afresh; the wardrobe
  * adds the friend once someone is logged in. It has a task of its own: a screen of the app's task would not
  * be started again for a link opened a second time.
  */

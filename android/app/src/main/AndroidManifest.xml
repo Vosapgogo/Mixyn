@@ -42,7 +42,9 @@
                 android:resource="@xml/file_paths" />
         </provider>
 
-        <!-- An invitation link: mixyn://invite/CODE, from the server's /i/CODE page. -->
+        <!-- An invitation link. https://SERVER/i/CODE opens here straight away where Android could check with
+             the server that this app is its own (App Links); elsewhere the server's page opens in the browser
+             and its button leads here as mixyn://invite/CODE. -->
         <activity
             android:name=".ui.friends.InviteLinkActivity"
             android:excludeFromRecents="true"
@@ -54,6 +56,12 @@
                 <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.BROWSABLE" />
                 <data android:scheme="mixyn" android:host="invite" />
+            </intent-filter>
+            <intent-filter android:autoVerify="true">
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="https" android:host="${linkHost}" android:pathPrefix="/i/" />
             </intent-filter>
         </activity>
 
