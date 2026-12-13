@@ -52,10 +52,17 @@ LIST="$HOME/Library/Application Support/Mixyn/backups.list"
 mkdir -p "$(dirname "$LIST")"
 { grep -vxF "$ARCHIVE" "$LIST" 2>/dev/null || true; echo "$ARCHIVE"; } > "$WORK/list"
 grep -F "$DEST/mixyn-wardrobe-" "$WORK/list" | tail -r | tail -n +$((KEEP + 1)) > "$WORK/old" || true
+# macOS may refuse to remove an archive that another program made. The backup is saved by then,
+# so that is not a failure: the archive stays on the list and the next run tries again.
+: > "$WORK/removed"
 while read -r old; do
-    rm -f "$old"
+    if rm -f "$old" 2>/dev/null; then
+        echo "$old" >> "$WORK/removed"
+    else
+        echo "Could not remove the old backup $old"
+    fi
 done < "$WORK/old"
-grep -vxF -f "$WORK/old" "$WORK/list" > "$LIST" || true
+grep -vxF -f "$WORK/removed" "$WORK/list" > "$LIST" || true
 
 echo "Saved $(ls "$WORK/images" | wc -l | tr -d ' ') pictures and the database to:"
 echo "  $ARCHIVE ($(du -h "$ARCHIVE" | cut -f1 | tr -d ' '))"
