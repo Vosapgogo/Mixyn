@@ -24,6 +24,7 @@ import com.mixyn.app.api.ApiCallback;
 import com.mixyn.app.api.ApiClient;
 import com.mixyn.app.api.MixynApi;
 import com.mixyn.app.api.dto.ColorDto;
+import com.mixyn.app.api.dto.FabricsDto;
 import com.mixyn.app.api.dto.ItemDto;
 import com.mixyn.app.api.dto.ItemTypeDto;
 import com.mixyn.app.api.dto.ItemUseDto;
@@ -65,6 +66,8 @@ public class ItemDetailActivity extends BaseActivity
     private static final String KEY_COLOR = "color";
     private static final String KEY_SEASON = "season";
     private static final String KEY_FRONT = "front";
+    private static final String KEY_PATTERN = "pattern";
+    private static final String KEY_MATERIAL = "material";
     /** The two answers of the "open or closed" sheet. */
     private static final String FRONT_OPEN = "OPEN";
     private static final String FRONT_CLOSED = "CLOSED";
@@ -107,6 +110,8 @@ public class ItemDetailActivity extends BaseActivity
         findViewById(R.id.item_row_color).setOnClickListener(v -> chooseColor());
         findViewById(R.id.item_row_season).setOnClickListener(v -> chooseSeason());
         findViewById(R.id.item_row_front).setOnClickListener(v -> chooseFront());
+        findViewById(R.id.item_row_pattern).setOnClickListener(v -> chooseFabric(KEY_PATTERN));
+        findViewById(R.id.item_row_material).setOnClickListener(v -> chooseFabric(KEY_MATERIAL));
         findViewById(R.id.item_remove).setOnClickListener(v -> confirmRemove());
 
         // Each sheet answers under its own key.
@@ -115,6 +120,8 @@ public class ItemDetailActivity extends BaseActivity
         listen(KEY_SEASON, values -> save("seasons", values));
         listen(KEY_COLOR, values -> save("colors", values));
         listen(KEY_FRONT, values -> save("openFront", FRONT_OPEN.equals(values.get(0))));
+        listen(KEY_PATTERN, values -> save("pattern", values.get(0)));
+        listen(KEY_MATERIAL, values -> save("material", values.get(0)));
         bind();
     }
 
@@ -159,6 +166,8 @@ public class ItemDetailActivity extends BaseActivity
                 R.string.item_color_empty);
 
         setRow(R.id.item_season_label, joined(item.seasons), R.string.item_season_empty);
+        setRow(R.id.item_pattern_label, item.patternLabel, R.string.item_pattern_empty);
+        setRow(R.id.item_material_label, item.materialLabel, R.string.item_material_empty);
 
         // Open or closed front. On an outfit an open piece shows what is worn under it in its opening,
         // so the AI's guess can be corrected here. Only tops and outerwear have such a front.
@@ -364,8 +373,8 @@ public class ItemDetailActivity extends BaseActivity
     private void listen(String key, OnValues action) {
         getSupportFragmentManager().setFragmentResultListener(key, this, (k, result) -> {
             ArrayList<String> values = result.getStringArrayList(OptionsSheet.RESULT_VALUES);
-            // Tags, colors and seasons may come back empty ("Clear selection"); the type never does.
-            boolean mayBeEmpty = !KEY_TYPE.equals(key);
+            // Tags, colors and seasons may come back empty ("Clear selection"); the single choices never do.
+            boolean mayBeEmpty = KEY_TAGS.equals(key) || KEY_COLOR.equals(key) || KEY_SEASON.equals(key);
             if (values != null && (!values.isEmpty() || mayBeEmpty)) action.accept(values);
         });
     }
@@ -415,6 +424,29 @@ public class ItemDetailActivity extends BaseActivity
                 if (item.colors != null) for (ColorDto c : item.colors) selected.add(c.code);
                 OptionsSheet.newInstance(KEY_COLOR, getString(R.string.item_color_title), Mode.CHIPS_MULTI,
                         options, selected, null, MAX_COLORS).show(getSupportFragmentManager(), KEY_COLOR);
+            }
+
+            @Override
+            protected void onError(@Nullable String code, @NonNull String message) {
+                Toast.makeText(ItemDetailActivity.this, message, Toast.LENGTH_LONG).show();
+            }
+        });
+    }
+
+    /** Pattern or material: one choice from the backend's list. */
+    private void chooseFabric(String key) {
+        api.itemFabrics().enqueue(new ApiCallback<>(this) {
+            @Override
+            protected void onSuccess(@Nullable FabricsDto fabrics) {
+                if (fabrics == null) return;
+                boolean pattern = KEY_PATTERN.equals(key);
+                ArrayList<Option> options = new ArrayList<>();
+                for (FabricsDto.Choice choice : pattern ? fabrics.patterns : fabrics.materials) {
+                    options.add(new Option(choice.code, choice.label, null, 0));
+                }
+                String current = pattern ? item.pattern : item.material;
+                show(key, pattern ? R.string.item_pattern_title : R.string.item_material_title, Mode.CHIPS_SINGLE,
+                        options, current == null ? new ArrayList<>() : new ArrayList<>(List.of(current)), null);
             }
 
             @Override

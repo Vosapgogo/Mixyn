@@ -20,6 +20,7 @@ import com.mixyn.app.R;
 import com.mixyn.app.api.ApiCallback;
 import com.mixyn.app.api.ApiClient;
 import com.mixyn.app.api.MixynApi;
+import com.mixyn.app.api.dto.AnalyzedDto;
 import com.mixyn.app.api.dto.ColorDto;
 import com.mixyn.app.api.dto.ItemDto;
 import com.mixyn.app.api.dto.OutfitDto;
@@ -54,6 +55,8 @@ public class ProfileFragment extends Fragment {
 
     private SessionStore session;
     private MixynApi api;
+    /** True while "Analyze my closet" runs: batch after batch, until nothing is left or the AI stops. */
+    private boolean analyzing;
 
     public ProfileFragment() {
         super(R.layout.fragment_profile);
@@ -66,6 +69,13 @@ public class ProfileFragment extends Fragment {
         view.findViewById(R.id.profile_back).setOnClickListener(v -> requireActivity().finish());
         view.findViewById(R.id.profile_edit).setOnClickListener(v -> EditProfileActivity.start(requireContext()));
         view.findViewById(R.id.profile_city).setOnClickListener(v -> CityWeatherActivity.start(requireContext()));
+        analyzing = false; // a new view starts with no run of its own
+        view.findViewById(R.id.profile_analyze).setOnClickListener(v -> {
+            if (analyzing) return;
+            analyzing = true;
+            showAnalyzing(getString(R.string.profile_analyze_running));
+            analyzeNext(Integer.MAX_VALUE);
+        });
         view.findViewById(R.id.profile_logout).setOnClickListener(v -> confirm(R.string.profile_log_out_title,
                 R.string.profile_log_out_body, R.string.profile_log_out, this::logOut));
         view.findViewById(R.id.profile_delete).setOnClickListener(v -> confirm(R.string.profile_delete_title,
@@ -120,6 +130,43 @@ public class ProfileFragment extends Fragment {
             protected void onError(@Nullable String code, @NonNull String message) {
             }
         });
+    }
+
+    /** @param before pieces still to go after the last batch: it must shrink, or asking again is no use */
+    private void analyzeNext(int before) {
+        api.analyzeCloset(session.getUserId()).enqueue(new ApiCallback<>(requireActivity()) {
+            @Override
+            protected void onSuccess(@Nullable AnalyzedDto batch) {
+                // Leaving the screen stops the run; what is already filled stays.
+                if (batch == null || getView() == null) {
+                    analyzing = false;
+                    return;
+                }
+                if (batch.remaining > 0 && batch.analyzed > 0 && batch.remaining < before) {
+                    showAnalyzing(getString(R.string.profile_analyze_left, batch.remaining));
+                    analyzeNext(batch.remaining);
+                    return;
+                }
+                finishAnalyzing(getString(batch.remaining == 0
+                        ? R.string.profile_analyze_done : R.string.profile_analyze_stopped));
+            }
+
+            @Override
+            protected void onError(@Nullable String code, @NonNull String message) {
+                finishAnalyzing(message);
+            }
+        });
+    }
+
+    private void showAnalyzing(String text) {
+        ((TextView) requireView().findViewById(R.id.profile_analyze_value)).setText(text);
+    }
+
+    private void finishAnalyzing(String message) {
+        analyzing = false;
+        if (getView() == null) return;
+        showAnalyzing("");
+        Toast.makeText(requireActivity(), message, Toast.LENGTH_LONG).show();
     }
 
     private void showName(String name, @Nullable String username, String city) {

@@ -309,6 +309,10 @@
     </plurals>
     <string name="item_remove_confirm">Remove</string>
     <string name="item_removed">Removed from your wardrobe</string>
+    <string name="item_pattern_empty">Add pattern</string>
+    <string name="item_pattern_title">Pattern</string>
+    <string name="item_material_empty">Add material</string>
+    <string name="item_material_title">Material</string>
     <string name="item_front_title">Worn open or closed?</string>
     <string name="item_type_conflict_title">Can\'t change the type</string>
     <string name="item_open_outfit">Open the outfit</string>
@@ -516,6 +520,11 @@
     <string name="profile_days_worn">days worn</string>
     <string name="profile_palette">Your closet palette</string>
     <string name="profile_city">City for weather</string>
+    <string name="profile_analyze">Analyze my closet</string>
+    <string name="profile_analyze_left">%1$d left</string>
+    <string name="profile_analyze_running">Looking…</string>
+    <string name="profile_analyze_done">Every piece has a pattern, material and season</string>
+    <string name="profile_analyze_stopped">The AI couldn\'t look at them right now. Try again later.</string>
     <string name="profile_log_out">Log out</string>
     <string name="profile_delete_account">Delete account</string>
     <string name="profile_log_out_title">Log out?</string>

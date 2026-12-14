@@ -31,4 +31,9 @@ public class ItemDto {
     public List<String> tags;
     /** One or more of Spring / Summer / Autumn / Winter, or just "All". */
     public List<String> seasons;
+    /** Codes from the fixed lists ("STRIPED", "DENIM") and their labels; null when not known yet. */
+    public String pattern;
+    public String patternLabel;
+    public String material;
+    public String materialLabel;
 }

@@ -195,6 +195,30 @@
             <View style="@style/Widget.Mixyn.CardDivider" />
 
             <LinearLayout
+                android:id="@+id/profile_analyze"
+                style="@style/Widget.Mixyn.CardRow"
+                android:background="?attr/selectableItemBackground">
+
+                <ImageView
+                    style="@style/Widget.Mixyn.CardRowIcon"
+                    android:src="@drawable/ic_sparkle"
+                    app:tint="@color/ink" />
+
+                <TextView
+                    style="@style/Widget.Mixyn.CardRowLabel"
+                    android:text="@string/profile_analyze" />
+
+                <TextView
+                    android:id="@+id/profile_analyze_value"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="@dimen/space_s"
+                    android:textAppearance="@style/TextAppearance.Mixyn.RowValue" />
+            </LinearLayout>
+
+            <View style="@style/Widget.Mixyn.CardDivider" />
+
+            <LinearLayout
                 android:id="@+id/profile_logout"
                 style="@style/Widget.Mixyn.CardRow"
                 android:background="?attr/selectableItemBackground">

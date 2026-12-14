@@ -1,5 +1,7 @@
 package com.mixyn.app.api;
 
+import com.mixyn.app.api.dto.AnalyzedDto;
+import com.mixyn.app.api.dto.FabricsDto;
 import com.mixyn.app.api.dto.AddFriendDto;
 import com.mixyn.app.api.dto.AuthResponse;
 import com.mixyn.app.api.dto.CalendarDayDto;
@@ -257,6 +259,14 @@ public interface MixynApi {
     /** The fixed list of clothing types (Blazer, Jeans…). */
     @GET("api/item-types")
     Call<List<ItemTypeDto>> itemTypes();
+
+    /** The fixed lists of patterns and materials. */
+    @GET("api/item-fabrics")
+    Call<FabricsDto> itemFabrics();
+
+    /** The AI looks at a few pieces that miss a pattern, material or season. */
+    @POST("api/users/{userId}/items/analyze")
+    Call<AnalyzedDto> analyzeCloset(@Path("userId") long userId);
 
     /** A new OutfitCHECK photo; date is the phone's today, e.g. 2026-12-08. */
     @Multipart
