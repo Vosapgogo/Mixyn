@@ -12,10 +12,12 @@ It runs locally: an Android app on the emulator talks to a Spring Boot backend o
   username and the city used for the weather, and lets you change the password or delete the account.
 - **Add clothes:** pick a photo from the gallery. The background is removed locally (rembg), and Gemini
   names the piece: its type from a fixed list of 47 (Blazer, Jeans, Sneakers…), its category and up to
-  three colors from a fixed palette. A photo that isn't one piece (a whole outfit, several pieces, no
+  three colors from a fixed palette, plus its pattern, material and seasons. A photo that isn't one piece (a whole outfit, several pieces, no
   clothing) is turned away with an explanation.
-- **Item card:** correct the type, colors, tags, seasons and name; rotate, mirror or resize the photo;
-  mark a top as worn open or closed; remove the piece from the wardrobe.
+- **Item card:** correct the type, colors, tags, seasons, pattern, material and name; rotate, mirror or
+  resize the photo; mark a top as worn open or closed; remove the piece from the wardrobe.
+- **Analyze my closet** (in the profile): pieces added earlier get a pattern, material and seasons, eight
+  per AI request; what you chose yourself stays. The material is a guess from the photo.
 - **Create outfit:** a canvas that starts with a random look from your closet. Swipe the top, bottoms or
   shoes to change just that piece, and add layers: something under the top, outerwear, a bag,
   accessories. A slot you have nothing for shows a placeholder that opens Add clothes. The weather in
@@ -24,7 +26,8 @@ It runs locally: an Android app on the emulator talks to a Spring Boot backend o
   ("dinner date in the cold"), and remembers the earlier requests so follow-ups change only what you ask.
 - **Stylist chat:** ask for several outfits for an occasion, pieces of a color, what you haven't worn for
   a while, or a description of your style. Every look can be opened on the canvas.
-  Chats are kept on the server, and can be renamed, deleted and sorted into folders.
+  Chats are kept on the server, and can be renamed, deleted and sorted into folders. Color names in the
+  replies carry a small square of the color. Both stylists mix patterns and materials by simple rules.
 - **Saved outfits and calendar:** save a look (it needs a top, bottoms and shoes, or a dress and shoes),
   edit it later, and mark it as worn today. The Calendar tab shows what you wore on each day.
 - **Search and filters** for clothes, outfits and the outfit canvas. Types, colors and seasons are chosen
