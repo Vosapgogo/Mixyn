@@ -165,17 +165,15 @@
     <string name="filter_title">Filter</string>
     <string name="filter_button">Filters</string>
     <string name="filter_clear">Clear all</string>
-    <string name="filter_show">Show</string>
+    <string name="filter_show_count">Show %1$d</string>
+    <string name="filter_any">Any</string>
+    <string name="filter_clear_one">Clear</string>
     <string name="filter_color">Color</string>
     <string name="filter_type">Type</string>
     <string name="filter_tags">Tags</string>
     <string name="filter_season">Season</string>
-    <string name="filter_outfit_colors">Colors</string>
-    <string name="filter_outfit_colors_hint">The outfit has every color you choose</string>
-    <string name="filter_outfit_types">Pieces</string>
-    <string name="filter_outfit_types_hint">The outfit has every kind of piece you choose</string>
     <string name="filter_outfit_category">Category</string>
-    <!-- The canvas filter sorts the types by category -->
+    <!-- The departments of the filter -->
     <string name="filter_tops">Tops</string>
     <string name="filter_bottoms">Bottoms</string>
     <string name="filter_shoes">Shoes</string>

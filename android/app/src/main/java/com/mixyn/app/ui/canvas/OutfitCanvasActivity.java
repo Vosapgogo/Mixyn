@@ -41,9 +41,11 @@ import com.mixyn.app.ui.additem.AddItemActivity;
 import com.mixyn.app.ui.additem.AddSourceSheet;
 import com.mixyn.app.ui.base.BaseActivity;
 import com.mixyn.app.ui.components.Categories;
-import com.mixyn.app.ui.components.FilterSheet;
+import com.mixyn.app.ui.components.DepartmentFilter;
+import com.mixyn.app.ui.components.DepartmentFilterSheet;
 import com.mixyn.app.ui.components.ItemNames;
 import com.mixyn.app.ui.components.OptionsSheet;
+import com.mixyn.app.ui.main.WardrobeFilter;
 import com.mixyn.app.ui.outfit.OutfitActivity;
 import com.mixyn.app.ui.outfit.OutfitPicture;
 
@@ -75,8 +77,8 @@ import java.util.concurrent.Executors;
  * exception: it hangs over the place of the bottoms like a long coat, and the bottom slot then starts
  * on an empty page, from which the user may still swipe to leggings or jeans to wear under it.
  *
- * The filter in the header narrows each carousel to the types and colors chosen for its category (red
- * sweaters, blue trousers); a slot it leaves empty says "No shoes match your filter".
+ * The filter in the header narrows each carousel to the types, colors and seasons chosen for its
+ * department (an autumn sweater, blue trousers); a slot it leaves empty says "No shoes match your filter".
  *
  * A layer is chosen in "focus": tapping Under layer, Outerwear, Bag or Accessories locks the rest of the outfit, so
  * swipes change only that layer, until the user taps Done. If the closet has nothing for a layer, the
@@ -88,7 +90,7 @@ import java.util.concurrent.Executors;
  * look to a card where it can be saved as new or update the outfit. A piece that can't be put back where
  * it was (its type changed since) is left out, and the user is told.
  */
-public class OutfitCanvasActivity extends BaseActivity {
+public class OutfitCanvasActivity extends BaseActivity implements DepartmentFilterSheet.Host {
 
     private static final float NEIGHBOR_ALPHA = 0.25f;
     private static final float NEIGHBOR_SCALE = 0.8f;
@@ -154,8 +156,8 @@ public class OutfitCanvasActivity extends BaseActivity {
     private float sidePeek;
     /** What the top, bottom and shoes slots show instead of their pager while they have nothing to show. */
     private final Map<ViewPager2, SlotPlaceholderView> placeholders = new HashMap<>();
-    /** The types and colors chosen in the filter for each category; only matching pieces are in the carousels. */
-    private final CanvasFilter filter = new CanvasFilter();
+    /** What is chosen in the filter for each department; only matching pieces are in the carousels. */
+    private DepartmentFilter filter = new DepartmentFilter();
     /** The whole wardrobe as it was loaded, before the filter. */
     private List<ItemDto> wardrobe = List.of();
     /** The slots and layers whose pieces the filter hides all of right now. */
@@ -356,7 +358,7 @@ public class OutfitCanvasActivity extends BaseActivity {
 
         findViewById(R.id.canvas_filter).setOnClickListener(v -> openFilter());
         getSupportFragmentManager().setFragmentResultListener(KEY_FILTER, this, (key, result) -> {
-            filter.read(result);
+            filter = (DepartmentFilter) result.getSerializable(DepartmentFilterSheet.RESULT_FILTER);
             filterChanged();
         });
 
@@ -649,15 +651,26 @@ public class OutfitCanvasActivity extends BaseActivity {
 
     // ----- The filter -----
 
-    /** The filter sheet: per category the types and colors the closet has, with the ones chosen now ticked. */
+    /** The filter sheet: the departments the closet has, with what is chosen in them now. */
     private void openFilter() {
         if (!wardrobeLoaded) return; // the choices are made from the clothes, and they aren't here yet
-        List<ItemDto> styled = new ArrayList<>();
+        Map<String, List<ItemDto>> pieces = new HashMap<>();
         for (ItemDto item : wardrobe) {
-            if (item.category != null) styled.add(item);
+            for (String department : new String[] {item.category, item.alsoCategory}) {
+                if (department != null) pieces.computeIfAbsent(department, key -> new ArrayList<>()).add(item);
+            }
         }
-        FilterSheet.newInstance(KEY_FILTER, filter.groups(this, styled))
+        DepartmentFilterSheet.newInstance(KEY_FILTER, WardrobeFilter.departmentSections(this, pieces), filter)
                 .show(getSupportFragmentManager(), KEY_FILTER);
+    }
+
+    @Override
+    public int countMatches(DepartmentFilter choices) {
+        int count = 0;
+        for (ItemDto item : wardrobe) {
+            if (item.category != null && choices.matches(item)) count++;
+        }
+        return count;
     }
 
     private void clearFilter() {

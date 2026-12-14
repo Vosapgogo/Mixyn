@@ -5,60 +5,45 @@ import android.content.res.TypedArray;
 import android.graphics.Color;
 import android.os.Bundle;
 
-import androidx.annotation.Nullable;
 
 import com.mixyn.app.R;
 import com.mixyn.app.api.dto.ColorDto;
 import com.mixyn.app.api.dto.ItemDto;
 import com.mixyn.app.api.dto.OutfitDto;
-import com.mixyn.app.ui.components.FilterSheet;
+import com.mixyn.app.ui.components.DepartmentFilter;
+import com.mixyn.app.ui.components.DepartmentFilterSheet.Group;
+import com.mixyn.app.ui.components.DepartmentFilterSheet.Section;
 import com.mixyn.app.ui.components.ItemNames;
 import com.mixyn.app.ui.components.OptionsSheet.Option;
 
 import java.io.Serializable;
 import java.util.ArrayList;
-import java.util.Collection;
-import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
-import java.util.Set;
 
 /**
- * What narrows a list on Home down: the choices made in the filter sheet (colors, types, tags, seasons)
- * and the text typed into search. The Clothes tab and the Outfits tab each have one. The lists are
- * already on the phone in full, so filtering happens here and needs no request.
- *
- * A piece of clothing matches when it fits every group that has a choice in it; inside a group one hit
- * is enough (black OR white, a blazer OR a coat).
- *
- * An outfit is asked more of: it must have EVERY chosen color and EVERY chosen kind of piece somewhere
- * among its pieces (black and white: both are in the look). Its category and season work like a
- * piece's tags and season: one of the chosen ones is enough.
+ * What narrows a list on Home down: the choices made in the filter sheet (see DepartmentFilter) and the
+ * text typed into search. The Clothes tab and the Outfits tab each have one. The lists are already on
+ * the phone in full, so filtering happens here and needs no request.
  *
  * Search looks at what a piece is called: the name the user gave it, else its color and type ("Black
  * sneakers"), and at its type. An outfit matches when one of its pieces does.
  */
 public class WardrobeFilter implements Serializable {
 
-    private static final String COLORS = "colors";
-    private static final String TYPES = "types";
-    private static final String TAGS = "tags";
-    private static final String SEASONS = "seasons";
-    /** A piece or an outfit marked like this is for every season. */
     private static final String ALL_SEASONS = "All";
+    /** The departments' titles, in the order of DepartmentFilter.DEPARTMENTS. */
+    private static final int[] TITLES = {R.string.filter_tops, R.string.filter_bottoms, R.string.filter_shoes,
+            R.string.filter_outerwear, R.string.filter_bags, R.string.filter_accessories};
 
-    /** Color codes ("LIGHT_BLUE"), type codes ("BLAZER"), tag names and season names. */
-    private ArrayList<String> colors = new ArrayList<>();
-    private ArrayList<String> types = new ArrayList<>();
-    private ArrayList<String> tags = new ArrayList<>();
-    private ArrayList<String> seasons = new ArrayList<>();
+    private DepartmentFilter choices = new DepartmentFilter();
     private String query = "";
 
     /** How many choices are ticked in the sheet (the search text isn't one of them). */
     public int count() {
-        return colors.size() + types.size() + tags.size() + seasons.size();
+        return choices.count();
     }
 
     /** True when something is narrowing the list: a ticked choice or a typed search. */
@@ -71,55 +56,37 @@ public class WardrobeFilter implements Serializable {
     }
 
     public void clear() {
-        colors.clear();
-        types.clear();
-        tags.clear();
-        seasons.clear();
+        choices.clear();
+    }
+
+    public DepartmentFilter choices() {
+        return choices;
     }
 
     /** Takes over what the user ticked in the filter sheet. */
-    public void read(Bundle sheetResult) {
-        colors = chosen(sheetResult, COLORS);
-        types = chosen(sheetResult, TYPES);
-        tags = chosen(sheetResult, TAGS);
-        seasons = chosen(sheetResult, SEASONS);
-    }
-
-    private static ArrayList<String> chosen(Bundle sheetResult, String key) {
-        ArrayList<String> values = sheetResult.getStringArrayList(key);
-        return values == null ? new ArrayList<>() : values; // a group the sheet left out
+    public void setChoices(DepartmentFilter chosen) {
+        choices = chosen;
     }
 
     // ----- Does it match? -----
 
     public boolean matches(Context context, ItemDto item) {
-        return (colors.isEmpty() || overlap(colorCodes(item), colors))
-                && (types.isEmpty() || types.contains(item.type))
-                && (tags.isEmpty() || overlap(item.tags, tags))
-                && inSeason(item.seasons)
-                && (query.isEmpty() || isCalled(context, item));
+        return matches(context, item, choices);
     }
 
     public boolean matches(Context context, OutfitDto outfit) {
-        Set<String> colorsWorn = new HashSet<>();
-        Set<String> typesWorn = new HashSet<>();
-        boolean called = query.isEmpty();
-        for (OutfitDto.Piece piece : outfit.pieces) {
-            colorsWorn.addAll(colorCodes(piece.item));
-            typesWorn.add(piece.item.type);
-            called = called || isCalled(context, piece.item);
-        }
-        return colorsWorn.containsAll(colors)
-                && typesWorn.containsAll(types)
-                && (tags.isEmpty() || overlap(outfit.tags, tags))
-                && inSeason(outfit.seasons)
-                && called;
+        return matches(context, outfit, choices);
     }
 
-    /** With seasons chosen: marked for one of them, or for all seasons. Not marked at all doesn't count. */
-    private boolean inSeason(@Nullable List<String> marked) {
-        if (seasons.isEmpty()) return true;
-        return marked != null && (marked.contains(ALL_SEASONS) || overlap(marked, seasons));
+    /** As the list would be with these choices: the sheet counts with it before they are applied. */
+    public boolean matches(Context context, ItemDto item, DepartmentFilter wanted) {
+        return wanted.matches(item) && (query.isEmpty() || isCalled(context, item));
+    }
+
+    public boolean matches(Context context, OutfitDto outfit, DepartmentFilter wanted) {
+        boolean called = query.isEmpty();
+        for (OutfitDto.Piece piece : outfit.pieces) called = called || isCalled(context, piece.item);
+        return called && wanted.matches(outfit);
     }
 
     private boolean isCalled(Context context, ItemDto item) {
@@ -127,54 +94,68 @@ public class WardrobeFilter implements Serializable {
                 || (item.typeLabel != null && item.typeLabel.toLowerCase(Locale.ROOT).contains(query));
     }
 
-    private static List<String> colorCodes(ItemDto item) {
-        List<String> codes = new ArrayList<>();
-        if (item.colors != null) {
-            for (ColorDto color : item.colors) codes.add(color.code);
+    // ----- What the filter sheet offers -----
+
+    /** The clothes' departments, then tags and a season for everything. */
+    public static ArrayList<Section> sectionsForClothes(Context context, List<ItemDto> clothes) {
+        Map<String, List<ItemDto>> pieces = new LinkedHashMap<>();
+        for (ItemDto item : clothes) {
+            add(pieces, item.category, item);
+            add(pieces, item.alsoCategory, item); // a cardigan is outerwear too
         }
-        return codes;
+        ArrayList<Section> sections = departmentSections(context, pieces);
+        sections.add(forEverything(context, R.string.filter_tags, DepartmentFilter.TAGS, tagOptions(context)));
+        sections.add(forEverything(context, R.string.filter_season, DepartmentFilter.SEASONS, seasonOptions(context)));
+        return sections;
     }
 
-    private static boolean overlap(@Nullable Collection<String> has, Collection<String> wanted) {
-        if (has == null) return false;
-        for (String value : wanted) {
-            if (has.contains(value)) return true;
-        }
-        return false;
-    }
-
-    // ----- The filter sheet for each tab -----
-
-    /** Color, type, tags and season, offering the colors and types these clothes actually have. */
-    public ArrayList<FilterSheet.Group> groupsForClothes(Context context, List<ItemDto> clothes) {
-        ArrayList<FilterSheet.Group> groups = new ArrayList<>();
-        groups.add(new FilterSheet.Group(COLORS, context.getString(R.string.filter_color), null,
-                colorOptions(clothes), colors));
-        groups.add(new FilterSheet.Group(TYPES, context.getString(R.string.filter_type), null,
-                typeOptions(clothes), types));
-        groups.add(new FilterSheet.Group(TAGS, context.getString(R.string.filter_tags), null,
-                tagOptions(context), tags));
-        groups.add(new FilterSheet.Group(SEASONS, context.getString(R.string.filter_season), null,
-                seasonOptions(context), seasons));
-        return groups;
-    }
-
-    /** The same four for outfits: the colors and kinds of piece come from the clothes in them. */
-    public ArrayList<FilterSheet.Group> groupsForOutfits(Context context, List<OutfitDto> outfits) {
-        List<ItemDto> worn = new ArrayList<>();
+    /** The departments of the pieces in the outfits, then the outfits' own category and season. */
+    public static ArrayList<Section> sectionsForOutfits(Context context, List<OutfitDto> outfits) {
+        Map<String, List<ItemDto>> pieces = new LinkedHashMap<>();
         for (OutfitDto outfit : outfits) {
-            for (OutfitDto.Piece piece : outfit.pieces) worn.add(piece.item);
+            for (OutfitDto.Piece piece : outfit.pieces) {
+                add(pieces, DepartmentFilter.departmentOf(piece), piece.item);
+            }
         }
-        ArrayList<FilterSheet.Group> groups = new ArrayList<>();
-        groups.add(new FilterSheet.Group(COLORS, context.getString(R.string.filter_outfit_colors),
-                context.getString(R.string.filter_outfit_colors_hint), colorOptions(worn), colors));
-        groups.add(new FilterSheet.Group(TYPES, context.getString(R.string.filter_outfit_types),
-                context.getString(R.string.filter_outfit_types_hint), typeOptions(worn), types));
-        groups.add(new FilterSheet.Group(TAGS, context.getString(R.string.filter_outfit_category), null,
-                tagOptions(context), tags));
-        groups.add(new FilterSheet.Group(SEASONS, context.getString(R.string.filter_season), null,
-                seasonOptions(context), seasons));
-        return groups;
+        ArrayList<Section> sections = departmentSections(context, pieces);
+        sections.add(forEverything(context, R.string.filter_outfit_category, DepartmentFilter.TAGS,
+                tagOptions(context)));
+        sections.add(forEverything(context, R.string.filter_season, DepartmentFilter.SEASONS, seasonOptions(context)));
+        return sections;
+    }
+
+    private static void add(Map<String, List<ItemDto>> pieces, String department, ItemDto item) {
+        if (department != null) pieces.computeIfAbsent(department, key -> new ArrayList<>()).add(item);
+    }
+
+    /**
+     * For every department that has pieces: their types and colors, and the seasons. The canvas filter
+     * offers the same.
+     */
+    public static ArrayList<Section> departmentSections(Context context, Map<String, List<ItemDto>> pieces) {
+        ArrayList<Section> sections = new ArrayList<>();
+        for (int i = 0; i < DepartmentFilter.DEPARTMENTS.size(); i++) {
+            String department = DepartmentFilter.DEPARTMENTS.get(i);
+            List<ItemDto> own = pieces.get(department);
+            if (own == null) continue;
+            ArrayList<Group> groups = new ArrayList<>();
+            addGroup(groups, DepartmentFilter.TYPES, context.getString(R.string.filter_type), typeOptions(own));
+            addGroup(groups, DepartmentFilter.COLORS, context.getString(R.string.filter_color), colorOptions(own));
+            addGroup(groups, DepartmentFilter.SEASONS, context.getString(R.string.filter_season),
+                    seasonOptions(context));
+            sections.add(new Section(department, context.getString(TITLES[i]), groups));
+        }
+        return sections;
+    }
+
+    private static void addGroup(ArrayList<Group> groups, String key, String title, ArrayList<Option> options) {
+        if (!options.isEmpty()) groups.add(new Group(key, title, options));
+    }
+
+    private static Section forEverything(Context context, int title, String key, ArrayList<Option> options) {
+        ArrayList<Group> groups = new ArrayList<>();
+        groups.add(new Group(key, null, options));
+        return new Section(DepartmentFilter.EVERYTHING, context.getString(title), groups);
     }
 
     /** Every color these clothes have, once, with its dot. The canvas filter offers them too. */

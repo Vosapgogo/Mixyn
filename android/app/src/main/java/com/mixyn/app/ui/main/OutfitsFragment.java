@@ -15,7 +15,8 @@ import com.mixyn.app.api.ApiCallback;
 import com.mixyn.app.api.ApiClient;
 import com.mixyn.app.api.dto.OutfitDto;
 import com.mixyn.app.session.SessionStore;
-import com.mixyn.app.ui.components.FilterSheet;
+import com.mixyn.app.ui.components.DepartmentFilter;
+import com.mixyn.app.ui.components.DepartmentFilterSheet;
 import com.mixyn.app.ui.outfit.OutfitActivity;
 
 import java.util.ArrayList;
@@ -26,7 +27,8 @@ import java.util.List;
  * Reloads every time it becomes visible, so an outfit saved or deleted a moment ago is already right.
  * The search field and the filter above it narrow the grid down (see WardrobeFilter).
  */
-public class OutfitsFragment extends Fragment implements WardrobeFragment.Tab {
+public class OutfitsFragment extends Fragment
+        implements WardrobeFragment.Tab, DepartmentFilterSheet.Host {
 
     private static final int COLUMNS = 2;
     private static final String KEY_FILTER = "outfits_filter";
@@ -59,7 +61,8 @@ public class OutfitsFragment extends Fragment implements WardrobeFragment.Tab {
         view.findViewById(R.id.outfits_clear_filters).setOnClickListener(v -> home().clearFilters());
         // The filter sheet answers here with what was ticked.
         getChildFragmentManager().setFragmentResultListener(KEY_FILTER, getViewLifecycleOwner(), (key, result) -> {
-            home().outfitsFilter().read(result);
+            home().outfitsFilter().setChoices((DepartmentFilter) result
+                    .getSerializable(DepartmentFilterSheet.RESULT_FILTER));
             home().filterChanged();
             showMatches();
         });
@@ -72,8 +75,19 @@ public class OutfitsFragment extends Fragment implements WardrobeFragment.Tab {
     @Override
     public void openFilter() {
         if (saved == null) return; // the choices are made from the outfits, and they aren't here yet
-        FilterSheet.newInstance(KEY_FILTER, home().outfitsFilter().groupsForOutfits(requireContext(), saved))
+        DepartmentFilterSheet.newInstance(KEY_FILTER,
+                        WardrobeFilter.sectionsForOutfits(requireContext(), saved), home().outfitsFilter().choices())
                 .show(getChildFragmentManager(), KEY_FILTER);
+    }
+
+    @Override
+    public int countMatches(DepartmentFilter choices) {
+        if (saved == null) return 0;
+        int count = 0;
+        for (OutfitDto outfit : saved) {
+            if (home().outfitsFilter().matches(requireContext(), outfit, choices)) count++;
+        }
+        return count;
     }
 
     /** Puts the outfits that pass the filter and the search into the grid. */

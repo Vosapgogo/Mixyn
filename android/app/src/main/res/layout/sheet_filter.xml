@@ -1,8 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- FilterSheet: several groups of chips at once (color, type, tags, season). The groups scroll if
-     there are many; Clear all / Show stay at the bottom. -->
+<!-- DepartmentFilterSheet: a list of departments, or the chips of one of them. The content scrolls if
+     there is a lot; Clear / Show stay at the bottom. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:orientation="vertical"
@@ -15,14 +16,38 @@
         android:layout_gravity="center_horizontal"
         android:background="@drawable/bg_sheet_handle" />
 
-    <TextView
+    <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginStart="@dimen/screen_margin"
         android:layout_marginTop="@dimen/space_m"
         android:layout_marginEnd="@dimen/screen_margin"
-        android:text="@string/filter_title"
-        android:textAppearance="@style/TextAppearance.Mixyn.Logo" />
+        android:gravity="center_vertical"
+        android:minHeight="@dimen/icon_button_size"
+        android:orientation="horizontal">
+
+        <!-- Back to the list of departments; only inside one -->
+        <ImageButton
+            android:id="@+id/filter_back"
+            android:layout_width="@dimen/icon_button_size"
+            android:layout_height="@dimen/icon_button_size"
+            android:layout_marginStart="@dimen/back_arrow_inset"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="@string/back"
+            android:padding="@dimen/space_s"
+            android:scaleType="fitCenter"
+            android:src="@drawable/ic_back"
+            android:visibility="gone"
+            app:tint="@color/ink" />
+
+        <TextView
+            android:id="@+id/filter_heading"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:text="@string/filter_title"
+            android:textAppearance="@style/TextAppearance.Mixyn.Logo" />
+    </LinearLayout>
 
     <androidx.core.widget.NestedScrollView
         android:layout_width="match_parent"
@@ -30,7 +55,7 @@
         android:layout_weight="1"
         android:scrollbars="none">
 
-        <!-- One label + one flow of chips per group, added by the sheet -->
+        <!-- The rows of the list, or a label + a flow of chips per group, added by the sheet -->
         <LinearLayout
             android:id="@+id/filter_groups"
             android:layout_width="match_parent"
@@ -66,6 +91,6 @@
             style="@style/Widget.Mixyn.Button.Dark"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="@string/filter_show" />
+            tools:text="Show 12" />
     </LinearLayout>
 </LinearLayout>
