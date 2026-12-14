@@ -32,8 +32,8 @@ import tools.jackson.databind.JsonNode;
  * and when each was last worn (from the calendar), and answers with ids. Every outfit goes through the
  * same trust boundary (StylistService.buildLook: own items only, each in its place, a complete outfit),
  * and every piece shown must be one of the user's own. A message that isn't about clothes gets nothing
- * but the stylist saying what it helps with. The backend keeps no chat: the phone sends the conversation
- * along with each message.
+ * but the stylist saying what it helps with. This service keeps no chat: it is given the conversation,
+ * by ChatService from what it stored, or by an older app along with each message.
  */
 @Service
 public class StylistChatService {
