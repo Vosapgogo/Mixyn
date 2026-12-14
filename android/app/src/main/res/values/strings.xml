@@ -322,7 +322,6 @@
     <string name="joined_last_separator">" and "</string>
 
     <!-- Stylist chat -->
-    <string name="stylist_title">Stylist</string>
     <string name="stylist_new_chat">New chat</string>
     <string name="stylist_intro_title">Ask your stylist</string>
     <string name="stylist_intro_body">Outfits for an occasion, pieces from your closet, or advice on your style. I use only the clothes you own.</string>
