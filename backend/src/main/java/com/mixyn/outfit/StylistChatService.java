@@ -82,6 +82,9 @@ public class StylistChatService {
             they rarely wear), and a look or pieces that put a tip into practice. Never suggest buying \
             new clothes: Mixyn is about wearing what you have.
             - Give advice in reply, with looks or itemIds whenever they help.
+            Whenever the reply names a color, write it as [[CODE|word]]: CODE is the closest of %s; word is \
+            the color word exactly as it reads in your sentence, in the reply's language. For example: \
+            "your [[NAVY|navy]] skirt". Mark colors in reply only.
             If there is an earlier conversation, the new message continues it ("make the second one \
             warmer" means the second outfit you showed last).
 
@@ -144,7 +147,8 @@ public class StylistChatService {
         }
         Map<Long, Worn> worn = worn(wears.findByUserIdOrderByWornOn(userId),
                 outfits.findByUserIdOrderByCreatedAtDesc(userId));
-        String prompt = PROMPT.formatted(StylistService.describeWeather(weather.forUser(userId).orElse(null)),
+        String prompt = PROMPT.formatted(ColorMarks.CODES,
+                StylistService.describeWeather(weather.forUser(userId).orElse(null)),
                 LocalDate.now(), describeHistory(history), message.trim(), describe(wardrobe, worn));
         Optional<JsonNode> answer = gemini.generate(prompt, null, SCHEMA, true);
         if (answer.isEmpty()) {
@@ -159,10 +163,7 @@ public class StylistChatService {
      * once each. A message the model calls off-topic gets no outfits or pieces at all.
      */
     static ChatAnswer interpret(List<Item> wardrobe, JsonNode node, Random random) {
-        String reply = node.path("reply").asString("").trim();
-        if (reply.length() > MAX_REPLY) {
-            reply = reply.substring(0, MAX_REPLY).trim() + "…";
-        }
+        String reply = ColorMarks.cut(ColorMarks.check(node.path("reply").asString("").trim()), MAX_REPLY);
         if (node.path("offTopic").asBoolean(false)) {
             return new ChatAnswer(reply.isEmpty() ? OFF_TOPIC_REPLY : reply, true, List.of(), List.of());
         }

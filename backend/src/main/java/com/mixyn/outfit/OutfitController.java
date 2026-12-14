@@ -50,7 +50,9 @@ public class OutfitController {
     /** The Stylist chat: one message in, the stylist's answer out. The phone sends the chat so far. */
     @PostMapping("/api/users/{userId}/stylist/chat")
     public ChatResponse chat(@PathVariable Long userId, @Valid @RequestBody ChatRequest request) {
-        return ChatResponse.from(chat.answer(userId, request.message(), request.history()));
+        // The app that still asks here shows the text as it is.
+        ChatResponse answer = ChatResponse.from(chat.answer(userId, request.message(), request.history()));
+        return new ChatResponse(ColorMarks.strip(answer.reply()), answer.offTopic(), answer.looks(), answer.items());
     }
 
     @PostMapping("/api/users/{userId}/outfits/generate")
