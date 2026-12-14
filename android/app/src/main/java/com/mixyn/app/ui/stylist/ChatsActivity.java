@@ -1,5 +1,6 @@
 package com.mixyn.app.ui.stylist;
 
+import android.content.Context;
 import android.content.Intent;
 import android.os.Bundle;
 import android.text.InputFilter;
@@ -48,14 +49,11 @@ import java.util.function.Consumer;
 import retrofit2.Call;
 
 /**
- * The kept Stylist chats, in folders or on their own. A tap opens a chat in the Stylist (the result of
- * this screen); a chat's menu renames, moves or deletes it, and a long press on a folder renames or
- * deletes the folder.
+ * The Stylist, as opened from the bottom bar: the kept chats, in folders or on their own, and New chat.
+ * A tap opens a chat; a chat's menu renames, moves or deletes it, and a long press on a folder renames
+ * or deletes the folder.
  */
 public class ChatsActivity extends BaseActivity {
-
-    /** The result: which chat to show, or -1 for a new one. */
-    static final String EXTRA_CHAT_ID = "chatId";
 
     private static final DateTimeFormatter DAY = DateTimeFormatter.ofPattern("d MMMM", Locale.ENGLISH);
     private static final int MAX_FOLDER_NAME = 40;
@@ -67,6 +65,10 @@ public class ChatsActivity extends BaseActivity {
     private LinearLayout list;
     private ChatHistoryDto history;
 
+    public static void start(Context context) {
+        context.startActivity(new Intent(context, ChatsActivity.class));
+    }
+
     @Override
     protected void onCreate(@Nullable Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -76,13 +78,14 @@ public class ChatsActivity extends BaseActivity {
         list = findViewById(R.id.chats_list);
         findViewById(R.id.chats_back).setOnClickListener(v -> getOnBackPressedDispatcher().onBackPressed());
         findViewById(R.id.chats_new_folder).setOnClickListener(v -> newFolder(null));
-        findViewById(R.id.chats_new).setOnClickListener(v -> pick(-1));
-        load();
+        findViewById(R.id.chats_new).setOnClickListener(v -> StylistChatActivity.start(this, StylistChatActivity.NEW_CHAT));
     }
 
-    private void pick(long chatId) {
-        setResult(RESULT_OK, new Intent().putExtra(EXTRA_CHAT_ID, chatId));
-        finish();
+    /** Every time the list shows: a chat may have been written in meanwhile. */
+    @Override
+    protected void onStart() {
+        super.onStart();
+        load();
     }
 
     private void load() {
@@ -171,7 +174,7 @@ public class ChatsActivity extends BaseActivity {
         more.setImageResource(R.drawable.ic_more);
         more.setContentDescription(getString(R.string.chats_options));
         more.setOnClickListener(v -> chatMenu(chat));
-        row.setOnClickListener(v -> pick(chat.id));
+        row.setOnClickListener(v -> StylistChatActivity.start(this, chat.id));
         if (inFolder) inFolder(row);
     }
 
@@ -231,10 +234,7 @@ public class ChatsActivity extends BaseActivity {
         action(sheet, R.drawable.ic_folder, getString(R.string.chats_move), R.color.ink, () -> moveMenu(chat));
         action(sheet, R.drawable.ic_delete, getString(R.string.chats_delete), R.color.remove,
                 () -> confirm(R.string.chats_delete_title, R.string.chats_delete_body,
-                        () -> call(api.deleteChat(userId, chat.id), nothing -> {
-                            StylistChatActivity.forget(chat.id);
-                            load();
-                        })));
+                        () -> call(api.deleteChat(userId, chat.id), nothing -> load())));
         sheet.show();
     }
 

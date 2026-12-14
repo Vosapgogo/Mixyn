@@ -11,8 +11,6 @@ import android.widget.LinearLayout;
 import android.widget.TextView;
 import android.widget.Toast;
 
-import androidx.activity.result.ActivityResultLauncher;
-import androidx.activity.result.contract.ActivityResultContracts;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -40,44 +38,28 @@ import java.util.Map;
 import retrofit2.Call;
 
 /**
- * The Stylist chat, opened from the bottom bar. The user writes a request in their own words; the
- * stylist answers with a message and, where it helps, outfit cards (each opens on the canvas, to be
- * changed and saved) or pictures of pieces (each opens its item card).
- *
- * The backend keeps the chats; the history button opens them (ChatsActivity). The one on screen also
- * stays in memory while the app runs, so leaving it for the canvas or an item card and coming back keeps
- * it; New chat starts another, and so does another account.
+ * One Stylist chat, opened from the list of chats (ChatsActivity): a kept one, or a new one. The user
+ * writes a request in their own words; the stylist answers with a message and, where it helps, outfit
+ * cards (each opens on the canvas, to be changed and saved) or pictures of pieces (each opens its item
+ * card). The backend keeps the chat.
  */
 public class StylistChatActivity extends BaseActivity implements ChatAdapter.Listener {
 
-    private static final long NEW_CHAT = -1;
+    private static final String EXTRA_CHAT_ID = "chatId";
+    static final long NEW_CHAT = -1;
 
-    /** The chat on screen, which kept one it is, and whose it is. */
-    private static final List<ChatMessage> chat = new ArrayList<>();
-    private static long chatUserId = -1;
-    private static long chatId = NEW_CHAT;
-
+    private final List<ChatMessage> chat = new ArrayList<>();
+    /** Which kept chat is on screen; NEW_CHAT until the first answer is kept. */
+    private long chatId = NEW_CHAT;
     private long userId;
     private ChatAdapter adapter;
     private RecyclerView messages;
     private EditText input;
     private boolean waiting;
 
-    private final ActivityResultLauncher<Intent> history = registerForActivityResult(
-            new ActivityResultContracts.StartActivityForResult(), result -> {
-                Intent data = result.getData();
-                if (data != null) {
-                    long picked = data.getLongExtra(ChatsActivity.EXTRA_CHAT_ID, NEW_CHAT);
-                    if (picked == NEW_CHAT) newChat();
-                    else open(picked);
-                } else if (chatId == NEW_CHAT) {
-                    // The chat on screen was deleted in the history.
-                    newChat();
-                }
-            });
-
-    public static void start(Context context) {
-        context.startActivity(new Intent(context, StylistChatActivity.class));
+    /** @param chatId the kept chat to show, or NEW_CHAT */
+    static void start(Context context, long chatId) {
+        context.startActivity(new Intent(context, StylistChatActivity.class).putExtra(EXTRA_CHAT_ID, chatId));
     }
 
     @Override
@@ -85,11 +67,6 @@ public class StylistChatActivity extends BaseActivity implements ChatAdapter.Lis
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_stylist_chat);
         userId = new SessionStore(this).getUserId();
-        if (userId != chatUserId) {
-            chat.clear();
-            chatId = NEW_CHAT;
-            chatUserId = userId;
-        }
 
         messages = findViewById(R.id.stylist_messages);
         input = findViewById(R.id.stylist_input);
@@ -101,9 +78,6 @@ public class StylistChatActivity extends BaseActivity implements ChatAdapter.Lis
 
         findViewById(R.id.stylist_back).setOnClickListener(v -> getOnBackPressedDispatcher().onBackPressed());
         findViewById(R.id.stylist_new_chat).setOnClickListener(v -> newChat());
-        findViewById(R.id.stylist_history).setOnClickListener(v -> {
-            if (!waiting) history.launch(new Intent(this, ChatsActivity.class));
-        });
         findViewById(R.id.stylist_send).setOnClickListener(v -> send(input.getText().toString()));
 
         LinearLayout suggestions = findViewById(R.id.stylist_suggestions);
@@ -117,17 +91,21 @@ public class StylistChatActivity extends BaseActivity implements ChatAdapter.Lis
             suggestions.addView(chip);
         }
         showIntro();
+
+        long opened = savedInstanceState != null ? savedInstanceState.getLong(EXTRA_CHAT_ID, NEW_CHAT)
+                : getIntent().getLongExtra(EXTRA_CHAT_ID, NEW_CHAT);
+        if (opened != NEW_CHAT) open(opened);
+    }
+
+    @Override
+    protected void onSaveInstanceState(@NonNull Bundle outState) {
+        super.onSaveInstanceState(outState);
+        outState.putLong(EXTRA_CHAT_ID, chatId);
     }
 
     /** Before the first message: what the stylist does, and a few requests to start with. */
     private void showIntro() {
         findViewById(R.id.stylist_intro).setVisibility(chat.isEmpty() && !waiting ? View.VISIBLE : View.GONE);
-    }
-
-    /** The history deleted a chat: if it is the one on screen, it is gone from there too. */
-    static void forget(long deleted) {
-        // The screen still shows its messages: they are cleared when the history closes.
-        if (deleted == chatId) chatId = NEW_CHAT;
     }
 
     private void newChat() {
@@ -141,12 +119,14 @@ public class StylistChatActivity extends BaseActivity implements ChatAdapter.Lis
 
     /** A kept chat takes the screen. */
     private void open(long id) {
+        chatId = id;
+        waiting = true;
+        showIntro();
         ApiClient.get(this).chat(userId, id).enqueue(new ApiCallback<>(this) {
             @Override
             protected void onSuccess(@Nullable ChatDetailDto detail) {
                 if (detail == null) return;
-                chatId = detail.chat.id;
-                chat.clear();
+                waiting = false;
                 for (ChatDetailDto.Message message : detail.messages) chat.add(ChatMessage.kept(message));
                 adapter.notifyDataSetChanged();
                 messages.scrollToPosition(adapter.getItemCount() - 1);
@@ -156,6 +136,7 @@ public class StylistChatActivity extends BaseActivity implements ChatAdapter.Lis
             @Override
             protected void onError(@Nullable String code, @NonNull String message) {
                 Toast.makeText(StylistChatActivity.this, message, Toast.LENGTH_LONG).show();
+                finish(); // back to the list
             }
         });
     }

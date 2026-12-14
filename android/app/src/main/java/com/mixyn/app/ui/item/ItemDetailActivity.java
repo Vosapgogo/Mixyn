@@ -37,7 +37,7 @@ import com.mixyn.app.ui.components.OptionsSheet.Mode;
 import com.mixyn.app.ui.components.OptionsSheet.Option;
 import com.mixyn.app.ui.main.AddMenuSheet;
 import com.mixyn.app.ui.main.MainActivity;
-import com.mixyn.app.ui.stylist.StylistChatActivity;
+import com.mixyn.app.ui.stylist.ChatsActivity;
 import com.mixyn.app.ui.outfit.OutfitActivity;
 
 import java.time.LocalDate;
@@ -268,7 +268,7 @@ public class ItemDetailActivity extends BaseActivity
         switch (tab) {
             case HOME -> finish(); // the wardrobe is right behind this card
             case CALENDAR, FRIENDS -> startActivity(MainActivity.tabIntent(this, tab));
-            case STYLIST -> StylistChatActivity.start(this);
+            case STYLIST -> ChatsActivity.start(this);
         }
     }
 

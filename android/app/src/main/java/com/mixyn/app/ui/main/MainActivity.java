@@ -20,7 +20,7 @@ import com.mixyn.app.session.SessionStore;
 import com.mixyn.app.ui.additem.AddSourceSheet;
 import com.mixyn.app.ui.base.BaseActivity;
 import com.mixyn.app.ui.components.MixynBottomBar;
-import com.mixyn.app.ui.stylist.StylistChatActivity;
+import com.mixyn.app.ui.stylist.ChatsActivity;
 
 import java.util.List;
 import java.util.Map;
@@ -169,7 +169,7 @@ public class MainActivity extends BaseActivity implements MixynBottomBar.Listene
             case HOME -> show(new WardrobeFragment(), tab);
             case CALENDAR -> show(new CalendarFragment(), tab);
             case FRIENDS -> show(new FriendsFragment(), tab);
-            case STYLIST -> StylistChatActivity.start(this);
+            case STYLIST -> ChatsActivity.start(this);
         }
     }
 
