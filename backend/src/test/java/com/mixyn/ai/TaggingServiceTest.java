@@ -7,10 +7,13 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import org.junit.jupiter.api.Test;
 
+import java.util.List;
+
 import com.mixyn.ai.TaggingService.Box;
 import com.mixyn.ai.TaggingService.Opening;
 import com.mixyn.ai.TaggingService.Subject;
 import com.mixyn.ai.TaggingService.Tags;
+import com.mixyn.item.ItemPattern;
 import com.mixyn.item.Category;
 import com.mixyn.item.ItemType;
 
@@ -84,5 +87,15 @@ class TaggingServiceTest {
     private Box boxOf(String box) throws Exception {
         return TaggingService.validate(json.readTree(
                 "{\"subject\": \"SINGLE_ITEM\", \"onBody\": true, \"box\": " + box + "}")).box();
+    }
+
+    @Test
+    void keepsOnlyListedPatternMaterialAndSeasons() throws Exception {
+        Fabric fabric = TaggingService.validate(json.readTree("""
+                {"subject": "SINGLE_ITEM", "pattern": "STRIPED", "material": "velvet",
+                 "seasons": ["Winter", "Monsoon", "Autumn"]}""")).fabric();
+        assertEquals(ItemPattern.STRIPED, fabric.pattern());
+        assertNull(fabric.material());
+        assertEquals(List.of("Autumn", "Winter"), fabric.seasons());
     }
 }

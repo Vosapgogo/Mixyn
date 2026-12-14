@@ -23,6 +23,19 @@ public class ItemTypeController {
         }
     }
 
+    public record Choice(String code, String label) {
+    }
+
+    public record FabricChoices(List<Choice> patterns, List<Choice> materials) {
+    }
+
+    @GetMapping("/api/item-fabrics")
+    public FabricChoices fabrics() {
+        return new FabricChoices(
+                Arrays.stream(ItemPattern.values()).map(p -> new Choice(p.name(), p.getLabel())).toList(),
+                Arrays.stream(ItemMaterial.values()).map(m -> new Choice(m.name(), m.getLabel())).toList());
+    }
+
     @GetMapping("/api/item-colors")
     public List<ItemColorResponse> colors() {
         return Arrays.stream(ItemColor.values()).map(ItemColorResponse::from).toList();

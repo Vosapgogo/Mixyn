@@ -13,7 +13,7 @@ public final class ItemDtos {
      * openFront: the user says the piece is worn open down the front (true) or closed (false).
      */
     public record ItemUpdate(String type, List<String> colors, String name, List<String> tags,
-            List<String> seasons, Boolean openFront) {
+            List<String> seasons, Boolean openFront, String pattern, String material) {
     }
 
     /**
@@ -61,7 +61,8 @@ public final class ItemDtos {
      */
     public record ItemResponse(Long id, String imageUrl, String type, String typeLabel, Category category,
             Category alsoCategory, boolean underLayer, List<Integer> opening, List<ColorResponse> colors, String colorName, String colorHex, int scale,
-            String name, List<String> tags, List<String> seasons, Instant createdAt) {
+            String name, List<String> tags, List<String> seasons, Instant createdAt, String pattern,
+            String patternLabel, String material, String materialLabel) {
 
         public static ItemResponse from(Item item) {
             List<String> tags = Labels.split(item.getTags());
@@ -73,7 +74,11 @@ public final class ItemDtos {
             return new ItemResponse(item.getId(), "/images/" + item.getImageFile(),
                     type == null ? null : type.name(), type == null ? null : type.getLabel(), item.getCategory(),
                     item.getAlsoCategory(), item.canGoUnder(), item.getOpening(), colors, main == null ? null : main.label(), main == null ? null : main.hex(), item.getScale(), item.getName(), tags, Labels.split(item.getSeason()),
-                    item.getCreatedAt());
+                    item.getCreatedAt(),
+                    item.getPattern() == null ? null : item.getPattern().name(),
+                    item.getPattern() == null ? null : item.getPattern().getLabel(),
+                    item.getMaterial() == null ? null : item.getMaterial().name(),
+                    item.getMaterial() == null ? null : item.getMaterial().getLabel());
         }
     }
 }

@@ -7,6 +7,7 @@ import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -17,6 +18,7 @@ import org.springframework.stereotype.Service;
 
 import com.google.genai.types.Schema;
 import com.google.genai.types.Type;
+import com.mixyn.ai.GeminiJson.Picture;
 import com.mixyn.item.Category;
 import com.mixyn.item.ItemColor;
 import com.mixyn.item.ItemType;
@@ -35,8 +37,8 @@ public class TaggingService {
      * @param opening for a piece shown open down the front, where the opening is; null for a closed one
      */
     public record Tags(Subject subject, ItemType type, Category category, List<ItemColor> colors,
-            boolean onBody, Box box, Opening opening) {
-        public static final Tags NONE = new Tags(null, null, null, List.of(), false, null, null);
+            boolean onBody, Box box, Opening opening, Fabric fabric) {
+        public static final Tags NONE = new Tags(null, null, null, List.of(), false, null, null, Fabric.NONE);
     }
 
     /**
@@ -114,11 +116,11 @@ public class TaggingService {
             - colors: the item's 1 to 3 most visible colors from the allowed list, the main color first. \
             Use one color for a plain item; add more only for clearly multi-colored items (stripes, prints, \
             color blocks). Ignore tiny details such as buttons, labels and stitching.
-            """;
+            """ + Fabric.PROMPT;
 
     private static final Schema SCHEMA = Schema.builder()
             .type(Type.Known.OBJECT)
-            .properties(Map.of(
+            .properties(withFabric(Map.of(
                     "subject", Schema.builder().type(Type.Known.STRING)
                             .enum_(List.of("SINGLE_ITEM", "PERSON", "MULTIPLE_ITEMS", "NOT_CLOTHING")).build(),
                     "onBody", Schema.builder().type(Type.Known.BOOLEAN).build(),
@@ -137,9 +139,22 @@ public class TaggingService {
                     "colors", Schema.builder().type(Type.Known.ARRAY)
                             .items(Schema.builder().type(Type.Known.STRING)
                                     .enum_(Arrays.stream(ItemColor.values()).map(Enum::name).toList()).build())
-                            .minItems(1L).maxItems((long) ItemColor.MAX_PER_ITEM).build()))
-            .required(List.of("subject", "onBody", "box", "front", "opening", "type", "category", "colors"))
+                            .minItems(1L).maxItems((long) ItemColor.MAX_PER_ITEM).build())))
+            .required(withFabric(List.of("subject", "onBody", "box", "front", "opening", "type", "category",
+                    "colors")))
             .build();
+
+    static Map<String, Schema> withFabric(Map<String, Schema> properties) {
+        Map<String, Schema> all = new LinkedHashMap<>(properties);
+        all.putAll(Fabric.properties());
+        return all;
+    }
+
+    static List<String> withFabric(List<String> required) {
+        List<String> all = new ArrayList<>(required);
+        all.addAll(Fabric.REQUIRED);
+        return all;
+    }
 
     private final GeminiJson gemini;
 
@@ -160,6 +175,50 @@ public class TaggingService {
         // Naming what a photo shows needs no thinking, and without it the answer comes three times faster.
         Optional<JsonNode> answer = gemini.generate(PROMPT, jpeg, SCHEMA, false, hedge);
         return answer.map(TaggingService::validate).orElse(Tags.NONE);
+    }
+
+    private static final String DESCRIBE_PROMPT = """
+            Each photo shows one clothing item, bag or accessory on white. For every photo give its number \
+            and:
+            """ + Fabric.PROMPT;
+
+    private static final Schema DESCRIBE_SCHEMA = Schema.builder()
+            .type(Type.Known.OBJECT)
+            .properties(Map.of("pieces", Schema.builder().type(Type.Known.ARRAY)
+                    .items(Schema.builder().type(Type.Known.OBJECT)
+                            .properties(withFabric(Map.of("photo",
+                                    Schema.builder().type(Type.Known.INTEGER).build())))
+                            .required(withFabric(List.of("photo")))
+                            .build())
+                    .build()))
+            .required(List.of("pieces"))
+            .build();
+
+    /**
+     * The pattern, material and seasons of pieces already in the closet, several in one request: by the
+     * picture's place in the list. A picture the AI didn't answer for is missing.
+     */
+    public Map<Integer, Fabric> describe(List<byte[]> itemPngs) {
+        List<Picture> pictures = new ArrayList<>();
+        for (int i = 0; i < itemPngs.size(); i++) {
+            byte[] jpeg = onWhiteJpeg(itemPngs.get(i));
+            if (jpeg != null) {
+                pictures.add(new Picture("Photo " + (i + 1) + ":", jpeg));
+            }
+        }
+        if (pictures.isEmpty()) {
+            return Map.of();
+        }
+        Map<Integer, Fabric> found = new LinkedHashMap<>();
+        gemini.generatePatiently(DESCRIBE_PROMPT, pictures, DESCRIBE_SCHEMA).ifPresent(answer -> {
+            for (JsonNode piece : answer.path("pieces")) {
+                int index = piece.path("photo").asInt(0) - 1;
+                if (index >= 0 && index < itemPngs.size()) {
+                    found.put(index, Fabric.read(piece));
+                }
+            }
+        });
+        return found;
     }
 
     /** The model's answer is untrusted input: keep only values that are really valid. */
@@ -184,7 +243,8 @@ public class TaggingService {
         // fromCodes drops anything that isn't in the palette and keeps at most three.
         return new Tags(subject, type, category, ItemColor.fromCodes(codes),
                 node.path("onBody").asBoolean(false), box(node.path("box")),
-                "OPEN".equals(node.path("front").asString("")) ? opening(node.path("opening")) : null);
+                "OPEN".equals(node.path("front").asString("")) ? opening(node.path("opening")) : null,
+                Fabric.read(node));
     }
 
     /**

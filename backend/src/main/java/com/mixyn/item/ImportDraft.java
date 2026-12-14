@@ -48,6 +48,17 @@ public class ImportDraft {
     @Column(length = 40)
     private String opening;
 
+    @Enumerated(EnumType.STRING)
+    @Column(length = 20)
+    private ItemPattern pattern;
+
+    @Enumerated(EnumType.STRING)
+    @Column(length = 20)
+    private ItemMaterial material;
+
+    @Column(length = 30)
+    private String season;
+
     protected ImportDraft() {
     }
 
@@ -60,6 +71,9 @@ public class ImportDraft {
         this.category = item.getCategory();
         this.colors = item.getColors().stream().map(Enum::name).collect(Collectors.joining(","));
         this.opening = item.getOpening().stream().map(String::valueOf).collect(Collectors.joining(","));
+        this.pattern = item.getPattern();
+        this.material = item.getMaterial();
+        this.season = item.getSeason();
     }
 
     public Item toItem(Long userId) {
@@ -68,6 +82,9 @@ public class ImportDraft {
         if (opening != null && !opening.isBlank()) {
             item.setOpening(Arrays.stream(opening.split(",")).map(Integer::valueOf).toList());
         }
+        item.setPattern(pattern);
+        item.setMaterial(material);
+        item.setSeason(season);
         return item;
     }
 

@@ -17,6 +17,7 @@ import org.springframework.transaction.annotation.Transactional;
 import com.mixyn.ai.AiBudget;
 import com.mixyn.ai.CutoutService;
 import com.mixyn.ai.CutoutService.ClothMasks;
+import com.mixyn.ai.Fabric;
 import com.mixyn.ai.PieceFinder;
 import com.mixyn.ai.PieceFinder.Found;
 import com.mixyn.ai.PieceFinder.Piece;
@@ -141,6 +142,7 @@ public class ItemService {
         }
         String file = storage.save(cutout);
         Item item = new Item(userId, file, tags.type(), tags.category(), tags.colors());
+        fill(item, tags.fabric());
         // The opening was measured on the picture the AI saw, so it is dropped if that picture was cut again.
         if (tags.opening() != null && !cutToBox && canBeOpen(item)) {
             item.setOpening(tags.opening().numbers());
@@ -190,6 +192,7 @@ public class ItemService {
                         cutouts.cutPiece(image, piece.box(), mask, mask == null ? worn : null,
                                 piece.category() == Category.SHOES));
                 Item item = new Item(userId, storage.save(png), piece.type(), piece.category(), piece.colors());
+                fill(item, piece.fabric());
                 pieces.add(new Prepared(item, piece.covered()));
             } catch (RuntimeException e) {
                 log.warn("A {} could not be cut out of a photo: {}", piece.type(), e.toString());
@@ -313,6 +316,10 @@ public class ItemService {
         throw new ApiException(HttpStatus.BAD_REQUEST, code, message);
     }
 
+    private static void fill(Item item, Fabric fabric) {
+        item.fill(fabric.pattern(), fabric.material(), fabric.seasons());
+    }
+
     /** Only tops and outerwear have a front that can be worn open. */
     private static boolean canBeOpen(Item item) {
         return item.fits(Category.TOP) || item.fits(Category.OUTERWEAR);
@@ -356,6 +363,20 @@ public class ItemService {
                 throw invalid("Choose up to " + ItemColor.MAX_PER_ITEM + " colors from the list");
             }
             item.setColors(colors);
+        }
+        if (update.pattern() != null) {
+            ItemPattern pattern = ItemPattern.from(update.pattern());
+            if (pattern == null) {
+                throw invalid("Choose a pattern from the list");
+            }
+            item.setPattern(pattern);
+        }
+        if (update.material() != null) {
+            ItemMaterial material = ItemMaterial.from(update.material());
+            if (material == null) {
+                throw invalid("Choose a material from the list");
+            }
+            item.setMaterial(material);
         }
         if (update.name() != null) {
             String name = update.name().trim();

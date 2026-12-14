@@ -36,7 +36,12 @@ public class PieceFinder {
      * @param worn    the person in the photo wears or carries it (false for a piece on a hanger or the floor)
      */
     public record Piece(ItemType type, Category category, List<ItemColor> colors, Box box, boolean covered,
-            boolean worn) {
+            boolean worn, Fabric fabric) {
+
+        public Piece(ItemType type, Category category, List<ItemColor> colors, Box box, boolean covered,
+                boolean worn) {
+            this(type, category, colors, box, covered, worn, Fabric.NONE);
+        }
     }
 
     /**
@@ -88,7 +93,8 @@ public class PieceFinder {
               * worn: true only if the person is wearing or carrying the piece right now. False for clothes \
             on a hanger, a hook, a chair or the floor, even right next to the person, and false for every \
             piece when there is no person.
-            """;
+            And for each piece:
+            """ + Fabric.PROMPT;
 
     private static final Schema SCHEMA = schema();
 
@@ -123,7 +129,7 @@ public class PieceFinder {
             }
             pieces.add(new Piece(ItemType.fromCode(piece.path("type").asString("")), category,
                     ItemColor.fromCodes(codes), box, piece.path("covered").asBoolean(false),
-                    piece.path("worn").asBoolean(false)));
+                    piece.path("worn").asBoolean(false), Fabric.read(piece)));
         }
         return new Found(node.path("onPerson").asBoolean(false), TaggingService.box(node.path("person")),
                 joinPairs(pieces));
@@ -148,7 +154,7 @@ public class PieceFinder {
                     Box box = new Box(Math.min(a.box().top(), b.box().top()), Math.min(a.box().left(), b.box().left()),
                             Math.max(a.box().bottom(), b.box().bottom()), Math.max(a.box().right(), b.box().right()));
                     joined.set(i, new Piece(a.type(), a.category(), a.colors(), box, a.covered() || b.covered(),
-                            a.worn() || b.worn()));
+                            a.worn() || b.worn(), a.fabric()));
                     joined.remove(j);
                     j = i; // the bigger box may now reach another one
                 }
@@ -166,7 +172,7 @@ public class PieceFinder {
 
     private static Schema schema() {
         Schema integer = Schema.builder().type(Type.Known.INTEGER).build();
-        Schema piece = Schema.builder().type(Type.Known.OBJECT).properties(Map.of(
+        Schema piece = Schema.builder().type(Type.Known.OBJECT).properties(TaggingService.withFabric(Map.of(
                 "type", Schema.builder().type(Type.Known.STRING)
                         .enum_(Arrays.stream(ItemType.values()).map(Enum::name).toList()).build(),
                 "category", Schema.builder().type(Type.Known.STRING)
@@ -177,8 +183,10 @@ public class PieceFinder {
                         .minItems(1L).maxItems((long) ItemColor.MAX_PER_ITEM).build(),
                 "box", Schema.builder().type(Type.Known.ARRAY).items(integer).minItems(4L).maxItems(4L).build(),
                 "covered", Schema.builder().type(Type.Known.BOOLEAN).build(),
-                "worn", Schema.builder().type(Type.Known.BOOLEAN).build()))
-                .required(List.of("type", "category", "colors", "box", "covered", "worn")).build();
+                "worn", Schema.builder().type(Type.Known.BOOLEAN).build())))
+                .required(TaggingService.withFabric(List.of("type", "category", "colors", "box", "covered",
+                        "worn")))
+                .build();
         return Schema.builder().type(Type.Known.OBJECT).properties(Map.of(
                 "onPerson", Schema.builder().type(Type.Known.BOOLEAN).build(),
                 "person", Schema.builder().type(Type.Known.ARRAY).items(integer).minItems(4L).maxItems(4L).build(),

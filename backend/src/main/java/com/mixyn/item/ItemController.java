@@ -27,9 +27,17 @@ import com.mixyn.user.AuthInterceptor;
 public class ItemController {
 
     private final ItemService itemService;
+    private final ClosetService closet;
 
-    public ItemController(ItemService itemService) {
+    public ItemController(ItemService itemService, ClosetService closet) {
         this.itemService = itemService;
+        this.closet = closet;
+    }
+
+    /** One batch of "Analyze my closet"; the app asks again while pieces remain. */
+    @PostMapping("/api/users/{userId}/items/analyze")
+    public ClosetService.Analyzed analyze(@PathVariable Long userId) {
+        return closet.analyze(userId);
     }
 
     @PostMapping("/api/users/{userId}/items")

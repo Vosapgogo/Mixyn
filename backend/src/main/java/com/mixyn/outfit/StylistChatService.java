@@ -82,6 +82,9 @@ public class StylistChatService {
             they rarely wear), and a look or pieces that put a tip into practice. Never suggest buying \
             new clothes: Mixyn is about wearing what you have.
             - Give advice in reply, with looks or itemIds whenever they help.
+            - Mind patterns and materials in every outfit and tip: one patterned piece with plain ones is \
+            safe, two patterns only when they share a color; mix textures (denim with knit, leather with \
+            silk) and name them when they are the point.
             Whenever the reply names a color, write it as [[CODE|word]]: CODE is the closest of %s; word is \
             the color word exactly as it reads in your sentence, in the reply's language. For example: \
             "your [[NAVY|navy]] skirt". Mark colors in reply only.
@@ -92,7 +95,7 @@ public class StylistChatService {
 
             %sUser's message now: %s
 
-            Wardrobe (id | category | type | colors | name | tags | seasons | worn):
+            Wardrobe (id | category | type | colors | name | tags | seasons | pattern | material | worn):
             %s
             """;
 

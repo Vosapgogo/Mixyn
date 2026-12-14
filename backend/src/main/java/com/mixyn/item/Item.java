@@ -67,6 +67,14 @@ public class Item {
     @Column(length = 40)
     private String opening;
 
+    @Enumerated(EnumType.STRING)
+    @Column(length = 20)
+    private ItemPattern pattern;
+
+    @Enumerated(EnumType.STRING)
+    @Column(length = 20)
+    private ItemMaterial material;
+
     @Column(name = "created_at", nullable = false)
     private Instant createdAt = Instant.now();
 
@@ -165,6 +173,40 @@ public class Item {
 
     public void setSeason(String season) {
         this.season = season;
+    }
+
+    public ItemPattern getPattern() {
+        return pattern;
+    }
+
+    public void setPattern(ItemPattern pattern) {
+        this.pattern = pattern;
+    }
+
+    public ItemMaterial getMaterial() {
+        return material;
+    }
+
+    public void setMaterial(ItemMaterial material) {
+        this.material = material;
+    }
+
+    /** Takes what the AI saw for the fields that are still empty; the user's choices stay. */
+    public void fill(ItemPattern seenPattern, ItemMaterial seenMaterial, List<String> seenSeasons) {
+        if (pattern == null) {
+            pattern = seenPattern;
+        }
+        if (material == null) {
+            material = seenMaterial;
+        }
+        if (season == null && !seenSeasons.isEmpty()) {
+            season = Labels.joinSeasons(seenSeasons);
+        }
+    }
+
+    /** Whether the AI has something left to say about it. */
+    public boolean missesFabric() {
+        return pattern == null || material == null || season == null;
     }
 
     public List<ItemColor> getColors() {

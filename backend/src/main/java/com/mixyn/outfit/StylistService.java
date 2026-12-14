@@ -83,6 +83,9 @@ public class StylistService {
             the type (a blazer and loafers are smarter than a hoodie and sneakers), the tags the user \
             gave (Work, Casual, Night out, Date night, Streetwear, Sports, Cozy, Favorites) and the seasons.
             - Always make the colors and styles of the chosen pieces go well together.
+            - Mind patterns and materials: one patterned piece with plain ones is safe; two patterns only \
+            when they share a color and differ in scale. Mix textures (denim with knit, leather with silk or \
+            cotton) and keep the warmth of the materials to the weather: linen for heat, wool and knit for cold.
             - If the weather is given, dress for it: warmer pieces and an outer layer when it is cold, \
             lighter pieces when it is warm, sensible shoes in rain or snow. In the cold, add a beanie, a scarf \
             and gloves if the user owns them; in hot sunny weather a cap, hat or headscarf and sunglasses. \
@@ -96,7 +99,7 @@ public class StylistService {
             Set hintMatched to true if the outfit genuinely fits the request (or there is no request); \
             false only if the wardrobe has nothing suitable for it — then still return the best outfit you can.
 
-            Wardrobe (id | category | type | colors | name | tags | seasons):
+            Wardrobe (id | category | type | colors | name | tags | seasons | pattern | material):
             %s
             """;
 
@@ -198,7 +201,9 @@ public class StylistService {
                                 : item.getColors().stream().map(ItemColor::getLabel).collect(Collectors.joining(", ")),
                         orDash(item.getName()),
                         orDash(item.getTags()),
-                        orDash(item.getSeason())))
+                        orDash(item.getSeason()),
+                        item.getPattern() == null ? "-" : item.getPattern().getLabel(),
+                        item.getMaterial() == null ? "-" : item.getMaterial().getLabel()))
                 .collect(Collectors.joining("\n"));
     }
 
