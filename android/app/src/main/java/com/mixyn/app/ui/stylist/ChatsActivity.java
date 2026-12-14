@@ -1,0 +1,351 @@
+package com.mixyn.app.ui.stylist;
+
+import android.content.Intent;
+import android.os.Bundle;
+import android.text.InputFilter;
+import android.view.LayoutInflater;
+import android.view.View;
+import android.widget.EditText;
+import android.widget.ImageButton;
+import android.widget.ImageView;
+import android.widget.LinearLayout;
+import android.widget.TextView;
+import android.widget.Toast;
+
+import androidx.annotation.ColorRes;
+import androidx.annotation.DrawableRes;
+import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
+import androidx.annotation.StringRes;
+import androidx.core.content.ContextCompat;
+
+import com.google.android.material.bottomsheet.BottomSheetDialog;
+import com.google.android.material.chip.ChipGroup;
+import com.google.android.material.dialog.MaterialAlertDialogBuilder;
+import com.mixyn.app.R;
+import com.mixyn.app.api.ApiCallback;
+import com.mixyn.app.api.ApiClient;
+import com.mixyn.app.api.MixynApi;
+import com.mixyn.app.api.dto.ChatHistoryDto;
+import com.mixyn.app.session.SessionStore;
+import com.mixyn.app.ui.base.BaseActivity;
+import com.mixyn.app.ui.components.OptionsSheet;
+
+import java.time.Instant;
+import java.time.LocalDate;
+import java.time.ZoneId;
+import java.time.format.DateTimeFormatter;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.Objects;
+import java.util.Set;
+import java.util.function.Consumer;
+
+import retrofit2.Call;
+
+/**
+ * The kept Stylist chats, in folders or on their own. A tap opens a chat in the Stylist (the result of
+ * this screen); a chat's menu renames, moves or deletes it, and a long press on a folder renames or
+ * deletes the folder.
+ */
+public class ChatsActivity extends BaseActivity {
+
+    /** The result: which chat to show, or -1 for a new one. */
+    static final String EXTRA_CHAT_ID = "chatId";
+
+    private static final DateTimeFormatter DAY = DateTimeFormatter.ofPattern("d MMMM", Locale.ENGLISH);
+    private static final int MAX_FOLDER_NAME = 40;
+    private static final int MAX_TITLE = 60;
+
+    private final Set<Long> openFolders = new HashSet<>();
+    private MixynApi api;
+    private long userId;
+    private LinearLayout list;
+    private ChatHistoryDto history;
+
+    @Override
+    protected void onCreate(@Nullable Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        setContentView(R.layout.activity_chats);
+        api = ApiClient.get(this);
+        userId = new SessionStore(this).getUserId();
+        list = findViewById(R.id.chats_list);
+        findViewById(R.id.chats_back).setOnClickListener(v -> getOnBackPressedDispatcher().onBackPressed());
+        findViewById(R.id.chats_new_folder).setOnClickListener(v -> newFolder(null));
+        findViewById(R.id.chats_new).setOnClickListener(v -> pick(-1));
+        load();
+    }
+
+    private void pick(long chatId) {
+        setResult(RESULT_OK, new Intent().putExtra(EXTRA_CHAT_ID, chatId));
+        finish();
+    }
+
+    private void load() {
+        call(api.chats(userId), loaded -> {
+            history = loaded;
+            show();
+        });
+    }
+
+    /** A call to the backend; a failure is told in a toast. */
+    private <T> void call(Call<T> call, Consumer<T> done) {
+        call.enqueue(new ApiCallback<>(this) {
+            @Override
+            protected void onSuccess(@Nullable T body) {
+                done.accept(body);
+            }
+
+            @Override
+            protected void onError(@Nullable String code, @NonNull String message) {
+                Toast.makeText(ChatsActivity.this, message, Toast.LENGTH_LONG).show();
+            }
+        });
+    }
+
+    private void show() {
+        list.removeAllViews();
+        if (!history.folders.isEmpty()) {
+            label(R.string.chats_folders);
+            LinearLayout card = card();
+            for (ChatHistoryDto.Folder folder : history.folders) folderRows(card, folder);
+        }
+        List<ChatHistoryDto.Chat> loose = chatsIn(null);
+        if (!loose.isEmpty()) {
+            label(R.string.chats_recent);
+            LinearLayout card = card();
+            for (ChatHistoryDto.Chat chat : loose) chatRow(card, chat, false);
+        }
+        if (history.folders.isEmpty() && history.chats.isEmpty()) {
+            TextView empty = new TextView(this);
+            empty.setText(R.string.chats_empty);
+            empty.setPadding(0, getResources().getDimensionPixelSize(R.dimen.space_l), 0, 0);
+            list.addView(empty);
+        }
+    }
+
+    private List<ChatHistoryDto.Chat> chatsIn(@Nullable Long folderId) {
+        List<ChatHistoryDto.Chat> in = new ArrayList<>();
+        for (ChatHistoryDto.Chat chat : history.chats) {
+            if (Objects.equals(chat.folderId, folderId)) in.add(chat);
+        }
+        return in;
+    }
+
+    private void folderRows(LinearLayout card, ChatHistoryDto.Folder folder) {
+        List<ChatHistoryDto.Chat> chats = chatsIn(folder.id);
+        boolean open = openFolders.contains(folder.id);
+        View row = row(card, folder.name, null);
+        ((TextView) row.findViewById(R.id.chats_row_count)).setText(String.valueOf(chats.size()));
+        ImageButton arrow = row.findViewById(R.id.chats_row_action);
+        arrow.setImageResource(R.drawable.ic_chevron_right);
+        arrow.setRotation(open ? 90 : 0);
+        // The whole row is the button; the arrow only says which way it is.
+        arrow.setClickable(false);
+        arrow.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+        row.setOnClickListener(v -> {
+            if (!openFolders.remove(folder.id)) openFolders.add(folder.id);
+            show();
+        });
+        row.setOnLongClickListener(v -> {
+            folderMenu(folder);
+            return true;
+        });
+        if (!open) return;
+        for (ChatHistoryDto.Chat chat : chats) chatRow(card, chat, true);
+        if (chats.isEmpty()) {
+            View none = row(card, null, getString(R.string.chats_folder_empty));
+            none.findViewById(R.id.chats_row_action).setVisibility(View.INVISIBLE);
+            inFolder(none);
+        }
+    }
+
+    private void chatRow(LinearLayout card, ChatHistoryDto.Chat chat, boolean inFolder) {
+        View row = row(card, chat.title, day(chat.updatedAt));
+        row.findViewById(R.id.chats_row_icon).setVisibility(View.GONE);
+        ImageButton more = row.findViewById(R.id.chats_row_action);
+        more.setImageResource(R.drawable.ic_more);
+        more.setContentDescription(getString(R.string.chats_options));
+        more.setOnClickListener(v -> chatMenu(chat));
+        row.setOnClickListener(v -> pick(chat.id));
+        if (inFolder) inFolder(row);
+    }
+
+    /** A chat shown under its folder: on the quiet color, set in from the folder's name. */
+    private void inFolder(View row) {
+        row.setBackgroundColor(ContextCompat.getColor(this, R.color.soft));
+        row.findViewById(R.id.chats_row_icon).setVisibility(View.GONE);
+        row.setPaddingRelative(getResources().getDimensionPixelSize(R.dimen.space_xxl), row.getPaddingTop(),
+                row.getPaddingEnd(), row.getPaddingBottom());
+    }
+
+    private String day(String instant) {
+        LocalDate day = Instant.parse(instant).atZone(ZoneId.systemDefault()).toLocalDate();
+        return day.equals(LocalDate.now()) ? getString(R.string.chats_today) : DAY.format(day);
+    }
+
+    private void label(@StringRes int text) {
+        TextView label = (TextView) LayoutInflater.from(this).inflate(R.layout.item_chats_label, list, false);
+        label.setText(text);
+        list.addView(label);
+    }
+
+    private LinearLayout card() {
+        LinearLayout card = new LinearLayout(this);
+        card.setOrientation(LinearLayout.VERTICAL);
+        card.setBackgroundResource(R.drawable.bg_card_white);
+        card.setClipToOutline(true);
+        int stroke = getResources().getDimensionPixelSize(R.dimen.stroke);
+        card.setPadding(stroke, stroke, stroke, stroke);
+        list.addView(card);
+        return card;
+    }
+
+    /** A row of a card, with a hairline above every one but the first. A null title or date is left out. */
+    private View row(LinearLayout card, @Nullable String title, @Nullable String date) {
+        if (card.getChildCount() > 0) {
+            View divider = new View(this);
+            divider.setBackgroundColor(ContextCompat.getColor(this, R.color.line));
+            card.addView(divider, LinearLayout.LayoutParams.MATCH_PARENT,
+                    getResources().getDimensionPixelSize(R.dimen.stroke));
+        }
+        View row = LayoutInflater.from(this).inflate(R.layout.item_chats_row, card, false);
+        text(row.findViewById(R.id.chats_row_title), title);
+        text(row.findViewById(R.id.chats_row_date), date);
+        card.addView(row);
+        return row;
+    }
+
+    private static void text(TextView view, @Nullable String text) {
+        view.setText(text);
+        view.setVisibility(text == null ? View.GONE : View.VISIBLE);
+    }
+
+    private void chatMenu(ChatHistoryDto.Chat chat) {
+        BottomSheetDialog sheet = sheet(chat.title);
+        action(sheet, R.drawable.ic_edit, getString(R.string.chats_rename), R.color.ink, () -> renameChat(chat));
+        action(sheet, R.drawable.ic_folder, getString(R.string.chats_move), R.color.ink, () -> moveMenu(chat));
+        action(sheet, R.drawable.ic_delete, getString(R.string.chats_delete), R.color.remove,
+                () -> confirm(R.string.chats_delete_title, R.string.chats_delete_body,
+                        () -> call(api.deleteChat(userId, chat.id), nothing -> {
+                            StylistChatActivity.forget(chat.id);
+                            load();
+                        })));
+        sheet.show();
+    }
+
+    private void moveMenu(ChatHistoryDto.Chat chat) {
+        BottomSheetDialog sheet = sheet(getString(R.string.chats_move));
+        for (ChatHistoryDto.Folder folder : history.folders) {
+            if (Objects.equals(chat.folderId, folder.id)) continue;
+            action(sheet, R.drawable.ic_folder, folder.name, R.color.ink, () -> move(chat, folder.id));
+        }
+        if (chat.folderId != null) {
+            action(sheet, R.drawable.ic_close, getString(R.string.chats_no_folder), R.color.ink,
+                    () -> move(chat, null));
+        }
+        action(sheet, R.drawable.ic_folder_add, getString(R.string.chats_new_folder), R.color.ink,
+                () -> newFolder(chat));
+        sheet.show();
+    }
+
+    private void move(ChatHistoryDto.Chat chat, @Nullable Long folderId) {
+        Map<String, Object> body = new HashMap<>();
+        if (folderId != null) body.put("folderId", folderId);
+        call(api.moveChat(userId, chat.id, body), moved -> {
+            if (folderId != null) openFolders.add(folderId);
+            load();
+        });
+    }
+
+    private void renameChat(ChatHistoryDto.Chat chat) {
+        askName(R.string.chats_rename, R.string.action_save, chat.title, MAX_TITLE, false,
+                title -> call(api.renameChat(userId, chat.id, Map.of("title", title)), renamed -> load()));
+    }
+
+    /** @param moved the chat that goes into the new folder, or null */
+    private void newFolder(@Nullable ChatHistoryDto.Chat moved) {
+        askName(R.string.chats_new_folder, R.string.chats_create, "", MAX_FOLDER_NAME, true,
+                name -> call(api.createChatFolder(userId, Map.of("name", name)), folder -> {
+                    if (moved == null) load();
+                    else move(moved, folder.id);
+                }));
+    }
+
+    private void folderMenu(ChatHistoryDto.Folder folder) {
+        BottomSheetDialog sheet = sheet(folder.name);
+        action(sheet, R.drawable.ic_edit, getString(R.string.chats_rename), R.color.ink,
+                () -> askName(R.string.chats_rename, R.string.action_save, folder.name, MAX_FOLDER_NAME, false,
+                        name -> call(api.renameChatFolder(userId, folder.id, Map.of("name", name)),
+                                renamed -> load())));
+        action(sheet, R.drawable.ic_delete, getString(R.string.chats_folder_delete), R.color.remove,
+                () -> confirm(R.string.chats_folder_delete_title, R.string.chats_folder_delete_body,
+                        () -> call(api.deleteChatFolder(userId, folder.id), nothing -> load())));
+        sheet.show();
+    }
+
+    private BottomSheetDialog sheet(String title) {
+        BottomSheetDialog sheet = new BottomSheetDialog(this);
+        sheet.setContentView(R.layout.sheet_actions);
+        ((TextView) sheet.findViewById(R.id.actions_title)).setText(title);
+        return sheet;
+    }
+
+    private void action(BottomSheetDialog sheet, @DrawableRes int icon, String label, @ColorRes int color,
+            Runnable run) {
+        LinearLayout rows = sheet.findViewById(R.id.actions_rows);
+        TextView row = (TextView) LayoutInflater.from(this).inflate(R.layout.item_action_row, rows, false);
+        row.setText(label);
+        row.setTextColor(ContextCompat.getColor(this, color));
+        row.setCompoundDrawablesRelativeWithIntrinsicBounds(icon, 0, 0, 0);
+        row.setCompoundDrawableTintList(ContextCompat.getColorStateList(this, color));
+        row.setOnClickListener(v -> {
+            sheet.dismiss();
+            run.run();
+        });
+        rows.addView(row);
+    }
+
+    private void confirm(@StringRes int title, @StringRes int body, Runnable delete) {
+        new MaterialAlertDialogBuilder(this)
+                .setTitle(title)
+                .setMessage(body)
+                .setNegativeButton(R.string.add_item_cancel, null)
+                .setPositiveButton(R.string.chats_delete_confirm, (d, w) -> delete.run())
+                .show();
+    }
+
+    private void askName(@StringRes int title, @StringRes int confirm, String now, int max, boolean suggest,
+            Consumer<String> named) {
+        View view = getLayoutInflater().inflate(R.layout.dialog_name, null);
+        EditText input = view.findViewById(R.id.name_input);
+        input.setFilters(new InputFilter[] {new InputFilter.LengthFilter(max)});
+        input.setHint(suggest ? R.string.chats_folder_name : 0);
+        input.setText(now);
+        input.setSelection(input.length());
+        if (suggest) {
+            ChipGroup chips = view.findViewById(R.id.name_suggestions);
+            for (String name : getResources().getStringArray(R.array.chats_folder_suggestions)) {
+                TextView chip = OptionsSheet.chip(this, new OptionsSheet.Option(name, name, null, 0));
+                chip.setOnClickListener(v -> {
+                    input.setText(name);
+                    input.setSelection(input.length());
+                });
+                chips.addView(chip);
+            }
+        }
+        new MaterialAlertDialogBuilder(this)
+                .setTitle(title)
+                .setView(view)
+                .setNegativeButton(R.string.add_item_cancel, null)
+                .setPositiveButton(confirm, (d, w) -> {
+                    String typed = input.getText().toString().trim();
+                    if (!typed.isEmpty()) named.accept(typed);
+                })
+                .show();
+    }
+}

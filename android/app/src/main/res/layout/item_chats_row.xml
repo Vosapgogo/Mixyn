@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A folder (icon, name, how many, open or closed) or a chat (title, day, its menu). -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    style="@style/Widget.Mixyn.CardRow"
+    android:background="?attr/selectableItemBackground">
+
+    <ImageView
+        android:id="@+id/chats_row_icon"
+        style="@style/Widget.Mixyn.CardRowIcon"
+        android:layout_marginEnd="@dimen/space_s"
+        android:src="@drawable/ic_folder" />
+
+    <LinearLayout
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_weight="1"
+        android:orientation="vertical"
+        android:paddingTop="@dimen/space_xs"
+        android:paddingBottom="@dimen/space_xs">
+
+        <TextView
+            android:id="@+id/chats_row_title"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:ellipsize="end"
+            android:maxLines="1"
+            android:textAppearance="@style/TextAppearance.Mixyn.BodyStrong"
+            tools:text="What goes with my navy skirt?" />
+
+        <TextView
+            android:id="@+id/chats_row_date"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:textAppearance="@style/TextAppearance.Mixyn.Caption"
+            tools:text="12 December" />
+    </LinearLayout>
+
+    <TextView
+        android:id="@+id/chats_row_count"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="@dimen/space_xs"
+        android:textAppearance="@style/TextAppearance.Mixyn.RowValue"
+        tools:text="3" />
+
+    <ImageButton
+        android:id="@+id/chats_row_action"
+        android:layout_width="@dimen/icon_button_size"
+        android:layout_height="@dimen/icon_button_size"
+        android:background="?attr/selectableItemBackgroundBorderless"
+        android:padding="@dimen/space_s"
+        android:scaleType="fitCenter"
+        app:tint="@color/ink_muted" />
+</LinearLayout>

@@ -3,7 +3,9 @@ package com.mixyn.app.api;
 import com.mixyn.app.api.dto.AddFriendDto;
 import com.mixyn.app.api.dto.AuthResponse;
 import com.mixyn.app.api.dto.CalendarDayDto;
-import com.mixyn.app.api.dto.ChatReply;
+import com.mixyn.app.api.dto.ChatDetailDto;
+import com.mixyn.app.api.dto.ChatHistoryDto;
+import com.mixyn.app.api.dto.SentChatDto;
 import com.mixyn.app.api.dto.CityDto;
 import com.mixyn.app.api.dto.ColorDto;
 import com.mixyn.app.api.dto.ForecastDto;
@@ -159,9 +161,45 @@ public interface MixynApi {
     @POST("api/users/{userId}/outfits/generate")
     Call<GenerateResult> generateOutfit(@Path("userId") long userId, @Body Map<String, Object> body);
 
-    /** The Stylist chat: {message, history: [{role, text, looks, itemIds}]} → the stylist's answer. */
-    @POST("api/users/{userId}/stylist/chat")
-    Call<ChatReply> stylistChat(@Path("userId") long userId, @Body Map<String, Object> body);
+    /** The first message of a new Stylist chat: {message}. The chat is kept on the backend. */
+    @POST("api/users/{userId}/chats")
+    Call<SentChatDto> startChat(@Path("userId") long userId, @Body Map<String, Object> body);
+
+    /** {message} into a kept chat. */
+    @POST("api/users/{userId}/chats/{chatId}/messages")
+    Call<SentChatDto> sendMessage(@Path("userId") long userId, @Path("chatId") long chatId,
+            @Body Map<String, Object> body);
+
+    @GET("api/users/{userId}/chats")
+    Call<ChatHistoryDto> chats(@Path("userId") long userId);
+
+    @GET("api/users/{userId}/chats/{chatId}")
+    Call<ChatDetailDto> chat(@Path("userId") long userId, @Path("chatId") long chatId);
+
+    /** {title} */
+    @PATCH("api/users/{userId}/chats/{chatId}")
+    Call<ChatHistoryDto.Chat> renameChat(@Path("userId") long userId, @Path("chatId") long chatId,
+            @Body Map<String, Object> change);
+
+    /** {folderId}; without it the chat leaves its folder. */
+    @PUT("api/users/{userId}/chats/{chatId}/folder")
+    Call<ChatHistoryDto.Chat> moveChat(@Path("userId") long userId, @Path("chatId") long chatId,
+            @Body Map<String, Object> change);
+
+    @DELETE("api/users/{userId}/chats/{chatId}")
+    Call<Void> deleteChat(@Path("userId") long userId, @Path("chatId") long chatId);
+
+    /** {name} */
+    @POST("api/users/{userId}/chat-folders")
+    Call<ChatHistoryDto.Folder> createChatFolder(@Path("userId") long userId, @Body Map<String, Object> folder);
+
+    @PATCH("api/users/{userId}/chat-folders/{folderId}")
+    Call<ChatHistoryDto.Folder> renameChatFolder(@Path("userId") long userId, @Path("folderId") long folderId,
+            @Body Map<String, Object> folder);
+
+    /** The chats in the folder stay. */
+    @DELETE("api/users/{userId}/chat-folders/{folderId}")
+    Call<Void> deleteChatFolder(@Path("userId") long userId, @Path("folderId") long folderId);
 
     /**
      * Saves the outfit on the canvas. Two parts: "picture", the look as a PNG, and "outfit", sent as

@@ -331,6 +331,30 @@
     <string name="stylist_thinking">Putting it together…</string>
     <string name="stylist_look">Look %1$d</string>
     <string name="stylist_open_look">Open on the canvas</string>
+    <string name="chats_title">Your chats</string>
+    <string name="chats_folders">Folders</string>
+    <string name="chats_recent">Recent</string>
+    <string name="chats_empty">Your chats with the stylist are kept here.</string>
+    <string name="chats_folder_empty">No chats yet</string>
+    <string name="chats_today">Today</string>
+    <string name="chats_options">Chat options</string>
+    <string name="chats_rename">Rename</string>
+    <string name="chats_move">Move to folder</string>
+    <string name="chats_delete">Delete chat</string>
+    <string name="chats_delete_title">Delete this chat?</string>
+    <string name="chats_delete_body">The chat is removed for good.</string>
+    <string name="chats_no_folder">No folder</string>
+    <string name="chats_new_folder">New folder</string>
+    <string name="chats_folder_name">Folder name</string>
+    <string name="chats_create">Create</string>
+    <string name="chats_folder_delete">Delete folder</string>
+    <string name="chats_folder_delete_title">Delete this folder?</string>
+    <string name="chats_folder_delete_body">The chats in it are kept.</string>
+    <string name="chats_delete_confirm">Delete</string>
+    <string-array name="chats_folder_suggestions">
+        <item>Style improvement</item>
+        <item>Outfits</item>
+    </string-array>
     <string-array name="stylist_suggestions">
         <item>3 outfits for a date</item>
         <item>What goes well with my sweater?</item>

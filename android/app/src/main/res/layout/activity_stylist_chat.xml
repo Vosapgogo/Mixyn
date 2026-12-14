@@ -32,6 +32,17 @@
             android:layout_weight="1" />
 
         <ImageButton
+            android:id="@+id/stylist_history"
+            android:layout_width="@dimen/icon_button_size"
+            android:layout_height="@dimen/icon_button_size"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="@string/chats_title"
+            android:padding="@dimen/space_s"
+            android:scaleType="fitCenter"
+            android:src="@drawable/ic_history"
+            app:tint="@color/ink" />
+
+        <ImageButton
             android:id="@+id/stylist_new_chat"
             android:layout_width="@dimen/icon_button_size"
             android:layout_height="@dimen/icon_button_size"
