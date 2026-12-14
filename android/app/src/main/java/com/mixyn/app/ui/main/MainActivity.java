@@ -20,12 +20,12 @@ import com.mixyn.app.session.SessionStore;
 import com.mixyn.app.ui.additem.AddSourceSheet;
 import com.mixyn.app.ui.base.BaseActivity;
 import com.mixyn.app.ui.components.MixynBottomBar;
-import com.mixyn.app.ui.stylist.ChatsActivity;
+import com.mixyn.app.ui.stylist.ChatsFragment;
 
 import java.util.List;
 import java.util.Map;
 
-/** Hosts the tabs: Home (wardrobe), Calendar and Friends. Stylist opens the stylist chat over them. */
+/** Hosts the tabs: Home (wardrobe), Calendar, Friends and Stylist (its chats; one opens over the tabs). */
 public class MainActivity extends BaseActivity implements MixynBottomBar.Listener {
 
     private static final String EXTRA_ADD_CLOTHES = "addClothes";
@@ -169,7 +169,7 @@ public class MainActivity extends BaseActivity implements MixynBottomBar.Listene
             case HOME -> show(new WardrobeFragment(), tab);
             case CALENDAR -> show(new CalendarFragment(), tab);
             case FRIENDS -> show(new FriendsFragment(), tab);
-            case STYLIST -> ChatsActivity.start(this);
+            case STYLIST -> show(new ChatsFragment(), tab);
         }
     }
 

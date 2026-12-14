@@ -38,7 +38,7 @@ import java.util.Map;
 import retrofit2.Call;
 
 /**
- * One Stylist chat, opened from the list of chats (ChatsActivity): a kept one, or a new one. The user
+ * One Stylist chat, opened from the list of chats (ChatsFragment): a kept one, or a new one. The user
  * writes a request in their own words; the stylist answers with a message and, where it helps, outfit
  * cards (each opens on the canvas, to be changed and saved) or pictures of pieces (each opens its item
  * card). The backend keeps the chat.

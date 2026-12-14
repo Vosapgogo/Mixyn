@@ -130,9 +130,6 @@
             android:screenOrientation="portrait"
             android:windowSoftInputMode="adjustResize" />
         <activity
-            android:name=".ui.stylist.ChatsActivity"
-            android:screenOrientation="portrait" />
-        <activity
             android:name=".ui.additem.AddItemActivity"
             android:screenOrientation="portrait"
             android:theme="@style/Theme.Mixyn.Charcoal" />

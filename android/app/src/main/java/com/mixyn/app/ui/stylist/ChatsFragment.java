@@ -1,7 +1,5 @@
 package com.mixyn.app.ui.stylist;
 
-import android.content.Context;
-import android.content.Intent;
 import android.os.Bundle;
 import android.text.InputFilter;
 import android.view.LayoutInflater;
@@ -19,6 +17,7 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.annotation.StringRes;
 import androidx.core.content.ContextCompat;
+import androidx.fragment.app.Fragment;
 
 import com.google.android.material.bottomsheet.BottomSheetDialog;
 import com.google.android.material.chip.ChipGroup;
@@ -29,7 +28,7 @@ import com.mixyn.app.api.ApiClient;
 import com.mixyn.app.api.MixynApi;
 import com.mixyn.app.api.dto.ChatHistoryDto;
 import com.mixyn.app.session.SessionStore;
-import com.mixyn.app.ui.base.BaseActivity;
+import com.mixyn.app.ui.components.MixynLogoHeader;
 import com.mixyn.app.ui.components.OptionsSheet;
 
 import java.time.Instant;
@@ -49,11 +48,11 @@ import java.util.function.Consumer;
 import retrofit2.Call;
 
 /**
- * The Stylist, as opened from the bottom bar: the kept chats, in folders or on their own, and New chat.
+ * The Stylist tab: the kept chats, in folders or on their own, and New chat.
  * A tap opens a chat; a chat's menu renames, moves or deletes it, and a long press on a folder renames
  * or deletes the folder.
  */
-public class ChatsActivity extends BaseActivity {
+public class ChatsFragment extends Fragment {
 
     private static final DateTimeFormatter DAY = DateTimeFormatter.ofPattern("d MMMM", Locale.ENGLISH);
     private static final int MAX_FOLDER_NAME = 40;
@@ -65,26 +64,24 @@ public class ChatsActivity extends BaseActivity {
     private LinearLayout list;
     private ChatHistoryDto history;
 
-    public static void start(Context context) {
-        context.startActivity(new Intent(context, ChatsActivity.class));
+    public ChatsFragment() {
+        super(R.layout.fragment_chats);
     }
 
     @Override
-    protected void onCreate(@Nullable Bundle savedInstanceState) {
-        super.onCreate(savedInstanceState);
-        setContentView(R.layout.activity_chats);
-        api = ApiClient.get(this);
-        userId = new SessionStore(this).getUserId();
-        list = findViewById(R.id.chats_list);
-        findViewById(R.id.chats_back).setOnClickListener(v -> getOnBackPressedDispatcher().onBackPressed());
-        findViewById(R.id.chats_new_folder).setOnClickListener(v -> newFolder(null));
-        findViewById(R.id.chats_new).setOnClickListener(v -> StylistChatActivity.start(this, StylistChatActivity.NEW_CHAT));
+    public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
+        api = ApiClient.get(requireContext());
+        userId = new SessionStore(requireContext()).getUserId();
+        list = view.findViewById(R.id.chats_list);
+        ((MixynLogoHeader) view.findViewById(R.id.chats_header)).setOnActionClickListener(v -> newFolder(null));
+        view.findViewById(R.id.chats_new).setOnClickListener(
+                v -> StylistChatActivity.start(requireContext(), StylistChatActivity.NEW_CHAT));
     }
 
     /** Every time the list shows: a chat may have been written in meanwhile. */
     @Override
-    protected void onStart() {
-        super.onStart();
+    public void onResume() {
+        super.onResume();
         load();
     }
 
@@ -97,15 +94,16 @@ public class ChatsActivity extends BaseActivity {
 
     /** A call to the backend; a failure is told in a toast. */
     private <T> void call(Call<T> call, Consumer<T> done) {
-        call.enqueue(new ApiCallback<>(this) {
+        call.enqueue(new ApiCallback<>(requireActivity()) {
             @Override
             protected void onSuccess(@Nullable T body) {
-                done.accept(body);
+                // Not after the tab was left.
+                if (getView() != null) done.accept(body);
             }
 
             @Override
             protected void onError(@Nullable String code, @NonNull String message) {
-                Toast.makeText(ChatsActivity.this, message, Toast.LENGTH_LONG).show();
+                if (getContext() != null) Toast.makeText(getContext(), message, Toast.LENGTH_LONG).show();
             }
         });
     }
@@ -124,7 +122,7 @@ public class ChatsActivity extends BaseActivity {
             for (ChatHistoryDto.Chat chat : loose) chatRow(card, chat, false);
         }
         if (history.folders.isEmpty() && history.chats.isEmpty()) {
-            TextView empty = new TextView(this);
+            TextView empty = new TextView(requireContext());
             empty.setText(R.string.chats_empty);
             empty.setPadding(0, getResources().getDimensionPixelSize(R.dimen.space_l), 0, 0);
             list.addView(empty);
@@ -174,13 +172,13 @@ public class ChatsActivity extends BaseActivity {
         more.setImageResource(R.drawable.ic_more);
         more.setContentDescription(getString(R.string.chats_options));
         more.setOnClickListener(v -> chatMenu(chat));
-        row.setOnClickListener(v -> StylistChatActivity.start(this, chat.id));
+        row.setOnClickListener(v -> StylistChatActivity.start(requireContext(), chat.id));
         if (inFolder) inFolder(row);
     }
 
     /** A chat shown under its folder: on the quiet color, set in from the folder's name. */
     private void inFolder(View row) {
-        row.setBackgroundColor(ContextCompat.getColor(this, R.color.soft));
+        row.setBackgroundColor(ContextCompat.getColor(requireContext(), R.color.soft));
         row.findViewById(R.id.chats_row_icon).setVisibility(View.GONE);
         row.setPaddingRelative(getResources().getDimensionPixelSize(R.dimen.space_xxl), row.getPaddingTop(),
                 row.getPaddingEnd(), row.getPaddingBottom());
@@ -192,13 +190,13 @@ public class ChatsActivity extends BaseActivity {
     }
 
     private void label(@StringRes int text) {
-        TextView label = (TextView) LayoutInflater.from(this).inflate(R.layout.item_chats_label, list, false);
+        TextView label = (TextView) LayoutInflater.from(requireContext()).inflate(R.layout.item_chats_label, list, false);
         label.setText(text);
         list.addView(label);
     }
 
     private LinearLayout card() {
-        LinearLayout card = new LinearLayout(this);
+        LinearLayout card = new LinearLayout(requireContext());
         card.setOrientation(LinearLayout.VERTICAL);
         card.setBackgroundResource(R.drawable.bg_card_white);
         card.setClipToOutline(true);
@@ -211,12 +209,12 @@ public class ChatsActivity extends BaseActivity {
     /** A row of a card, with a hairline above every one but the first. A null title or date is left out. */
     private View row(LinearLayout card, @Nullable String title, @Nullable String date) {
         if (card.getChildCount() > 0) {
-            View divider = new View(this);
-            divider.setBackgroundColor(ContextCompat.getColor(this, R.color.line));
+            View divider = new View(requireContext());
+            divider.setBackgroundColor(ContextCompat.getColor(requireContext(), R.color.line));
             card.addView(divider, LinearLayout.LayoutParams.MATCH_PARENT,
                     getResources().getDimensionPixelSize(R.dimen.stroke));
         }
-        View row = LayoutInflater.from(this).inflate(R.layout.item_chats_row, card, false);
+        View row = LayoutInflater.from(requireContext()).inflate(R.layout.item_chats_row, card, false);
         text(row.findViewById(R.id.chats_row_title), title);
         text(row.findViewById(R.id.chats_row_date), date);
         card.addView(row);
@@ -289,7 +287,7 @@ public class ChatsActivity extends BaseActivity {
     }
 
     private BottomSheetDialog sheet(String title) {
-        BottomSheetDialog sheet = new BottomSheetDialog(this);
+        BottomSheetDialog sheet = new BottomSheetDialog(requireContext());
         sheet.setContentView(R.layout.sheet_actions);
         ((TextView) sheet.findViewById(R.id.actions_title)).setText(title);
         return sheet;
@@ -298,11 +296,11 @@ public class ChatsActivity extends BaseActivity {
     private void action(BottomSheetDialog sheet, @DrawableRes int icon, String label, @ColorRes int color,
             Runnable run) {
         LinearLayout rows = sheet.findViewById(R.id.actions_rows);
-        TextView row = (TextView) LayoutInflater.from(this).inflate(R.layout.item_action_row, rows, false);
+        TextView row = (TextView) LayoutInflater.from(requireContext()).inflate(R.layout.item_action_row, rows, false);
         row.setText(label);
-        row.setTextColor(ContextCompat.getColor(this, color));
+        row.setTextColor(ContextCompat.getColor(requireContext(), color));
         row.setCompoundDrawablesRelativeWithIntrinsicBounds(icon, 0, 0, 0);
-        row.setCompoundDrawableTintList(ContextCompat.getColorStateList(this, color));
+        row.setCompoundDrawableTintList(ContextCompat.getColorStateList(requireContext(), color));
         row.setOnClickListener(v -> {
             sheet.dismiss();
             run.run();
@@ -311,7 +309,7 @@ public class ChatsActivity extends BaseActivity {
     }
 
     private void confirm(@StringRes int title, @StringRes int body, Runnable delete) {
-        new MaterialAlertDialogBuilder(this)
+        new MaterialAlertDialogBuilder(requireContext())
                 .setTitle(title)
                 .setMessage(body)
                 .setNegativeButton(R.string.add_item_cancel, null)
@@ -330,7 +328,7 @@ public class ChatsActivity extends BaseActivity {
         if (suggest) {
             ChipGroup chips = view.findViewById(R.id.name_suggestions);
             for (String name : getResources().getStringArray(R.array.chats_folder_suggestions)) {
-                TextView chip = OptionsSheet.chip(this, new OptionsSheet.Option(name, name, null, 0));
+                TextView chip = OptionsSheet.chip(requireContext(), new OptionsSheet.Option(name, name, null, 0));
                 chip.setOnClickListener(v -> {
                     input.setText(name);
                     input.setSelection(input.length());
@@ -338,7 +336,7 @@ public class ChatsActivity extends BaseActivity {
                 chips.addView(chip);
             }
         }
-        new MaterialAlertDialogBuilder(this)
+        new MaterialAlertDialogBuilder(requireContext())
                 .setTitle(title)
                 .setView(view)
                 .setNegativeButton(R.string.add_item_cancel, null)
