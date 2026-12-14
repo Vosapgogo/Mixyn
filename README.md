@@ -26,7 +26,9 @@ It runs locally: an Android app on the emulator talks to a Spring Boot backend o
   a while, or a description of your style. Every look can be opened on the canvas.
 - **Saved outfits and calendar:** save a look (it needs a top, bottoms and shoes, or a dress and shoes),
   edit it later, and mark it as worn today. The Calendar tab shows what you wore on each day.
-- **Search and filters** for clothes and outfits, and a weather page with the next hours and 7 days.
+- **Search and filters** for clothes, outfits and the outfit canvas. Types, colors and seasons are chosen
+  per department (tops, bottoms, shoes…), so an autumn sweater and blue trousers can be asked for together.
+- A weather page with the next hours and 7 days.
 
 The backend never trusts the AI blindly: every item id a model returns is checked against the user's
 own wardrobe and the slot it is meant for, and anything invalid is replaced or dropped. If Gemini is
