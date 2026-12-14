@@ -21,6 +21,15 @@
         android:textAppearance="@style/TextAppearance.Mixyn.Body"
         android:textColor="@color/ink" />
 
+    <!-- The colors the message names, side by side -->
+    <LinearLayout
+        android:id="@+id/chat_palette"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/space_xs"
+        android:orientation="horizontal"
+        android:visibility="gone" />
+
     <HorizontalScrollView
         android:id="@+id/chat_looks_scroll"
         android:layout_width="match_parent"

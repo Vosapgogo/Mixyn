@@ -43,6 +43,8 @@
     <!-- Filter: the longest a row says what is chosen in it -->
     <dimen name="filter_summary_width">200dp</dimen>
     <dimen name="swatch_size">28dp</dimen>
+    <!-- The square in front of a color name in a text -->
+    <dimen name="color_mark_size">12dp</dimen>
     <dimen name="swatch_overlap">-8dp</dimen>
     <dimen name="item_photo_height">320dp</dimen>
     <!-- OutfitCHECK: the photo on a friend's card and on your own day -->

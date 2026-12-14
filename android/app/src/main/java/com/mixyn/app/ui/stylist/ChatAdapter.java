@@ -1,5 +1,6 @@
 package com.mixyn.app.ui.stylist;
 
+import android.graphics.Color;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -15,12 +16,16 @@ import androidx.recyclerview.widget.RecyclerView;
 import com.bumptech.glide.Glide;
 import com.mixyn.app.R;
 import com.mixyn.app.api.ApiClient;
+import com.mixyn.app.api.dto.ColorDto;
 import com.mixyn.app.api.dto.GenerateResult;
 import com.mixyn.app.api.dto.ItemDto;
+import com.mixyn.app.ui.components.ColorText;
 import com.mixyn.app.ui.components.ItemNames;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 /**
  * The messages of the Stylist chat: the user's on the right, the stylist's on the left with the outfits
@@ -43,6 +48,8 @@ class ChatAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
     private final List<ChatMessage> messages;
     private final Listener listener;
     private boolean thinking;
+    /** The palette by code, for the colors a reply names; empty until it has loaded. */
+    private final Map<String, ColorDto> colors = new HashMap<>();
 
     ChatAdapter(List<ChatMessage> messages, Listener listener) {
         this.messages = messages;
@@ -54,6 +61,11 @@ class ChatAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
         this.thinking = thinking;
         if (thinking) notifyItemInserted(messages.size());
         else notifyItemRemoved(messages.size());
+    }
+
+    void setColors(List<ColorDto> palette) {
+        for (ColorDto color : palette) colors.put(color.code, color);
+        notifyDataSetChanged();
     }
 
     @Override
@@ -81,12 +93,34 @@ class ChatAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
         if (getItemViewType(position) == THINKING) return;
         ChatMessage message = messages.get(position);
         TextView text = holder.itemView.findViewById(R.id.chat_text);
-        text.setText(message.text);
-        if (message.fromUser) return;
+        if (message.fromUser) {
+            text.setText(message.text);
+            return;
+        }
+        text.setText(ColorText.marked(text.getContext(), message.text, colors));
+        bindPalette(holder.itemView, ColorText.named(message.text, colors));
         text.setTextColor(ContextCompat.getColor(text.getContext(), message.failed ? R.color.error : R.color.ink));
         text.setVisibility(message.text.isEmpty() ? View.GONE : View.VISIBLE);
         bindLooks(holder.itemView, message.looks);
         bindItems(holder.itemView, message.items);
+    }
+
+    /** Under a reply that names two colors or more: the colors side by side, to see them together. */
+    private void bindPalette(View row, List<ColorDto> named) {
+        LinearLayout palette = row.findViewById(R.id.chat_palette);
+        palette.removeAllViews();
+        palette.setVisibility(named.size() < 2 ? View.GONE : View.VISIBLE);
+        if (named.size() < 2) return;
+        for (ColorDto color : named) {
+            ImageView square = new ImageView(row.getContext());
+            square.setImageDrawable(ColorText.square(row.getContext(), Color.parseColor(color.hex),
+                    R.dimen.swatch_size));
+            square.setContentDescription(color.label);
+            LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+            params.setMarginEnd(row.getResources().getDimensionPixelSize(R.dimen.space_xxs));
+            palette.addView(square, params);
+        }
     }
 
     /** One card per outfit, side by side. */

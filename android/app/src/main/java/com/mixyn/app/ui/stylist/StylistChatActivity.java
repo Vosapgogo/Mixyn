@@ -21,6 +21,7 @@ import com.mixyn.app.R;
 import com.mixyn.app.api.ApiCallback;
 import com.mixyn.app.api.ApiClient;
 import com.mixyn.app.api.dto.ChatDetailDto;
+import com.mixyn.app.api.dto.ColorDto;
 import com.mixyn.app.api.dto.SentChatDto;
 import com.mixyn.app.api.dto.GenerateResult;
 import com.mixyn.app.api.dto.ItemDto;
@@ -91,6 +92,7 @@ public class StylistChatActivity extends BaseActivity implements ChatAdapter.Lis
             suggestions.addView(chip);
         }
         showIntro();
+        loadColors();
 
         long opened = savedInstanceState != null ? savedInstanceState.getLong(EXTRA_CHAT_ID, NEW_CHAT)
                 : getIntent().getLongExtra(EXTRA_CHAT_ID, NEW_CHAT);
@@ -115,6 +117,20 @@ public class StylistChatActivity extends BaseActivity implements ChatAdapter.Lis
         chat.clear();
         adapter.notifyItemRangeRemoved(0, count);
         showIntro();
+    }
+
+    /** The palette, for the squares next to color names; without it replies show their words only. */
+    private void loadColors() {
+        ApiClient.get(this).itemColors().enqueue(new ApiCallback<>(this) {
+            @Override
+            protected void onSuccess(@Nullable List<ColorDto> palette) {
+                if (palette != null) adapter.setColors(palette);
+            }
+
+            @Override
+            protected void onError(@Nullable String code, @NonNull String message) {
+            }
+        });
     }
 
     /** A kept chat takes the screen. */

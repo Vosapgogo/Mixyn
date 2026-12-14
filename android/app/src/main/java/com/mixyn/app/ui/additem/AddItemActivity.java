@@ -10,6 +10,8 @@ import android.Manifest;
 import android.content.Intent;
 import android.net.Uri;
 import android.os.Bundle;
+import android.text.SpannableStringBuilder;
+import android.text.TextUtils;
 import android.view.View;
 import android.widget.ImageView;
 import android.widget.TextView;
@@ -32,6 +34,7 @@ import com.mixyn.app.session.SessionStore;
 import com.mixyn.app.ui.base.BaseActivity;
 import com.mixyn.app.ui.components.PhotoFiles;
 import com.mixyn.app.ui.components.Categories;
+import com.mixyn.app.ui.components.ColorText;
 import com.mixyn.app.ui.item.ItemDetailActivity;
 
 import java.util.ArrayList;
@@ -356,10 +359,10 @@ public class AddItemActivity extends BaseActivity {
         Glide.with(this).load(ApiClient.imageUrl(item.imageUrl)).into(photo);
         title.setText(R.string.add_item_done);
         title.setCompoundDrawablesRelativeWithIntrinsicBounds(R.drawable.ic_check, 0, 0, 0);
-        String detected = getString(R.string.add_item_detected,
+        CharSequence detected = TextUtils.expandTemplate(getString(R.string.add_item_detected, "^1", "^2"),
                 item.typeLabel != null ? item.typeLabel : getString(Categories.label(item.category)),
                 colorNames(item));
-        subtitle.setText(getString(R.string.add_item_done_count) + "\n" + detected);
+        subtitle.setText(TextUtils.concat(getString(R.string.add_item_done_count), "\n", detected));
         progress.setIndeterminate(false);
         progress.setProgressCompat(100, true);
         action.setText(R.string.add_item_view);
@@ -372,11 +375,14 @@ public class AddItemActivity extends BaseActivity {
     }
 
     /** The user ticked several photos: nothing is uploaded, and they are asked to choose just one. */
-    private String colorNames(ItemDto item) {
+    private CharSequence colorNames(ItemDto item) {
         if (item.colors == null || item.colors.isEmpty()) return getString(R.string.color_unknown);
-        List<String> names = new ArrayList<>();
-        for (ColorDto color : item.colors) names.add(color.label);
-        return String.join(getString(R.string.tags_joined_separator), names);
+        SpannableStringBuilder names = new SpannableStringBuilder();
+        for (ColorDto color : item.colors) {
+            if (names.length() > 0) names.append(getString(R.string.tags_joined_separator));
+            ColorText.append(this, names, color.hex, color.label);
+        }
+        return names;
     }
 
     private void showOnePhotoLimit() {
