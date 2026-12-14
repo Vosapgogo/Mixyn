@@ -114,6 +114,14 @@ public class OutfitController {
         return DayResponse.from(outfits.wear(userId, request.outfitId(), date));
     }
 
+    /** Takes the outfit off a day of the calendar. */
+    @DeleteMapping("/api/users/{userId}/calendar/{date}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void clearDay(@PathVariable Long userId,
+            @PathVariable @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate date) {
+        outfits.clearDay(userId, date);
+    }
+
     /** The outfit calendar between two days (both included): only the days something was worn. */
     @GetMapping("/api/users/{userId}/calendar")
     public List<DayResponse> calendar(@PathVariable Long userId,

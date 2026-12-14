@@ -29,6 +29,8 @@ services:
     env_file: .env
     environment:
       DB_HOST: db
+      # "Today" decides what is worn and what is still a plan.
+      TZ: ${TZ:-Europe/Warsaw}
       REMBG_URL: http://rembg:7000
       IMAGE_DIR: /data/images
       CHECK_DIR: /data/checks

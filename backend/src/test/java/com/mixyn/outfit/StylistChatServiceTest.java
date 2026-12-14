@@ -114,7 +114,8 @@ class StylistChatServiceTest {
         List<Wear> days = List.of(
                 new Wear(USER, 1L, LocalDate.of(2026, 10, 1)),
                 new Wear(USER, 2L, LocalDate.of(2026, 10, 12)),
-                new Wear(USER, 1L, LocalDate.of(2026, 10, 5)));
+                new Wear(USER, 1L, LocalDate.of(2026, 10, 5)),
+                new Wear(USER, 1L, LocalDate.now().plusDays(2))); // planned, so it doesn't count
 
         Map<Long, Worn> worn = StylistChatService.worn(days, List.of(casual, smart));
 

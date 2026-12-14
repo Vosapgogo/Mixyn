@@ -12,12 +12,7 @@ public interface WearRepository extends JpaRepository<Wear, Long> {
 
     Optional<Wear> findByUserIdAndWornOn(Long userId, LocalDate wornOn);
 
-    /** The last day an outfit was worn, if it ever was. */
-    Optional<Wear> findFirstByOutfitIdOrderByWornOnDesc(Long outfitId);
-
     List<Wear> findByOutfitId(Long outfitId);
-
-    long countByOutfitId(Long outfitId);
 
     void deleteByOutfitId(Long outfitId);
 }

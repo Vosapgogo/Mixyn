@@ -72,6 +72,8 @@ public class OutfitService {
 
     /** The longest stretch of the calendar one request may ask for. */
     private static final int MAX_CALENDAR_DAYS = 366;
+    /** How far ahead an outfit can be planned: as far as the forecast goes. */
+    private static final int MAX_DAYS_AHEAD = 7;
     private static final DateTimeFormatter DAY = DateTimeFormatter.ofPattern("d MMMM", Locale.ENGLISH);
 
     private final OutfitRepository outfits;
@@ -115,7 +117,8 @@ public class OutfitService {
         if (wornOn != null) {
             putOnCalendar(userId, outfit.getId(), wornOn);
         }
-        return view(outfit, wardrobe, wornOn, wornOn == null ? 0 : 1);
+        boolean worn = wornOn != null && happened(wornOn);
+        return view(outfit, wardrobe, worn ? wornOn : null, worn ? 1 : 0);
     }
 
     /** The user's saved outfits, newest first. */
@@ -142,6 +145,9 @@ public class OutfitService {
         }
         Map<Long, Integer> days = new HashMap<>();
         for (Wear wear : all) {
+            if (!happened(wear.getWornOn())) {
+                continue;
+            }
             days.merge(nowOf.getOrDefault(wear.getOutfitId(), wear.getOutfitId()), 1, Integer::sum);
         }
         return days;
@@ -149,9 +155,9 @@ public class OutfitService {
 
     /** The same for one outfit: its own days and those of its earlier versions. */
     private int wornDays(Long outfitId) {
-        long days = wears.countByOutfitId(outfitId);
+        long days = daysWorn(outfitId).size();
         for (Outfit version : outfits.findByReplacedBy(outfitId)) {
-            days += wears.countByOutfitId(version.getId());
+            days += daysWorn(version.getId()).size();
         }
         return (int) days;
     }
@@ -171,7 +177,16 @@ public class OutfitService {
                 wornDays(outfitId)));
     }
 
-    /** The days from..to (both included) on which the user wore a saved outfit, oldest first. */
+    /** Takes the outfit off a day: a plan is dropped, or a day marked by mistake is cleared. */
+    @Transactional
+    public void clearDay(Long userId, LocalDate day) {
+        wears.findByUserIdAndWornOn(userId, day).ifPresent(wears::delete);
+    }
+
+    /**
+     * The days from..to (both included) with a saved outfit, oldest first: what was worn, and what is
+     * planned for the days to come.
+     */
     public List<DayView> calendar(Long userId, LocalDate from, LocalDate to) {
         if (to.isBefore(from) || from.plusDays(MAX_CALENDAR_DAYS).isBefore(to)) {
             throw invalid("Ask for up to a year of the calendar, from an earlier day to a later one");
@@ -212,19 +227,31 @@ public class OutfitService {
      * server's clock can still be today for them; anything later can't have been worn yet.
      */
     private static void checkDay(LocalDate day) {
-        if (day.isAfter(LocalDate.now().plusDays(1))) {
-            throw invalid("A day that hasn't come yet can't be marked as worn");
+        if (day.isAfter(LocalDate.now().plusDays(MAX_DAYS_AHEAD))) {
+            throw invalid("You can plan up to a week ahead");
         }
     }
 
     private LocalDate lastWornOn(Long outfitId) {
-        return wears.findFirstByOutfitIdOrderByWornOnDesc(outfitId).map(Wear::getWornOn).orElse(null);
+        return daysWorn(outfitId).stream().map(Wear::getWornOn).max(LocalDate::compareTo).orElse(null);
+    }
+
+    /** The outfit's days that have come: a plan for a later day is not worn yet. */
+    private List<Wear> daysWorn(Long outfitId) {
+        return wears.findByOutfitId(outfitId).stream().filter(wear -> happened(wear.getWornOn())).toList();
+    }
+
+    static boolean happened(LocalDate day) {
+        return !day.isAfter(LocalDate.now());
     }
 
     /** For every outfit that was ever worn, the last day it was. The wears must be in date order. */
     private static Map<Long, LocalDate> lastWorn(List<Wear> inDateOrder) {
         Map<Long, LocalDate> lastWorn = new HashMap<>();
         for (Wear wear : inDateOrder) {
+            if (!happened(wear.getWornOn())) {
+                continue;
+            }
             lastWorn.put(wear.getOutfitId(), wear.getWornOn());
         }
         return lastWorn;
@@ -261,7 +288,7 @@ public class OutfitService {
         String seasonList = seasons == null ? null : Labels.joinSeasons(seasons);
         refuseDuplicate(userId, pieces, outfitId);
         String oldPicture = outfit.getImageFile();
-        List<Wear> worn = wears.findByOutfitId(outfitId);
+        List<Wear> worn = daysWorn(outfitId); // plans stay with the outfit and follow the change
         if (!worn.isEmpty()) {
             Outfit asWorn = outfits.save(outfit.versionAsWorn()); // it keeps the old picture file
             for (Wear wear : worn) {
@@ -431,7 +458,7 @@ public class OutfitService {
             if (outfit.getReplacedBy() == null) {
                 saved++;
             }
-            for (Wear wear : wears.findByOutfitId(outfit.getId())) {
+            for (Wear wear : daysWorn(outfit.getId())) {
                 days.add(wear.getWornOn());
             }
         }

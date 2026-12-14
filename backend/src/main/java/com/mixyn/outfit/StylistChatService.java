@@ -204,8 +204,8 @@ public class StylistChatService {
         Map<Long, Worn> worn = new HashMap<>();
         for (Wear day : days) {
             Outfit outfit = byId.get(day.getOutfitId());
-            if (outfit == null) {
-                continue;
+            if (outfit == null || !OutfitService.happened(day.getWornOn())) {
+                continue; // a plan for a later day is not worn yet
             }
             for (Outfit.Piece piece : outfit.getPieces()) {
                 Worn before = worn.get(piece.getItemId());
