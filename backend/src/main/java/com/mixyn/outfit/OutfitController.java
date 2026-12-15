@@ -62,7 +62,7 @@ public class OutfitController {
             return GenerateResponse.from(stylist.generate(userId, null, null, null));
         }
         return GenerateResponse.from(
-                stylist.generate(userId, request.hint(), request.history(), request.current()));
+                stylist.generate(userId, request.hint(), request.history(), request.current(), request.date()));
     }
 
     /** A multipart request with two parts: "picture" (the look as a PNG) and "outfit" (JSON). */

@@ -3,6 +3,7 @@ package com.mixyn.weather;
 import java.net.http.HttpClient;
 import java.time.Duration;
 import java.time.Instant;
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -46,7 +47,7 @@ public class WeatherService {
     }
 
     /** One day, today first: date ("2026-10-21"), highest and lowest °C, sky, % of rain. */
-    public record Day(String date, int high, int low, String sky, int rainChance) {
+    public record Day(String date, int high, int low, String sky, String feel, int rainChance) {
     }
 
     // Shape of the Open-Meteo response; only the fields we use. Any value in it may be null.
@@ -101,6 +102,23 @@ public class WeatherService {
                 HttpClient.newBuilder().connectTimeout(TIMEOUT).build());
         factory.setReadTimeout(TIMEOUT);
         return factory;
+    }
+
+    /**
+     * The weather expected on a day of the week ahead: the temperature is the middle of the day's high
+     * and low. Empty when the forecast doesn't reach that day.
+     */
+    public Optional<Weather> forDay(Long userId, LocalDate day) {
+        User user = users.findById(userId).orElse(null);
+        Forecast forecast = forecastFor(user);
+        Daily daily = forecast == null ? null : forecast.daily();
+        int i = daily == null || daily.time() == null ? -1 : daily.time().indexOf(day.toString());
+        if (i < 0) {
+            return Optional.empty();
+        }
+        double middle = (value(at(daily.temperature_2m_max(), i)) + value(at(daily.temperature_2m_min(), i))) / 2;
+        return Optional.of(new Weather(round(middle), feel(middle), sky(code(at(daily.weather_code(), i))),
+                user.getCity()));
     }
 
     public Optional<Weather> forUser(Long userId) {
@@ -197,6 +215,7 @@ public class WeatherService {
         for (int i = 0; i < dates.size(); i++) {
             days.add(new Day(dates.get(i), round(at(daily.temperature_2m_max(), i)),
                     round(at(daily.temperature_2m_min(), i)), sky(code(at(daily.weather_code(), i))),
+                    feel((value(at(daily.temperature_2m_max(), i)) + value(at(daily.temperature_2m_min(), i))) / 2),
                     round(at(daily.precipitation_probability_max(), i))));
         }
         int temperature = round(now.temperature_2m());

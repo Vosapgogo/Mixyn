@@ -258,4 +258,13 @@ class StylistServiceTest {
         }
         return item;
     }
+
+    @Test
+    void aPlannedDayIsNamedInTheWeatherLine() {
+        com.mixyn.weather.WeatherService.Weather expected =
+                new com.mixyn.weather.WeatherService.Weather(2, "cold", "snow", "Warsaw");
+        String line = StylistService.describeWeather(expected, java.time.LocalDate.of(2026, 12, 17));
+        assertTrue(line.contains("2026-12-17") && line.contains("2°C, snow"), line);
+        assertTrue(StylistService.describeWeather(expected).contains("right now"));
+    }
 }

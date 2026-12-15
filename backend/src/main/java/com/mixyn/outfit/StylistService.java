@@ -1,5 +1,6 @@
 package com.mixyn.outfit;
 
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.EnumMap;
 import java.util.HashSet;
@@ -135,6 +136,11 @@ public class StylistService {
     }
 
     public Look generate(Long userId, String hint, List<PastTurn> history, LookIds current) {
+        return generate(userId, hint, history, current, null);
+    }
+
+    /** @param day a day to come the look is for, or null for today: the forecast of that day is used */
+    public Look generate(Long userId, String hint, List<PastTurn> history, LookIds current, LocalDate day) {
         // Only items with a category can stand in an outfit slot.
         List<Item> wardrobe = items.findByUserIdOrderByCreatedAtDesc(userId).stream()
                 .filter(item -> item.getCategory() != null)
@@ -143,7 +149,9 @@ public class StylistService {
         if (wardrobe.isEmpty()) {
             return new Look(null, null, null, null, null, null, List.of(), true, null, false);
         }
-        String prompt = PROMPT.formatted(describeWeather(weather.forUser(userId).orElse(null)),
+        boolean ahead = day != null && day.isAfter(LocalDate.now());
+        Weather expected = (ahead ? weather.forDay(userId, day) : weather.forUser(userId)).orElse(null);
+        String prompt = PROMPT.formatted(describeWeather(expected, ahead ? day : null),
                 describeConversation(history, current),
                 cleanHint.isEmpty() ? "(none)" : cleanHint, describe(wardrobe));
         Optional<JsonNode> answer = gemini.generate(prompt, null, SCHEMA, true); // choosing a look is worth the thinking
@@ -152,8 +160,14 @@ public class StylistService {
     }
 
     static String describeWeather(Weather now) {
+        return describeWeather(now, null);
+    }
+
+    /** @param day the day the weather is expected on, or null for right now */
+    static String describeWeather(Weather now, LocalDate day) {
         return now == null ? ""
-                : "Weather where the user is right now: " + now.temperature() + "°C, " + now.sky()
+                : (day == null ? "Weather where the user is right now: "
+                        : "The look is for " + day + ". Weather expected there that day: ") + now.temperature() + "°C, " + now.sky()
                         + " (feels " + now.feel() + ").\n\n";
     }
 

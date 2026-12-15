@@ -35,9 +35,10 @@ public final class OutfitDtos {
      * @param history earlier requests of this session, oldest first, so follow-ups like
      *                "warmer" or "change only the shoes" make sense (optional)
      * @param current the outfit on screen right now, including manual swipes (optional)
+     * @param date    a day to come that the look is planned for, so its forecast is used (optional)
      */
     public record GenerateRequest(@Size(max = 500) String hint, @Valid @Size(max = 6) List<PastTurn> history,
-            @Valid LookIds current) {
+            @Valid LookIds current, java.time.LocalDate date) {
     }
 
     /**
