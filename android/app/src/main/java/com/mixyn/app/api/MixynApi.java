@@ -239,6 +239,10 @@ public interface MixynApi {
     Call<CalendarDayDto> wearOutfit(@Path("userId") long userId, @Path("date") String date,
             @Body Map<String, Object> body);
 
+    /** Takes the outfit off a day: a plan is dropped, or a day marked by mistake is cleared. */
+    @DELETE("api/users/{userId}/calendar/{date}")
+    Call<Void> clearDay(@Path("userId") long userId, @Path("date") String date);
+
     /** The days between two dates (both included) on which an outfit was worn. */
     @GET("api/users/{userId}/calendar")
     Call<List<CalendarDayDto>> calendar(@Path("userId") long userId, @Query("from") String from,

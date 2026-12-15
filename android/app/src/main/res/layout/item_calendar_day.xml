@@ -18,6 +18,18 @@
         android:paddingBottom="@dimen/space_xs"
         android:scaleType="fitCenter" />
 
+    <!-- A day that can still be planned and has no outfit yet -->
+    <ImageView
+        android:id="@+id/day_plus"
+        android:layout_width="@dimen/space_l"
+        android:layout_height="@dimen/space_l"
+        android:layout_gravity="center"
+        android:layout_marginTop="@dimen/space_l"
+        android:importantForAccessibility="no"
+        android:src="@drawable/ic_plus"
+        android:visibility="gone"
+        app:tint="@color/olive" />
+
     <ImageView
         android:id="@+id/day_check_mark"
         android:layout_width="@dimen/space_s"

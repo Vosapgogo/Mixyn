@@ -89,6 +89,8 @@ public class OutfitActivity extends BaseActivity {
     private static final String EXTRA_PIECES = "pieces";
     private static final String EXTRA_PICTURE = "picture";
     private static final String EXTRA_WEATHER = "weather";
+    private static final String EXTRA_PLAN = "plan";
+    private static final DateTimeFormatter SHORT_DAY = DateTimeFormatter.ofPattern("EEE d", Locale.ENGLISH);
     private static final String EXTRA_OUTFIT = "outfit";
     private static final String EXTRA_ORIGINAL = "original";
     private static final String STATE_TAGS = "tags";
@@ -132,8 +134,15 @@ public class OutfitActivity extends BaseActivity {
      * @param picture the look as a PNG file (see OutfitPicture)
      */
     public static void startNew(Context context, List<OutfitDto.Piece> pieces, @Nullable String weather, File picture) {
+        startNew(context, pieces, weather, picture, null);
+    }
+
+    /** @param plan a day to come the look is planned for, or null for today */
+    public static void startNew(Context context, List<OutfitDto.Piece> pieces, @Nullable String weather, File picture,
+            @Nullable LocalDate plan) {
         context.startActivity(new Intent(context, OutfitActivity.class)
                 .putExtra(EXTRA_PIECES, new Gson().toJson(pieces))
+                .putExtra(EXTRA_PLAN, plan == null ? null : plan.toString())
                 .putExtra(EXTRA_WEATHER, weather)
                 .putExtra(EXTRA_PICTURE, picture.getAbsolutePath()));
     }
@@ -369,6 +378,13 @@ public class OutfitActivity extends BaseActivity {
         }
     }
 
+    /** The day to come a new look is planned for, or null for today. */
+    @Nullable
+    private LocalDate plan() {
+        String day = getIntent().getStringExtra(EXTRA_PLAN);
+        return day == null ? null : LocalDate.parse(day);
+    }
+
     private CardMode mode() {
         if (outfit != null) return outfit.replacedBy != null ? CardMode.OLD : CardMode.SAVED;
         return original != null ? CardMode.EDITED : CardMode.NEW;
@@ -382,6 +398,10 @@ public class OutfitActivity extends BaseActivity {
             case SAVED -> R.string.outfit_saved_title;
             case OLD -> R.string.outfit_old_title;
         });
+        if (mode == CardMode.NEW && plan() != null) {
+            ((TextView) findViewById(R.id.outfit_title))
+                    .setText(getString(R.string.outfit_plan_title, plan().format(SHORT_DAY)));
+        }
         ((TextView) findViewById(R.id.outfit_subtitle)).setText(switch (mode) {
             case NEW -> todayLine();
             case EDITED -> getString(R.string.outfit_edit_subtitle, savedOn(original));
@@ -445,6 +465,9 @@ public class OutfitActivity extends BaseActivity {
                 : mode == CardMode.EDITED ? R.string.outfit_update
                 : mode == CardMode.OLD ? R.string.outfit_see_now
                 : wornToday ? R.string.outfit_worn_today : R.string.outfit_wear_today);
+        if (!saving && mode == CardMode.NEW && plan() != null) {
+            mainButton.setText(getString(R.string.outfit_plan_for, plan().format(SHORT_DAY)));
+        }
         mainButton.setIconResource(wornToday ? R.drawable.ic_check : 0);
         setEnabled(sideButton, !saving);
         setEnabled(mainButton, !saving && !wornToday);
@@ -462,7 +485,7 @@ public class OutfitActivity extends BaseActivity {
 
     /** "Tuesday, 29 September · 4° cloudy"; just the day when the weather isn't known. */
     private String todayLine() {
-        String today = LocalDate.now().format(WEEKDAY_AND_DAY);
+        String today = (plan() != null ? plan() : LocalDate.now()).format(WEEKDAY_AND_DAY);
         String weather = getIntent().getStringExtra(EXTRA_WEATHER);
         return weather == null ? today : getString(R.string.outfit_date_weather, today, weather);
     }
@@ -600,13 +623,14 @@ public class OutfitActivity extends BaseActivity {
                 body.put("look", lookIds());
                 body.put("tags", draftTags);
                 body.put("seasons", draftSeasons);
-                if (wearToday) body.put("wornOn", today());
+                if (wearToday) body.put("wornOn", plan() != null ? plan().toString() : today());
                 long userId = new SessionStore(this).getUserId();
                 api.saveOutfit(userId, picture, body).enqueue(new ApiCallback<>(this) {
                     @Override
                     protected void onSuccess(@Nullable OutfitDto savedOutfit) {
-                        Toast.makeText(OutfitActivity.this,
-                                wearToday ? R.string.outfit_worn_toast : R.string.outfit_saved_toast,
+                        Toast.makeText(OutfitActivity.this, wearToday && plan() != null
+                                ? getString(R.string.outfit_planned_toast, plan().format(SHORT_DAY))
+                                : getString(wearToday ? R.string.outfit_worn_toast : R.string.outfit_saved_toast),
                                 Toast.LENGTH_SHORT).show();
                         startActivity(wearToday
                                 ? MainActivity.tabIntent(OutfitActivity.this, MixynBottomBar.Tab.CALENDAR)

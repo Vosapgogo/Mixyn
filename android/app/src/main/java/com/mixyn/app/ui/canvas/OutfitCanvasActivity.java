@@ -35,6 +35,7 @@ import com.mixyn.app.api.MixynApi;
 import com.mixyn.app.api.dto.GenerateResult;
 import com.mixyn.app.api.dto.ItemDto;
 import com.mixyn.app.api.dto.OutfitDto;
+import com.mixyn.app.api.dto.ForecastDto;
 import com.mixyn.app.api.dto.WeatherDto;
 import com.mixyn.app.session.SessionStore;
 import com.mixyn.app.ui.additem.AddItemActivity;
@@ -50,6 +51,9 @@ import com.mixyn.app.ui.outfit.OutfitActivity;
 import com.mixyn.app.ui.outfit.OutfitPicture;
 
 import java.io.File;
+import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
+import java.util.Locale;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.EnumMap;
@@ -121,6 +125,8 @@ public class OutfitCanvasActivity extends BaseActivity implements DepartmentFilt
     private static final String KEY_FILTER = "canvas_filter";
     private static final String EXTRA_EDIT = "edit";
     private static final String EXTRA_WEAR = "wear";
+    private static final String EXTRA_PLAN = "plan";
+    private static final DateTimeFormatter SHORT_DAY = DateTimeFormatter.ofPattern("EEE d", Locale.ENGLISH);
 
     /** One optional layer over the outfit: its pager and whether it is part of the outfit right now. */
     private static final class Layer {
@@ -227,6 +233,20 @@ public class OutfitCanvasActivity extends BaseActivity implements DepartmentFilt
 
     public static void start(Context context) {
         context.startActivity(new Intent(context, OutfitCanvasActivity.class));
+    }
+
+    /** Opens the canvas for a day to come: its forecast is used, and Next plans the look for that day. */
+    public static void plan(Context context, LocalDate day) {
+        context.startActivity(new Intent(context, OutfitCanvasActivity.class)
+                .putExtra(EXTRA_PLAN, day.toString()));
+    }
+
+    /** The day to come this look is planned for, or null for today. */
+    @Nullable
+    private LocalDate planDay() {
+        String day = getIntent().getStringExtra(EXTRA_PLAN);
+        LocalDate planned = day == null ? null : LocalDate.parse(day);
+        return planned != null && planned.isAfter(LocalDate.now()) ? planned : null;
     }
 
     /** Opens the canvas with this look on (from the Stylist chat), as a new outfit to change and save. */
@@ -396,6 +416,7 @@ public class OutfitCanvasActivity extends BaseActivity implements DepartmentFilt
         Bitmap drawn = drawOutfit();
         String weatherNow = weather == null ? null
                 : getString(R.string.outfit_weather, weather.temperature, weather.sky);
+        LocalDate plan = planDay();
         View next = findViewById(R.id.canvas_next);
         next.setEnabled(false);
         // Cutting the picture down to the outfit and writing the file is slow work: off the main thread.
@@ -409,7 +430,7 @@ public class OutfitCanvasActivity extends BaseActivity implements DepartmentFilt
                 } else if (editing != null) {
                     OutfitActivity.startEdited(this, editing, pieces, weatherNow, picture);
                 } else {
-                    OutfitActivity.startNew(this, pieces, weatherNow, picture);
+                    OutfitActivity.startNew(this, pieces, weatherNow, picture, plan);
                 }
             });
         });
@@ -520,6 +541,11 @@ public class OutfitCanvasActivity extends BaseActivity implements DepartmentFilt
      * On a narrow screen, where "-2° · freezing" would be cut short to make room for Next, it shows just "-2°".
      */
     private void loadWeather() {
+        LocalDate plan = planDay();
+        if (plan != null) {
+            loadForecastOf(plan);
+            return;
+        }
         api.weather().enqueue(new ApiCallback<>(this) {
             @Override
             protected void onSuccess(@Nullable WeatherDto now) {
@@ -1302,6 +1328,42 @@ public class OutfitCanvasActivity extends BaseActivity implements DepartmentFilt
     }
 
     /** Hot, or warm under a clear sky: time for something on the head. */
+    /** The chip for a day to come: "Tue 15 · 2° · snow", from that day's forecast. */
+    private void loadForecastOf(LocalDate plan) {
+        api.forecast().enqueue(new ApiCallback<>(this) {
+            @Override
+            protected void onSuccess(@Nullable ForecastDto forecast) {
+                if (forecast == null || forecast.days == null) return;
+                for (ForecastDto.Day day : forecast.days) {
+                    if (!plan.toString().equals(day.date)) continue;
+                    WeatherDto expected = new WeatherDto();
+                    expected.temperature = Math.round((day.high + day.low) / 2f);
+                    expected.feel = day.feel;
+                    expected.sky = day.sky;
+                    expected.city = forecast.city;
+                    weather = expected;
+                    String name = plan.format(SHORT_DAY);
+                    weatherChip.setText(getString(R.string.canvas_weather_plan, name, expected.temperature, expected.sky));
+                    weatherChip.setContentDescription(forecast.city + ", " + name + ": " + day.high + "° / " + day.low
+                            + "°, " + day.sky);
+                    weatherChip.setVisibility(View.VISIBLE);
+                    whenLaidOut(weatherChip, () -> {
+                        Layout text = weatherChip.getLayout();
+                        if (text == null || text.getEllipsisCount(0) == 0) return;
+                        weatherChip.post(() -> weatherChip.setText(
+                                getString(R.string.canvas_weather_plan_short, name, expected.temperature)));
+                    });
+                    return;
+                }
+            }
+
+            @Override
+            protected void onError(@Nullable String code, @NonNull String message) {
+                // No forecast is fine: the canvas and the stylist work without it.
+            }
+        });
+    }
+
     private boolean isHot() {
         if (weather == null || weather.feel == null) return false;
         boolean sunny = "clear".equals(weather.sky) || "partly cloudy".equals(weather.sky);
@@ -1314,6 +1376,7 @@ public class OutfitCanvasActivity extends BaseActivity implements DepartmentFilt
         setStyling(true);
         Map<String, Object> body = new HashMap<>();
         if (!hint.isEmpty()) body.put("hint", hint);
+        if (planDay() != null) body.put("date", planDay().toString());
         if (!conversation.isEmpty()) body.put("history", new ArrayList<>(conversation));
         List<ItemDto> worn = new ArrayList<>();
         for (Layer spot : accessorySpots.values()) {

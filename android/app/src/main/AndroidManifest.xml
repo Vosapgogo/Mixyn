@@ -85,6 +85,9 @@
             android:name=".ui.canvas.OutfitCanvasActivity"
             android:screenOrientation="portrait" />
         <activity
+            android:name=".ui.calendar.PickOutfitActivity"
+            android:screenOrientation="portrait" />
+        <activity
             android:name=".ui.outfit.OutfitActivity"
             android:screenOrientation="portrait" />
         <activity

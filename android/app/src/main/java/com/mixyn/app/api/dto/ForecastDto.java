@@ -35,6 +35,7 @@ public class ForecastDto {
         public int high;
         public int low;
         public String sky;
+        public String feel; // for the middle of the day: "cold", "cool", "mild"…
         public int rainChance;
     }
 }

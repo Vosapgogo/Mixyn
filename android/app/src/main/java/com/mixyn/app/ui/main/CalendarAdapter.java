@@ -42,6 +42,15 @@ public class CalendarAdapter extends RecyclerView.Adapter<CalendarAdapter.Holder
         void onClick(OutfitDto outfit);
     }
 
+    /** A day that can be planned: today and the six after it. The outfit is the one on it, or null. */
+    public interface OnPlanClick {
+        void onClick(LocalDate day, @Nullable OutfitDto outfit);
+    }
+
+    /** How many days after today can still be planned: as far as the forecast reaches. */
+    public static final int DAYS_AHEAD = 6;
+    private static final float PLANNED_ALPHA = 0.55f;
+
     /** One cell per day, from the Monday of the month's first week to the Sunday of its last. */
     private final List<LocalDate> cells = new ArrayList<>();
     private YearMonth month = YearMonth.now();
@@ -51,12 +60,14 @@ public class CalendarAdapter extends RecyclerView.Adapter<CalendarAdapter.Holder
     private Map<LocalDate, Long> checks = new HashMap<>();
     private final OnOutfitClick onOutfitClick;
     private final Consumer<LocalDate> onCheckClick;
+    private final OnPlanClick onPlanClick;
     @Nullable
     private RecyclerView grid;
 
-    public CalendarAdapter(OnOutfitClick onOutfitClick, Consumer<LocalDate> onCheckClick) {
+    public CalendarAdapter(OnOutfitClick onOutfitClick, Consumer<LocalDate> onCheckClick, OnPlanClick onPlanClick) {
         this.onOutfitClick = onOutfitClick;
         this.onCheckClick = onCheckClick;
+        this.onPlanClick = onPlanClick;
     }
 
     @Override
@@ -109,8 +120,11 @@ public class CalendarAdapter extends RecyclerView.Adapter<CalendarAdapter.Holder
         size.height = cellHeight(holder.cell);
         holder.cell.setLayoutParams(size);
 
+        boolean planned = inMonth && day.isAfter(today) && worn.get(day) != null;
         holder.cell.setBackgroundResource(!inMonth ? R.drawable.bg_calendar_outside
-                : day.equals(today) ? R.drawable.bg_calendar_today : R.drawable.bg_calendar_day);
+                : day.equals(today) ? R.drawable.bg_calendar_today
+                : planned ? R.drawable.bg_calendar_plan : R.drawable.bg_calendar_day);
+        holder.outfit.setAlpha(planned ? PLANNED_ALPHA : 1f);
         holder.number.setText(String.valueOf(day.getDayOfMonth()));
         // Days of another month and days that haven't come yet are quieter; today stands out.
         int numberColor = !inMonth || day.isAfter(today) ? R.color.ink_muted
@@ -119,6 +133,19 @@ public class CalendarAdapter extends RecyclerView.Adapter<CalendarAdapter.Holder
 
         Long check = inMonth ? checks.get(day) : null;
         holder.checkMark.setVisibility(check == null ? View.GONE : View.VISIBLE);
+        // Today and the days ahead can be planned (a day with an OutfitCHECK photo still opens that).
+        boolean plannable = inMonth && !day.isBefore(today) && !day.isAfter(today.plusDays(DAYS_AHEAD));
+        holder.plus.setVisibility(plannable && check == null && worn.get(day) == null ? View.VISIBLE : View.GONE);
+        if (plannable && check == null) {
+            bindOutfit(holder, day, worn.get(day));
+            holder.cell.setClickable(true);
+            holder.cell.setOnClickListener(v -> onPlanClick.onClick(day, worn.get(day)));
+            holder.cell.setContentDescription(holder.cell.getContext().getString(
+                    worn.get(day) == null ? R.string.calendar_day_free : R.string.calendar_day_planned,
+                    day.format(SPOKEN_DAY)));
+            return;
+        }
+        holder.cell.setContentDescription(null);
         if (check == null) {
             bindOutfit(holder, day, inMonth ? worn.get(day) : null);
             return;
@@ -153,6 +180,7 @@ public class CalendarAdapter extends RecyclerView.Adapter<CalendarAdapter.Holder
         final TextView number;
         final ImageView outfit;
         final View checkMark;
+        final View plus;
 
         Holder(View view) {
             super(view);
@@ -160,6 +188,7 @@ public class CalendarAdapter extends RecyclerView.Adapter<CalendarAdapter.Holder
             number = view.findViewById(R.id.day_number);
             outfit = view.findViewById(R.id.day_outfit);
             checkMark = view.findViewById(R.id.day_check_mark);
+            plus = view.findViewById(R.id.day_plus);
         }
     }
 }

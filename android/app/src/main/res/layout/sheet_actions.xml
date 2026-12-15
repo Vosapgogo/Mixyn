@@ -25,6 +25,16 @@
         android:maxLines="1"
         android:textAppearance="@style/TextAppearance.Mixyn.Logo" />
 
+    <TextView
+        android:id="@+id/actions_subtitle"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="@dimen/screen_margin"
+        android:layout_marginEnd="@dimen/screen_margin"
+        android:layout_marginBottom="@dimen/space_s"
+        android:textAppearance="@style/TextAppearance.Mixyn.RowValue"
+        android:visibility="gone" />
+
     <LinearLayout
         android:id="@+id/actions_rows"
         android:layout_width="match_parent"
