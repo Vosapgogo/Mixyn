@@ -36,6 +36,9 @@ It runs locally: an Android app on the emulator talks to a Spring Boot backend o
 - **Search and filters** for clothes, outfits and the outfit canvas. Types, colors and seasons are chosen
   per department (tops, bottoms, shoes…), so an autumn sweater and blue trousers can be asked for together.
 - A weather page with the next hours and 7 days.
+- **Reminders** (in the profile, off until you switch them on): a daily nudge to take an OutfitCHECK if
+  today has none, and on Sundays the pieces you haven't worn for a month. They are local notifications,
+  no push service is involved, and the time is approximate.
 
 The backend never trusts the AI blindly: every item id a model returns is checked against the user's
 own wardrobe and the slot it is meant for, and anything invalid is replaced or dropped. If Gemini is
