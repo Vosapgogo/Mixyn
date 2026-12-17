@@ -538,6 +538,25 @@
     <string name="profile_days_worn">days worn</string>
     <string name="profile_palette">Your closet palette</string>
     <string name="profile_city">City for weather</string>
+    <string name="profile_reminders">Reminders</string>
+    <string name="profile_reminder_daily">Daily outfit photo</string>
+    <string name="profile_reminder_unworn">Pieces you don\'t wear</string>
+    <string name="profile_reminder_time">Time</string>
+    <string name="profile_reminder_denied">Allow notifications for Mixyn in your phone\'s settings to get reminders.</string>
+    <string name="reminder_channel">Reminders</string>
+    <string name="reminder_daily_title">What are you wearing today?</string>
+    <string name="reminder_daily_text">Take today\'s OutfitCHECK.</string>
+    <plurals name="reminder_unworn_title">
+        <item quantity="one">%1$d piece is waiting for you</item>
+        <item quantity="other">%1$d pieces are waiting for you</item>
+    </plurals>
+    <plurals name="reminder_unworn_text">
+        <item quantity="one">You haven\'t worn it for a month. Style it?</item>
+        <item quantity="other">You haven\'t worn them for a month. Style one?</item>
+    </plurals>
+    <string name="unworn_title">Waiting for you</string>
+    <string name="unworn_subtitle">Not worn for a month. Tap a piece to open it.</string>
+    <string name="unworn_empty">Nothing is waiting: you\'ve worn everything lately.</string>
     <string name="profile_analyze">Analyze my closet</string>
     <string name="profile_analyze_left">%1$d left</string>
     <string name="profile_analyze_running">Looking…</string>

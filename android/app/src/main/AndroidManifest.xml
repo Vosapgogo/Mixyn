@@ -5,6 +5,7 @@
     <uses-permission android:name="android.permission.INTERNET" />
     <!-- Asked for only when a camera opens (OutfitCHECK or Add clothes); the app works without it. -->
     <uses-permission android:name="android.permission.CAMERA" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <uses-feature android:name="android.hardware.camera" android:required="false" />
 
     <application
@@ -83,6 +84,9 @@
             android:screenOrientation="portrait" />
         <activity
             android:name=".ui.canvas.OutfitCanvasActivity"
+            android:screenOrientation="portrait" />
+        <activity
+            android:name=".ui.reminders.UnwornActivity"
             android:screenOrientation="portrait" />
         <activity
             android:name=".ui.calendar.PickOutfitActivity"

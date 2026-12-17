@@ -156,10 +156,109 @@
             android:orientation="horizontal"
             android:visibility="gone" />
 
+        <TextView
+            style="@style/Widget.Mixyn.CardLabel"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/space_l"
+            android:text="@string/profile_reminders"
+            android:textColor="@color/ink_soft" />
+
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/space_l"
+            android:layout_marginTop="@dimen/space_s"
+            android:background="@drawable/bg_card"
+            android:orientation="vertical">
+
+            <LinearLayout
+                android:id="@+id/profile_reminder_daily"
+                style="@style/Widget.Mixyn.CardRow"
+                android:background="?attr/selectableItemBackground">
+
+                <ImageView
+                    style="@style/Widget.Mixyn.CardRowIcon"
+                    android:src="@drawable/ic_camera"
+                    app:tint="@color/ink" />
+
+                <TextView
+                    style="@style/Widget.Mixyn.CardRowLabel"
+                    android:text="@string/profile_reminder_daily" />
+
+                <com.google.android.material.materialswitch.MaterialSwitch
+                    android:id="@+id/profile_reminder_daily_switch"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:clickable="false"
+                    android:focusable="false"
+                    android:saveEnabled="false"
+                    app:thumbTint="@color/switch_thumb"
+                    app:trackDecorationTint="@color/switch_outline"
+                    app:trackTint="@color/switch_track" />
+            </LinearLayout>
+
+            <View style="@style/Widget.Mixyn.CardDivider" />
+
+            <LinearLayout
+                android:id="@+id/profile_reminder_unworn"
+                style="@style/Widget.Mixyn.CardRow"
+                android:background="?attr/selectableItemBackground">
+
+                <ImageView
+                    style="@style/Widget.Mixyn.CardRowIcon"
+                    android:src="@drawable/ic_hanger"
+                    app:tint="@color/ink" />
+
+                <TextView
+                    style="@style/Widget.Mixyn.CardRowLabel"
+                    android:text="@string/profile_reminder_unworn" />
+
+                <com.google.android.material.materialswitch.MaterialSwitch
+                    android:id="@+id/profile_reminder_unworn_switch"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:clickable="false"
+                    android:focusable="false"
+                    android:saveEnabled="false"
+                    app:thumbTint="@color/switch_thumb"
+                    app:trackDecorationTint="@color/switch_outline"
+                    app:trackTint="@color/switch_track" />
+            </LinearLayout>
+
+            <View style="@style/Widget.Mixyn.CardDivider" />
+
+            <LinearLayout
+                android:id="@+id/profile_reminder_time"
+                style="@style/Widget.Mixyn.CardRow"
+                android:background="?attr/selectableItemBackground">
+
+                <ImageView
+                    style="@style/Widget.Mixyn.CardRowIcon"
+                    android:src="@drawable/ic_clock"
+                    app:tint="@color/ink" />
+
+                <TextView
+                    style="@style/Widget.Mixyn.CardRowLabel"
+                    android:text="@string/profile_reminder_time" />
+
+                <TextView
+                    android:id="@+id/profile_reminder_time_value"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="@dimen/space_s"
+                    android:textAppearance="@style/TextAppearance.Mixyn.RowValue" />
+
+                <ImageView
+                    style="@style/Widget.Mixyn.CardRowIcon"
+                    android:layout_marginStart="@dimen/space_xs"
+                    android:src="@drawable/ic_chevron_right" />
+            </LinearLayout>
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/space_m"
             android:background="@drawable/bg_card"
             android:orientation="vertical">
 

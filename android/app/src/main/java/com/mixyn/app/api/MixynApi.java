@@ -287,6 +287,10 @@ public interface MixynApi {
     @PUT("api/me/checks/{id}/pieces")
     Call<CheckDto> setCheckPieces(@Path("id") long id, @Body Map<String, Object> pieces);
 
+    /** The pieces that haven't been worn for a month. */
+    @GET("api/me/unworn")
+    Call<List<ItemDto>> unworn();
+
     @GET("api/me/checks")
     Call<List<CheckDto>> checks(@Query("from") String from, @Query("to") String to);
 

@@ -1,6 +1,21 @@
 package com.mixyn.app.ui.main;
 
+import android.Manifest;
+import android.content.Context;
+import android.content.pm.PackageManager;
 import android.content.res.TypedArray;
+import android.os.Build;
+
+import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.contract.ActivityResultContracts;
+import androidx.core.app.NotificationManagerCompat;
+
+import com.google.android.material.materialswitch.MaterialSwitch;
+import com.google.android.material.timepicker.MaterialTimePicker;
+import com.google.android.material.timepicker.TimeFormat;
+import com.mixyn.app.reminders.Reminders;
+
+import java.time.LocalTime;
 import android.graphics.Color;
 import android.graphics.drawable.GradientDrawable;
 import android.os.Bundle;
@@ -58,8 +73,84 @@ public class ProfileFragment extends Fragment {
     /** True while "Analyze my closet" runs: batch after batch, until nothing is left or the AI stops. */
     private boolean analyzing;
 
+    /** The reminder switched on before the phone had allowed notifications; it goes on once it has. */
+    @Nullable
+    private Runnable afterPermission;
+    private final ActivityResultLauncher<String> askToNotify = registerForActivityResult(
+            new ActivityResultContracts.RequestPermission(), granted -> {
+                Runnable then = afterPermission;
+                afterPermission = null;
+                if (granted && then != null) then.run();
+                else if (!granted) sayNotificationsAreOff();
+            });
+
     public ProfileFragment() {
         super(R.layout.fragment_profile);
+    }
+
+    private void setUpReminders(View view) {
+        view.findViewById(R.id.profile_reminder_daily).setOnClickListener(v -> {
+            Context context = requireContext();
+            if (Reminders.daily(context)) {
+                Reminders.setDaily(context, false);
+                showReminders();
+            } else {
+                allowed(() -> Reminders.setDaily(requireContext(), true));
+            }
+        });
+        view.findViewById(R.id.profile_reminder_unworn).setOnClickListener(v -> {
+            Context context = requireContext();
+            if (Reminders.unworn(context)) {
+                Reminders.setUnworn(context, false);
+                showReminders();
+            } else {
+                allowed(() -> Reminders.setUnworn(requireContext(), true));
+            }
+        });
+        view.findViewById(R.id.profile_reminder_time).setOnClickListener(v -> {
+            LocalTime now = Reminders.time(requireContext());
+            MaterialTimePicker picker = new MaterialTimePicker.Builder()
+                    .setTimeFormat(TimeFormat.CLOCK_24H)
+                    .setHour(now.getHour())
+                    .setMinute(now.getMinute())
+                    .setTitleText(R.string.profile_reminder_time)
+                    .build();
+            picker.addOnPositiveButtonClickListener(w -> {
+                Reminders.setTime(requireContext(), LocalTime.of(picker.getHour(), picker.getMinute()));
+                showReminders();
+            });
+            picker.show(getChildFragmentManager(), "reminder_time");
+        });
+    }
+
+    /** Runs this once notifications are allowed, asking for the permission if the phone wants that. */
+    private void allowed(Runnable switchOn) {
+        Runnable then = () -> {
+            switchOn.run();
+            showReminders();
+        };
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU && requireContext()
+                .checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
+            afterPermission = then;
+            askToNotify.launch(Manifest.permission.POST_NOTIFICATIONS);
+        } else if (!NotificationManagerCompat.from(requireContext()).areNotificationsEnabled()) {
+            sayNotificationsAreOff();
+        } else {
+            then.run();
+        }
+    }
+
+    private void sayNotificationsAreOff() {
+        Toast.makeText(requireContext(), R.string.profile_reminder_denied, Toast.LENGTH_LONG).show();
+    }
+
+    private void showReminders() {
+        View view = getView();
+        if (view == null) return;
+        Context context = requireContext();
+        ((MaterialSwitch) view.findViewById(R.id.profile_reminder_daily_switch)).setChecked(Reminders.daily(context));
+        ((MaterialSwitch) view.findViewById(R.id.profile_reminder_unworn_switch)).setChecked(Reminders.unworn(context));
+        ((TextView) view.findViewById(R.id.profile_reminder_time_value)).setText(Reminders.time(context).toString());
     }
 
     @Override
@@ -69,6 +160,7 @@ public class ProfileFragment extends Fragment {
         view.findViewById(R.id.profile_back).setOnClickListener(v -> requireActivity().finish());
         view.findViewById(R.id.profile_edit).setOnClickListener(v -> EditProfileActivity.start(requireContext()));
         view.findViewById(R.id.profile_city).setOnClickListener(v -> CityWeatherActivity.start(requireContext()));
+        setUpReminders(view);
         analyzing = false; // a new view starts with no run of its own
         view.findViewById(R.id.profile_analyze).setOnClickListener(v -> {
             if (analyzing) return;
@@ -87,6 +179,7 @@ public class ProfileFragment extends Fragment {
     @Override
     public void onResume() {
         super.onResume();
+        showReminders();
         load();
     }
 
@@ -262,6 +355,7 @@ public class ProfileFragment extends Fragment {
             }
         });
         session.clear();
+        Reminders.clear(requireContext());
         GoodbyeActivity.start(requireContext(), false);
     }
 
@@ -271,6 +365,7 @@ public class ProfileFragment extends Fragment {
             @Override
             protected void onSuccess(@Nullable Void nothing) {
                 session.clear();
+                Reminders.clear(requireActivity());
                 GoodbyeActivity.start(requireActivity(), true);
             }
 
