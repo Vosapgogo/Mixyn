@@ -39,6 +39,9 @@ It runs locally: an Android app on the emulator talks to a Spring Boot backend o
 - **Reminders** (in the profile, off until you switch them on): a daily nudge to take an OutfitCHECK if
   today has none, and on Sundays the pieces you haven't worn for a month. They are local notifications,
   no push service is involved, and the time is approximate.
+- **Continue with Google** on the Create account and Log in screens (free). A new person adds a city and
+  confirms 18+; an email that already has an account is connected to Google after typing its password once.
+  Accounts made with Google have no password, so the Change password section is hidden for them.
 
 The backend never trusts the AI blindly: every item id a model returns is checked against the user's
 own wardrobe and the slot it is meant for, and anything invalid is replaced or dropped. If Gemini is
@@ -101,6 +104,13 @@ cp .env.example .env
 Open `.env` and set `GEMINI_API_KEY`. You may also change `POSTGRES_PASSWORD`. `.env` is git-ignored;
 never commit it. `GEMINI_MODEL` lists the Gemini models to use, best first; the defaults work on the free
 tier.
+
+For **Continue with Google** create a project in the [Google Cloud console](https://console.cloud.google.com/)
+(APIs & Services → Credentials): an OAuth consent screen (add yourself as a test user while it is in
+Testing), a *Web* client and an *Android* client (package `com.mixyn.app` and the SHA-1 of the key the APK
+is signed with). Put the Web client ID in `.env` as `GOOGLE_CLIENT_ID` (it is not a secret) and, if it differs
+from the one in `android/app/build.gradle`, pass `-PgoogleClientId=…` when building the app. Leave it empty to
+turn Google sign-in off on the server.
 
 ## Run the backend
 
