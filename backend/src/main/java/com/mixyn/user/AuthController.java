@@ -9,6 +9,7 @@ import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.mixyn.user.UserDtos.AuthResponse;
+import com.mixyn.user.UserDtos.GoogleRequest;
 import com.mixyn.user.UserDtos.LoginRequest;
 import com.mixyn.user.UserDtos.RegisterRequest;
 import com.mixyn.user.UserDtos.UserResponse;
@@ -23,8 +24,11 @@ public class AuthController {
 
     private final AttemptLimiter limiter;
 
-    public AuthController(AuthService authService, AttemptLimiter limiter) {
+    private final GoogleAuthService googleAuth;
+
+    public AuthController(AuthService authService, GoogleAuthService googleAuth, AttemptLimiter limiter) {
         this.authService = authService;
+        this.googleAuth = googleAuth;
         this.limiter = limiter;
     }
 
@@ -38,6 +42,12 @@ public class AuthController {
     public AuthResponse login(@Valid @RequestBody LoginRequest request, HttpServletRequest http) {
         return limiter.guard(http.getRemoteAddr(), request.email(),
                 () -> authService.login(request.email(), request.password()));
+    }
+
+    /** Sign in or sign up with the token Google gave the app; see {@link GoogleAuthService}. */
+    @PostMapping("/api/auth/google")
+    public AuthResponse google(@Valid @RequestBody GoogleRequest request, HttpServletRequest http) {
+        return googleAuth.signIn(request, http.getRemoteAddr());
     }
 
     @PostMapping("/api/auth/logout")

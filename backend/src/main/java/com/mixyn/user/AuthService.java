@@ -72,7 +72,7 @@ public class AuthService {
         // Same error for an unknown email and a wrong password, so the API doesn't reveal which emails exist.
         // A password too long to have been saved can't be anyone's.
         User user = users.findByEmail(normalizeEmail(email))
-                .filter(u -> !tooLong(password) && passwordEncoder.matches(password, u.getPasswordHash()))
+                .filter(u -> u.getPasswordHash() != null && !tooLong(password) && passwordEncoder.matches(password, u.getPasswordHash()))
                 .orElseThrow(() -> new ApiException(HttpStatus.UNAUTHORIZED, "invalid_credentials",
                         "Email or password is incorrect"));
         return new AuthResponse(UserResponse.from(user), createSession(user));
@@ -107,7 +107,7 @@ public class AuthService {
                 .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "not_found", "User not found"));
     }
 
-    private String createSession(User user) {
+    String createSession(User user) {
         byte[] bytes = new byte[32];
         random.nextBytes(bytes);
         String token = Base64.getUrlEncoder().withoutPadding().encodeToString(bytes);

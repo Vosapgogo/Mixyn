@@ -36,11 +36,12 @@ public final class UserDtos {
 
     /** The user as the app sees them; avatarUrl is null without a profile photo. */
     public record UserResponse(Long id, String name, String email, String city, String country, Double latitude,
-            Double longitude, String username, String avatarUrl) {
+            Double longitude, String username, String avatarUrl, boolean hasPassword) {
         static UserResponse from(User user) {
             return new UserResponse(user.getId(), user.getName(), user.getEmail(), user.getCity(), user.getCountry(),
                     user.getLatitude(), user.getLongitude(), user.getUsername(),
-                    user.getAvatarFile() == null ? null : "/images/" + user.getAvatarFile());
+                    user.getAvatarFile() == null ? null : "/images/" + user.getAvatarFile(),
+                    user.getPasswordHash() != null);
         }
     }
 
@@ -61,6 +62,19 @@ public final class UserDtos {
 
     /** Body of PUT /api/me/password. */
     public record PasswordChange(@NotBlank String currentPassword, @NotBlank @Size(min = 8, max = 72) String newPassword) {
+    }
+
+    /**
+     * Body of POST /api/auth/google: the token Google gave the app, then what the answer asked for. A new
+     * person also sends the city and that they are 18 or older; someone whose email already has a Mixyn
+     * account sends that account's password once, to connect the two.
+     */
+    public record GoogleRequest(@NotBlank String idToken, String password, String city, String country,
+            Double latitude, Double longitude, Boolean adult) {
+        public GoogleRequest {
+            city = trim(city);
+            country = trim(country);
+        }
     }
 
     public record AuthResponse(UserResponse user, String token) {

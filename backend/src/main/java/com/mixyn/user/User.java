@@ -24,8 +24,8 @@ public class User {
     @Column(nullable = false, unique = true, length = 254)
     private String email;
 
-    /** BCrypt hash; the plain password is never stored. */
-    @Column(name = "password_hash", nullable = false, length = 72)
+    /** BCrypt hash; the plain password is never stored. Null for an account made with Google. */
+    @Column(name = "password_hash", length = 72)
     private String passwordHash;
 
     @Column(nullable = false, length = 80)
@@ -54,6 +54,10 @@ public class User {
     @Column(name = "friend_code", unique = true, length = 10)
     private String friendCode;
 
+    /** Google's id for the person (the "sub" of the sign-in token), or null when Google isn't connected. */
+    @Column(name = "google_sub", unique = true, length = 40)
+    private String googleSub;
+
     protected User() {
     }
 
@@ -66,6 +70,14 @@ public class User {
         this.country = country;
         this.latitude = latitude;
         this.longitude = longitude;
+    }
+
+    public String getGoogleSub() {
+        return googleSub;
+    }
+
+    public void setGoogleSub(String googleSub) {
+        this.googleSub = googleSub;
     }
 
     public String getFriendCode() {
