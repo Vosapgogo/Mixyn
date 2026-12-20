@@ -18,6 +18,9 @@ android {
         // is run with -PapiPort=8081 (handy for testing against a second backend).
         def apiPort = project.findProperty('apiPort') ?: '8080'
         buildConfigField 'String', 'API_BASE_URL', "\"http://10.0.2.2:${apiPort}/\""
+        // The "Web client" ID of the Google Cloud project (not a secret), the same as the server's GOOGLE_CLIENT_ID.
+        buildConfigField 'String', 'GOOGLE_CLIENT_ID',
+                "\"${project.findProperty('googleClientId') ?: '1042253383922-e7gic9gqd0slu9qjaodtlousrtmika8f.apps.googleusercontent.com'}\""
         // The server whose invitation links (https://…/i/CODE) open the app straight away (see the manifest).
         manifestPlaceholders = [linkHost: new URI(project.findProperty('serverUrl')
                 ?: 'https://server-not-set.invalid/').host]
@@ -72,5 +75,9 @@ dependencies {
     implementation 'androidx.camera:camera-view:1.4.2'
     // Runs the reminders once a day, also when the app is closed
     implementation 'androidx.work:work-runtime:2.10.5'
+    // Continue with Google
+    implementation 'androidx.credentials:credentials:1.5.0'
+    implementation 'androidx.credentials:credentials-play-services-auth:1.5.0'
+    implementation 'com.google.android.libraries.identity.googleid:googleid:1.1.1'
     testImplementation 'junit:junit:4.13.2'
 }

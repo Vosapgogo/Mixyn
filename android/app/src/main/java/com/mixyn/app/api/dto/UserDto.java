@@ -18,4 +18,6 @@ public class UserDto {
     /** Path on the backend, like an item photo; null without a profile photo. */
     @Nullable
     public String avatarUrl;
+    /** False for an account made with Google, which has no Mixyn password to change. */
+    public boolean hasPassword = true;
 }

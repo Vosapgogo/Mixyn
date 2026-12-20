@@ -19,6 +19,15 @@
     <!-- Log in -->
     <string name="login_title">Welcome back</string>
     <string name="action_log_in">Log in</string>
+    <string name="auth_or">or</string>
+    <string name="action_continue_google">Continue with Google</string>
+    <string name="error_google_failed">Google sign-in didn’t work. Try again.</string>
+    <string name="error_invalid_password">That password isn’t right.</string>
+    <string name="google_details_title">One more thing</string>
+    <string name="google_details_note">You’re signing in as %1$s. Tell us where you live, for the weather, and confirm your age.</string>
+    <string name="google_connect_title">Connect Google</string>
+    <string name="google_connect_note">%1$s already has a Mixyn account. Enter its password once to connect Google, and next time it’s one tap.</string>
+    <string name="google_connect_action">Connect</string>
     <string name="login_switch_prompt">New to Mixyn?</string>
 
     <!-- Create account -->

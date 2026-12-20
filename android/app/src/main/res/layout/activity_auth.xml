@@ -105,6 +105,47 @@
                 android:visibility="gone" />
         </FrameLayout>
 
+        <!-- or -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/space_l"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <View
+                android:layout_width="0dp"
+                android:layout_height="@dimen/stroke"
+                android:layout_weight="1"
+                android:background="@color/line" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="@dimen/space_s"
+                android:layout_marginEnd="@dimen/space_s"
+                android:text="@string/auth_or"
+                android:textAppearance="@style/TextAppearance.Mixyn.Caption" />
+
+            <View
+                android:layout_width="0dp"
+                android:layout_height="@dimen/stroke"
+                android:layout_weight="1"
+                android:background="@color/line" />
+        </LinearLayout>
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/auth_google"
+            style="@style/Widget.Mixyn.Button.Outline"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/space_l"
+            android:text="@string/action_continue_google"
+            app:icon="@drawable/ic_google"
+            app:iconGravity="textStart"
+            app:iconPadding="@dimen/space_s"
+            app:iconTint="@null" />
+
         <Space
             android:layout_width="match_parent"
             android:layout_height="0dp"

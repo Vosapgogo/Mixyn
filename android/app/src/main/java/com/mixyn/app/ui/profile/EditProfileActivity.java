@@ -110,6 +110,12 @@ public class EditProfileActivity extends BaseActivity {
                 username.setValue(me.username == null ? "" : me.username);
                 if (me.latitude != null && me.longitude != null) cityPicker.setSelected(cityOf(me));
                 showAvatar(me.avatarUrl);
+                if (!me.hasPassword) { // an account made with Google has no password to change
+                    for (int id : new int[] {R.id.edit_password_label, R.id.edit_password_note,
+                            R.id.edit_current_password, R.id.edit_new_password}) {
+                        findViewById(id).setVisibility(View.GONE);
+                    }
+                }
             }
 
             @Override

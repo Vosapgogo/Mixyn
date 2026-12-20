@@ -4,6 +4,7 @@ import com.mixyn.app.api.dto.AnalyzedDto;
 import com.mixyn.app.api.dto.FabricsDto;
 import com.mixyn.app.api.dto.AddFriendDto;
 import com.mixyn.app.api.dto.AuthResponse;
+import com.mixyn.app.api.dto.GoogleRequest;
 import com.mixyn.app.api.dto.CalendarDayDto;
 import com.mixyn.app.api.dto.ChatDetailDto;
 import com.mixyn.app.api.dto.ChatHistoryDto;
@@ -52,6 +53,10 @@ public interface MixynApi {
 
     @POST("api/auth/login")
     Call<AuthResponse> login(@Body LoginRequest request);
+
+    /** Sign in or sign up with a Google token; see GoogleContinueActivity for the 409 answers that ask for more. */
+    @POST("api/auth/google")
+    Call<AuthResponse> google(@Body GoogleRequest request);
 
     /** Takes the token explicitly: the app clears its session before this request is sent. */
     @POST("api/auth/logout")

@@ -18,6 +18,7 @@ import com.mixyn.app.api.ApiCallback;
 import com.mixyn.app.api.ApiClient;
 import com.mixyn.app.api.MixynApi;
 import com.mixyn.app.api.dto.AuthResponse;
+import com.mixyn.app.api.dto.GoogleRequest;
 import com.mixyn.app.api.dto.LoginRequest;
 import com.mixyn.app.api.dto.RegisterRequest;
 import com.mixyn.app.session.SessionStore;
@@ -98,6 +99,47 @@ public class AuthActivity extends BaseActivity {
 
         if (register) cityPicker = new CityPicker(this, city);
         submit.setOnClickListener(v -> submit());
+        findViewById(R.id.auth_google).setOnClickListener(v -> continueWithGoogle());
+    }
+
+    // ----- Google -----
+
+    private void continueWithGoogle() {
+        showFormError(null, false);
+        GoogleSignIn.start(this, new GoogleSignIn.Result() {
+            @Override
+            public void onToken(@NonNull String idToken, @NonNull String googleEmail) {
+                setLoading(true);
+                api.google(new GoogleRequest(idToken)).enqueue(new ApiCallback<>(AuthActivity.this) {
+                    @Override
+                    protected void onSuccess(@Nullable AuthResponse auth) {
+                        setLoading(false);
+                        if (auth == null) return;
+                        new SessionStore(AuthActivity.this).save(auth);
+                        openWardrobe();
+                    }
+
+                    @Override
+                    protected void onError(@Nullable String code, @NonNull String message) {
+                        setLoading(false);
+                        if ("google_needs_details".equals(code)) {
+                            GoogleContinueActivity.start(AuthActivity.this, GoogleContinueActivity.Step.DETAILS,
+                                    idToken, googleEmail);
+                        } else if ("google_needs_password".equals(code)) {
+                            GoogleContinueActivity.start(AuthActivity.this, GoogleContinueActivity.Step.PASSWORD,
+                                    idToken, googleEmail);
+                        } else {
+                            showFormError(message, false);
+                        }
+                    }
+                });
+            }
+
+            @Override
+            public void onFailed(@Nullable String message) {
+                if (message != null) showFormError(message, false);
+            }
+        });
     }
 
     private void switchMode() {
