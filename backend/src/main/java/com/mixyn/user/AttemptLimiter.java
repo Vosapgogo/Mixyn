@@ -44,6 +44,24 @@ public class AttemptLimiter {
         this.clock = clock;
     }
 
+    /** Password codes mailed to one email in an hour, and asked for from one address. */
+    static final int CODES_PER_EMAIL = 3;
+    static final int CODES_PER_ADDRESS = 10;
+    static final long HOUR_MS = 60 * 60_000L;
+
+    /** Counts one mailed code, or refuses when this email or address has had enough for now. */
+    public synchronized void code(String address, String email) {
+        long now = clock.getAsLong();
+        Deque<Long> fromAddress = recent("codes " + address, now, HOUR_MS);
+        Deque<Long> forEmail = recent("code " + email.toLowerCase(Locale.ROOT), now, HOUR_MS);
+        if (fromAddress.size() >= CODES_PER_ADDRESS || forEmail.size() >= CODES_PER_EMAIL) {
+            throw new ApiException(HttpStatus.TOO_MANY_REQUESTS, "too_many_attempts",
+                    "Too many codes. Try again in an hour.");
+        }
+        fromAddress.addLast(now);
+        forEmail.addLast(now);
+    }
+
     /** Runs a sign-up unless this address has made its new accounts for today. */
     public <T> T signUp(String address, Supplier<T> attempt) {
         String key = "new " + address;
@@ -86,7 +104,8 @@ public class AttemptLimiter {
             }
             return result;
         } catch (ApiException e) {
-            wrong = e.getCode().equals("invalid_credentials") || e.getCode().equals("email_taken");
+            wrong = e.getCode().equals("invalid_credentials") || e.getCode().equals("email_taken")
+                    || e.getCode().equals("wrong_code");
             throw e;
         } finally {
             if (!wrong) {

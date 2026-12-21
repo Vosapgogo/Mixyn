@@ -77,6 +77,30 @@ public final class UserDtos {
         }
     }
 
+    /** Body of POST /api/auth/password/code: who forgot their password. */
+    public record CodeRequest(@NotBlank @Email @Size(max = 254) String email) {
+        public CodeRequest {
+            email = trim(email);
+        }
+    }
+
+    /** Body of POST /api/auth/password/verify: the code from the email. */
+    public record CodeCheck(@NotBlank @Email @Size(max = 254) String email, @NotBlank @Size(max = 6) String code) {
+        public CodeCheck {
+            email = trim(email);
+            code = trim(code);
+        }
+    }
+
+    /** Body of POST /api/auth/password/reset: the same code again, and the new password. */
+    public record PasswordReset(@NotBlank @Email @Size(max = 254) String email, @NotBlank @Size(max = 6) String code,
+            @NotBlank @Size(min = 8, max = 72) String newPassword) {
+        public PasswordReset {
+            email = trim(email);
+            code = trim(code);
+        }
+    }
+
     public record AuthResponse(UserResponse user, String token) {
     }
 

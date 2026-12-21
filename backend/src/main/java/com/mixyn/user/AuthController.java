@@ -9,6 +9,9 @@ import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.mixyn.user.UserDtos.AuthResponse;
+import com.mixyn.user.UserDtos.CodeCheck;
+import com.mixyn.user.UserDtos.CodeRequest;
+import com.mixyn.user.UserDtos.PasswordReset;
 import com.mixyn.user.UserDtos.GoogleRequest;
 import com.mixyn.user.UserDtos.LoginRequest;
 import com.mixyn.user.UserDtos.RegisterRequest;
@@ -26,7 +29,11 @@ public class AuthController {
 
     private final GoogleAuthService googleAuth;
 
-    public AuthController(AuthService authService, GoogleAuthService googleAuth, AttemptLimiter limiter) {
+    private final PasswordResetService resets;
+
+    public AuthController(AuthService authService, GoogleAuthService googleAuth, PasswordResetService resets,
+            AttemptLimiter limiter) {
+        this.resets = resets;
         this.authService = authService;
         this.googleAuth = googleAuth;
         this.limiter = limiter;
@@ -48,6 +55,28 @@ public class AuthController {
     @PostMapping("/api/auth/google")
     public AuthResponse google(@Valid @RequestBody GoogleRequest request, HttpServletRequest http) {
         return googleAuth.signIn(request, http.getRemoteAddr());
+    }
+
+    /** Mails a code to whoever forgot their password; the answer is the same for an unknown email. */
+    @PostMapping("/api/auth/password/code")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void passwordCode(@Valid @RequestBody CodeRequest request, HttpServletRequest http) {
+        resets.sendCode(request.email(), http.getRemoteAddr());
+    }
+
+    @PostMapping("/api/auth/password/verify")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void verifyCode(@Valid @RequestBody CodeCheck request, HttpServletRequest http) {
+        limiter.guard(http.getRemoteAddr(), request.email(), () -> {
+            resets.verify(request.email(), request.code());
+            return null;
+        });
+    }
+
+    @PostMapping("/api/auth/password/reset")
+    public AuthResponse resetPassword(@Valid @RequestBody PasswordReset request, HttpServletRequest http) {
+        return limiter.guard(http.getRemoteAddr(), request.email(),
+                () -> resets.reset(request.email(), request.code(), request.newPassword()));
     }
 
     @PostMapping("/api/auth/logout")

@@ -35,6 +35,10 @@ mixyn:
   # The "Web client" ID of the Google Cloud project (not a secret): signing in with Google accepts only tokens
   # made for it. Empty turns signing in with Google off.
   google-client-id: ${GOOGLE_CLIENT_ID:}
+  # The Gmail account that sends the password codes: its address and an App password (not the account's own
+  # password). Empty turns "Forgot password?" off.
+  mail-username: ${MAIL_USERNAME:}
+  mail-password: ${MAIL_PASSWORD:}
   gemini:
     api-key: ${GEMINI_API_KEY:}
     model: ${GEMINI_MODEL:}
